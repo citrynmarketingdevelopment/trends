@@ -9,12 +9,14 @@ This log identifies binding product and stack decisions, proposed ways to implem
 | AD-01 | Use Next.js and React with TypeScript on Node.js, pnpm for package management, Prisma ORM with Neon PostgreSQL, and Twilio for messaging. | These are Trends’ preferred project technologies. Both private experiences belong on a Trends subdomain. The live marketing site is maintained separately. |
 | AD-02 | Give every repair order its own versioned route and history. | Preset changes cannot rewrite work underway. One VIN can have multiple visits with different contacts, grants, photographs, and release decisions. |
 | AD-03 | Assign an active stage to a department and attribute actions to individuals. | Any authorized team member can act. The original stage and the particular occurrence must still match when the server accepts a transition. |
-| AD-04 | Require release authority and a separate review on every route. | A QC department is optional. Neither stage completion nor management rerouting can publish readiness in place of a release pass. |
+| AD-04 | Require release authority and a separate review on every route. | Bakersfield has a Quality Control department. A route may include or skip its stage. Pickup readiness requires a passing release review after production. |
 | AD-05 | Publish customer milestones independently of internal stages. | Private work and blocker information can evolve without accidentally sending a customer update. Only explicitly shared media become customer-visible. |
 | AD-06 | Launch automated SMS and the monitored callback queue first. | Customers’ replies have a front-desk owner from day one. The expanded two-way inbox is a separate phase. |
 | AD-07 | Measure shop hours, holds, elapsed time, and overdue time separately. | Managers can distinguish customer waiting time from the time charged to a department threshold. |
 | AD-16 | Adopt the approved `trends-frontend` identity on the separately hosted platform. | The marketing shell supplies the mark and type. The finished website supplies the Midnight canvas, Carbon working surfaces, Champagne detailing and Racing Red actions. Assets ship with the private project. [Brand and style](brand-and-style.md) |
 | AD-17 | Require phone and allow optional email for customer intake and manager-authorized worker signup. Support sign-in with either verified identifier for both audiences. | A person keeps one account when adding a sign-in method. Contact collection does not authorize a repair, assign a role, or grant messaging permission. [Account access](access-and-messaging.md) |
+
+The [December 1 management update](shop-departments-and-staff.md) establishes the initial shop configuration under AD-02, AD-03 and AD-04. R&I Disassembly and R&I Reassembly have distinct department identities. The three Office activities share one membership list. Production preset publication and named privileged grants remain open under OP-02.
 
 ## Proposed implementation decisions
 

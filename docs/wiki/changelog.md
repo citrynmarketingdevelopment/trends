@@ -2,6 +2,11 @@
 
 This log records decisions about the specification. Release of the software and completion of the shop trial are tracked separately.
 
+## 2026-12-01 · Management department guide and staff roster
+
+- Recorded the management-supplied [12 departments, 19 staff and 14 shop activities](shop-departments-and-staff.md). Updated the foundation, staff procedures and acceptance scenarios for Office approvals, the two R&I queues, flexible Mechanical routing, alignment sequencing, QC corrections and delivery sign-off.
+- Updated the [staff prototype](../design/staff-workspace.html) with roster previews, department duties, optional job classification, example routes and a QC correction flow. Named privileged grants and live presets still require management approval.
+
 ## 2026-12-01 · Staff workspace prototype
 
 - Added connected [sign-in, multi-vehicle intake, department board, and admin overview mockups](ui-components.md#staff-workspace-prototype). The board supports task checklists, keyboard and touch actions, desktop drag and drop, and a separate final release review.

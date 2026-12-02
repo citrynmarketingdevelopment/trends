@@ -40,7 +40,7 @@
     <section id="walkthrough" class="guide-section" aria-labelledby="walk-title" data-group>
       <div class="guide-heading">
         <h2 id="walk-title">One repair, from intake to pickup</h2>
-        <p>Follow RO-1042 through Repair and Paint. Compare the shop record with the tracker a customer sees after verifying access to this order. People, times and public milestone mappings are illustrative.</p>
+        <p>Follow RO-1042 through Bodywork and Paint. Compare the shop record with the tracker a customer sees after verifying access to this order. The teams come from management’s roster. The visits, actions, times and public updates are illustrative. Alex and Maya are fictional demo staff.</p>
       </div>
       <noscript><p>Read the <a href="../wiki/workflow-and-release.md#one-repair-on-the-board">repair walkthrough in the wiki</a> or enable JavaScript to compare screens.</p></noscript>
       <div class="guide-toolbar" data-tools hidden>
@@ -83,13 +83,13 @@
       <article class="tr-panel tr-stack guide-specimen" id="queue-active" data-view="Authorized Paint worker" tabindex="-1">
         <h3>Authorized Paint worker</h3>
         <ul class="tr-queue"><li class="tr-queue__item"><span><span class="tr-meta">RO-1042</span> · Paint</span><span class="tr-status" data-tone="current">In progress</span></li></ul>
-          <p>Signed in as Eli · Paint. Any authorized worker in Paint can complete this visit.</p>
+          <p>Signed in as JJ · Paint. Any authorized worker in Paint can complete this visit.</p>
           <div><button type="button" class="tr-button tr-button--primary" data-request="queue-pending" data-result="queue-confirmed">Complete Paint</button></div>
         <p class="guide-refs"><a href="../wiki/ui-components.md#interaction-and-release-checks">Queue interaction rules</a><a href="../wiki/acceptance-criteria.md#at-05">AT-05</a></p>
       </article>
       <article class="tr-panel tr-stack guide-specimen" id="queue-readonly" data-view="Read-only employee" tabindex="-1">
         <h3>Read-only employee</h3>
-        <p class="tr-meta">RO-1042 · Paint</p><p><span class="tr-status" data-tone="current">In progress</span></p><p>Signed in as Mina · Repair. You can read this job’s production history. Paint owns the current stage.</p>
+        <p class="tr-meta">RO-1042 · Paint</p><p><span class="tr-status" data-tone="current">In progress</span></p><p>Signed in as Hugo · Bodywork. You can read this job’s production history. Paint owns the current stage.</p>
         <p class="guide-refs"><a href="../wiki/ui-components.md#interaction-and-release-checks">Queue interaction rules</a><a href="../wiki/acceptance-criteria.md#at-04">AT-04</a></p>
       </article>
       <article class="tr-panel tr-stack guide-specimen" id="queue-empty" data-view="Empty queue" tabindex="-1">
@@ -210,8 +210,8 @@
       <article class="tr-panel tr-stack" id="photos-staff" data-view="Production employee" tabindex="-1">
         <h3>Production gallery · RO-1042</h3>
         <div class="guide-spread">
-          <figure class="guide-photo"><img src="images/body-structure.webp" alt="Technician measuring the vehicle on a frame rack" loading="lazy"><figcaption><strong>Frame measurement</strong><span>Internal progress photo</span><span class="tr-meta">Jo · Repair · Visit 1 · Mon 9:40 AM</span></figcaption></figure>
-          <figure class="guide-photo"><img src="images/paint-finish.webp" alt="Technician applying finish to a red door" loading="lazy"><figcaption><strong>Door refinishing</strong><span>Published to this repair’s tracker</span><span class="tr-meta">Eli · Paint · Visit 1 · Tue 11:15 AM</span></figcaption></figure>
+          <figure class="guide-photo"><img src="images/body-structure.webp" alt="Technician measuring the vehicle on a frame rack" loading="lazy"><figcaption><strong>Body alignment reference</strong><span>Internal progress photo</span><span class="tr-meta">Tony · Bodywork · Visit 1 · Mon 9:40 AM</span></figcaption></figure>
+          <figure class="guide-photo"><img src="images/paint-finish.webp" alt="Technician applying finish to a red door" loading="lazy"><figcaption><strong>Door refinishing</strong><span>Published to this repair’s tracker</span><span class="tr-meta">JJ · Paint · Visit 1 · Tue 11:15 AM</span></figcaption></figure>
         </div>
       </article>
       <article class="tr-panel tr-stack" id="photos-jacket" data-view="Authorized document staff" tabindex="-1">
@@ -222,16 +222,16 @@
         <h3>Your repair photos · RO-1042</h3><figure class="guide-photo"><img src="images/paint-finish.webp" alt="Finish being applied to your vehicle’s door" loading="lazy"><figcaption><strong>Door refinishing</strong><span>Published Tuesday at 11:25 AM</span></figcaption></figure>
       </article>
       <article class="tr-panel tr-stack" id="photos-failed" data-view="Interrupted upload" tabindex="-1">
-        <h3>Photo upload interrupted</h3><p class="tr-meta">RO-1042 · Eli · Paint · Visit 1</p><p class="tr-notice" data-tone="error">Your selected photo is still here. Check the connection, then retry the upload.</p>
+        <h3>Photo upload interrupted</h3><p class="tr-meta">RO-1042 · JJ · Paint · Visit 1</p><p class="tr-notice" data-tone="error">Your selected photo is still here. Check the connection, then retry the upload.</p>
         <div><button class="tr-button" data-request="photos-pending" data-result="photos-uploaded" type="button">Retry upload</button></div>
       </article>
-      <article class="tr-panel tr-stack" id="photos-pending" data-view="Upload pending" tabindex="-1"><h3>Uploading repair photo</h3><p class="tr-meta">RO-1042 · Eli · Paint · Visit 1</p><div><button class="tr-button" disabled aria-busy="true">Uploading photo…</button></div></article>
-      <article class="tr-panel tr-stack" id="photos-uploaded" data-view="Upload confirmed" tabindex="-1"><h3>Photo added to the internal gallery</h3><p class="tr-meta">RO-1042 · Eli · Paint · Visit 1 · Tue 11:15 AM</p><p>Customer visibility requires a separate action by an authorized publisher.</p></article>
+      <article class="tr-panel tr-stack" id="photos-pending" data-view="Upload pending" tabindex="-1"><h3>Uploading repair photo</h3><p class="tr-meta">RO-1042 · JJ · Paint · Visit 1</p><div><button class="tr-button" disabled aria-busy="true">Uploading photo…</button></div></article>
+      <article class="tr-panel tr-stack" id="photos-uploaded" data-view="Upload confirmed" tabindex="-1"><h3>Photo added to the internal gallery</h3><p class="tr-meta">RO-1042 · JJ · Paint · Visit 1 · Tue 11:15 AM</p><p>Customer visibility requires a separate action by an authorized publisher.</p></article>
       <p class="guide-refs"><a href="../wiki/access-and-messaging.md#confirmed-access-rules">Media access rules</a><a href="../wiki/acceptance-criteria.md#at-07">Photo records AT-07</a><a href="../wiki/acceptance-criteria.md#at-13">Privacy AT-13</a></p>
     </section>
     <section id="manager-timing" class="guide-section" aria-labelledby="timing-title">
-      <div class="guide-heading"><h2 id="timing-title">Time in department</h2><p>A separate manager example from the wiki. Repair on RO-1050 ran from Friday 4 PM to Monday 10 AM. The hold ran from Friday 4:30 PM to Monday 8:30 AM.</p></div>
-      <div class="tr-panel tr-stack"><h3>Repair · RO-1050</h3>
+      <div class="guide-heading"><h2 id="timing-title">Time in department</h2><p>A separate manager example from the wiki. Bodywork on RO-1050 ran from Friday 4 PM to Monday 10 AM. The hold ran from Friday 4:30 PM to Monday 8:30 AM.</p></div>
+      <div class="tr-panel tr-stack"><h3>Bodywork · RO-1050</h3>
         <dl class="guide-metrics"><div><dt>Total elapsed</dt><dd>66 h</dd></div><div><dt>Configured shop time</dt><dd>3 h</dd></div><div><dt>Hold duration</dt><dd>64 h</dd></div><div><dt>Counted toward limit</dt><dd>2 h</dd></div><div><dt>Overdue</dt><dd>30 min</dd></div></dl>
         <p>One hour of the hold overlaps shop hours. Subtract it from 3 shop hours to get 2 counted hours, which exceeds the 90-minute limit by 30 minutes. This example assumes weekdays 8 AM–5 PM. Shop calendars and limits await approval.</p>
       </div><p class="guide-refs"><a href="#manager-timing">Link to timing example</a><a href="../wiki/workflow-and-release.md#measuring-time">Timing definitions</a><a href="../wiki/acceptance-criteria.md#at-08">Timing check AT-08</a></p>

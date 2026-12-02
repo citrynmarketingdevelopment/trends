@@ -6,7 +6,9 @@ This is the product specification and developer reference for Trends Auto Collis
 
 **[Open the visual style guide](docs/design/style-guide.html)** to see the approved Trends identity, download the mark, and try the shared form controls. This project packages its own copy of the visual assets for the private subdomain. The [brand guidelines](docs/wiki/brand-and-style.md) identify the approved marketing source and the [component reference](docs/wiki/ui-components.md) explains the CSS and React entry points.
 
-**[Open the interactive staff workspace](docs/design/staff-workspace.html)** to try the department board, multi-vehicle intake, and shop overview. It opens on the Paint board with 14 fictional orders across the shop. [Staff sign-in](docs/design/staff-workspace.html#login) lets you switch between a manager, a Paint technician, and a front-desk employee.
+**[Open the interactive staff workspace](docs/design/staff-workspace.html)** to try the department boards, multi-vehicle intake, and shop overview. It opens on Paint with 22 fictional repair orders across the shop. [Staff sign-in](docs/design/staff-workspace.html#login) offers 19 roster previews and two fictional roles for privileged tasks.
+
+**[Bakersfield departments, staff and repair process](docs/wiki/shop-departments-and-staff.md)** records management’s 12 departments, team memberships and 14 shop activities. Use it when configuring queues or confirming who can act at a handoff.
 
 The public frontend will link customers to the tracker on this app’s separately hosted subdomain. Customer intake and manager-authorized worker signup require a phone number and accept an optional email. The sign-in contract supports either verified identifier. [Account and repair access](docs/wiki/access-and-messaging.md)
 

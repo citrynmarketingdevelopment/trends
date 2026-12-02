@@ -8,6 +8,7 @@
   <link rel="icon" href="../../public/brand/trends-logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../src/styles/globals.css">
   <link rel="stylesheet" href="staff/workspace.css">
+  <script defer src="staff/shop-catalog.js"></script>
   <script defer src="staff/sample-data.js"></script>
   <script defer src="staff/intake.js"></script>
   <script defer src="staff/repair-detail.js"></script>
@@ -46,6 +47,7 @@
             <label class="mobile-dept tr-field"><span class="tr-label">Department</span><select class="tr-control" id="mobile-dept"></select></label>
             <label class="lane-picker tr-field"><span class="tr-label">Stage</span><select id="lane-filter" class="tr-control"></select></label>
           </div>
+          <details class="department-brief"><summary>Team and responsibilities <span id="board-crew"></span></summary><div id="board-duties"></div></details>
           <div class="board-toolbar">
             <div class="view-switch" aria-label="Layout"><button type="button" data-layout="board"><span data-icon="board"></span>Board</button><button type="button" data-layout="list"><span data-icon="list"></span>List</button></div>
             <div class="board-tools">
@@ -68,8 +70,12 @@
                   <label class="tr-field"><span class="tr-label">Phone <span class="tr-qualifier">(required)</span></span><input id="car-phone" name="phone" class="tr-control" type="tel" required placeholder="(661) 555-0100"></label>
                   <label class="tr-field"><span class="tr-label">Email <span class="tr-qualifier">(optional)</span></span><input id="car-email" name="email" class="tr-control" type="email"></label>
                 </div>
+                <label class="tr-field"><span class="tr-label">Job type <span class="tr-qualifier">(optional)</span></span><select class="tr-control" name="jobType" id="car-job-type" aria-describedby="job-guidance"></select></label>
+                <p class="tr-hint" id="job-guidance"></p>
                 <label class="tr-field"><span class="tr-label">Repair workflow <span class="tr-qualifier">(optional)</span></span><select class="tr-control" id="car-preset" name="preset"></select></label>
+                <p class="tr-hint preset-path" id="intake-path" hidden></p>
                 <label class="tr-field"><span class="tr-label">Repair text permission <span class="tr-qualifier">(optional)</span></span><select class="tr-control" name="consent"><option value="">Not recorded</option><option value="granted">Verbal permission given</option><option value="declined">Customer declined</option></select></label>
+                <details class="shop-checklist"><summary>Office check-in checklist</summary><ul id="checkin-tasks"></ul><p class="tr-hint">Keep the completed paperwork in the physical jacket. A jacket upload is optional.</p></details>
               </div>
               <div class="panel-footer"><button class="tr-button" type="submit" id="add-draft">Add to check-in list</button><button type="button" class="text-button" id="cancel-draft" hidden>Cancel edit</button></div>
             </form>
@@ -82,6 +88,7 @@
         <section id="overview-screen" aria-labelledby="overview-title" hidden>
           <div class="page-head"><div><h1 id="overview-title">Shop overview</h1><p>Department workload and repairs that need a decision.</p></div><a href="#intake" class="tr-button tr-button--primary intake-link"><span data-icon="plus"></span>New intake</a></div>
           <div id="overview-metrics" class="metrics"></div>
+          <details class="department-brief shop-reference"><summary>Shop process and staff <span id="shop-totals"></span></summary><p class="tr-hint">Use the activities this repair needs. Mechanical work may move earlier. Complete alignment after related structural and suspension repairs.</p><ol id="shop-process"></ol></details>
           <div class="overview-grid">
             <section class="desk-panel"><div class="panel-heading"><h2>Department workload</h2><span class="meta">Active visits</span></div><div id="workload"></div></section>
             <section class="desk-panel"><div class="panel-heading"><h2>Recent activity</h2></div><div id="activity-feed"></div></section>
@@ -97,16 +104,16 @@
     <div class="login-photo"><a class="tr-brand" href="style-guide.html"><img src="../../public/brand/trends-logo.svg" width="26" height="43" alt=""><span class="tr-brand__name">Trends Collision Center<span class="tr-brand__tagline">More Than Collision</span></span></a><p class="login-location">Bakersfield<span>California</span></p></div>
     <div class="login-content"><div class="login-box">
       <p class="sample-tag">Demo workspace</p><h1 tabindex="-1">Staff sign-in</h1>
-      <p class="login-intro">Choose a sample employee to explore their workspace.</p>
+      <p class="login-intro">Preview a rostered employee’s department boards, or choose a demo role for intake, management and final release.</p>
       <form id="login-form" novalidate autocomplete="off" class="form-stack">
-        <label class="tr-field"><span class="tr-label">Sample employee</span><select class="tr-control" id="login-person"></select></label>
-        <fieldset class="tr-methods"><legend class="tr-label">Sign in with</legend><div class="tr-cluster"><label><input type="radio" name="method" value="phone" checked>Phone</label><label><input type="radio" name="method" value="email">Email</label></div><p id="phone-only" class="tr-hint" hidden>This employee has a verified phone only.</p></fieldset>
+        <label class="tr-field"><span class="tr-label">Employee or demo role</span><select class="tr-control" id="login-person"></select></label>
+        <fieldset class="tr-methods"><legend class="tr-label">Sign in with</legend><div class="tr-cluster"><label><input type="radio" name="method" value="phone" checked>Phone</label><label><input type="radio" name="method" value="email">Email</label></div><p id="phone-only" class="tr-hint" hidden>This demo profile uses phone sign-in only.</p></fieldset>
         <label class="tr-field"><span id="identifier-label" class="tr-label">Verified phone number</span><input id="login-id" class="tr-control" type="tel" required></label>
         <div id="code-step" hidden><label class="tr-field"><span class="tr-label">Verification code</span><input id="login-code" class="tr-control" type="text" inputmode="numeric" maxlength="6" aria-describedby="code-hint"><span class="tr-hint" id="code-hint">Use demo code 482610.</span></label></div>
         <p class="tr-error" id="login-error" role="alert"></p>
         <button type="submit" class="tr-button tr-button--primary" id="login-submit">Continue</button>
       </form>
-      <p class="login-note">Sample accounts only. No messages are sent. Refresh to restore the example repairs.</p>
+      <p class="login-note">All sign-in details are fictional. This offline preview sends no messages. Refresh to restore the example repairs.</p>
     </div></div>
   </main>
   <dialog id="order-dialog" class="order-dialog" aria-labelledby="detail-title"><div id="order-detail"></div><div id="detail-status" class="sr-only" role="status" aria-live="polite"></div></dialog>

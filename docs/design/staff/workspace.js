@@ -46,6 +46,9 @@ function mayUpdate(visit) { return Boolean(visit && actor?.departments.includes(
 function stageTag(state, label) {
   return '<span class="stage-tag" data-tone="' + state + '"><i aria-hidden="true"></i>' + escapeText(label) + '</span>';
 }
+function activityTasks(activity) {
+  return activity.tasks.map(task => '<li>' + escapeText(task) + '</li>').join("");
+}
 function renderNavigation() {
   const tabs = [["board", "Department board", "board/" + department]];
   if (actor.intake) tabs.push(["intake", "Vehicle intake", "intake"]);
@@ -101,6 +104,9 @@ function renderBoard() {
   const entries = orders.flatMap(o => departmentVisits(o, department));
   const active = entries.filter(e => e.visit.state !== "done").length;
   $("#board-title").textContent = departments[department].name + " department";
+  $("#board-crew").textContent = departments[department].members.join(", ");
+  $("#board-duties").innerHTML = Object.values(shopActivities).filter(activity => activity.team === department).map(activity =>
+    '<div><h3>' + escapeText(activity.label) + '</h3><ul>' + activityTasks(activity) + '</ul></div>').join("");
   $("#board-summary").textContent = active + " active repairs · " + (entries.length - active) + " handed off this shift" + (actor.departments.includes(department) ? "" : " · Read-only");
   $("#mobile-dept").value = department;
   for (const button of document.querySelectorAll("[data-layout]")) button.setAttribute("aria-pressed", String(button.dataset.layout === boardLayout));
@@ -155,7 +161,8 @@ function redraw() {
 }
 function route(firstLoad = false) {
   if ($("#order-dialog").open) $("#order-dialog").close();
-  const [path, dept] = location.hash.slice(1).split("/");
+  const [path, requestedDept] = location.hash.slice(1).split("/");
+  const dept = requestedDept === "repair" ? "bodywork" : requestedDept;
   if (path === "login" && actor) {
     actor = null;
     clearIntakeSession();
@@ -224,7 +231,13 @@ function submitLogin(event) {
 for (const node of document.querySelectorAll("[data-icon]")) node.innerHTML = icon(node.dataset.icon);
 $("#mobile-dept").innerHTML = Object.entries(departments).map(([key,v]) => '<option value="' + key + '">' + v.name + '</option>').join("");
 $("#lane-filter").innerHTML = '<option value="all">All stages</option>' + Object.entries(laneNames).map(([key,name]) => '<option value="' + key + '">' + name + '</option>').join("");
-$("#login-person").innerHTML = staffAccounts.map(p => '<option value="' + p.id + '">' + p.name + ' · ' + p.role + '</option>').join("");
+const accountOption = p => '<option value="' + p.id + '">' + escapeText(p.name) + ' · ' + escapeText(p.role === "Department preview" ? p.departments.map(key => departments[key].name).join(", ") : p.role) + '</option>';
+$("#login-person").innerHTML = '<optgroup label="Fictional demo roles">' + staffAccounts.filter(p => p.intake).map(accountOption).join("") +
+  '</optgroup><optgroup label="Management roster · department previews">' + rosterPreviews.map(accountOption).join("") + '</optgroup>';
+$("#shop-totals").textContent = Object.keys(shopActivities).length + " activities · " + Object.keys(departments).length + " departments · " + rosterNames.length + " people";
+$("#shop-process").innerHTML = Object.values(shopActivities).map(activity => '<li><details><summary>' + escapeText(activity.label) + '</summary><p><strong>Team</strong> ' +
+  escapeText(departments[activity.team].members.join(", ")) + '</p><ul>' + activityTasks(activity) + '</ul><a href="#board/' + activity.team + '">Open department board</a></details></li>').join("");
+$("#checkin-tasks").innerHTML = activityTasks(shopActivities.checkin);
 prepareLogin();
 $("#login-person").addEventListener("change", prepareLogin);
 $("#login-form").addEventListener("change", e => { if (e.target.name === "method") prepareLogin(); });

@@ -10,12 +10,14 @@ Use the [visual style guide](../design/style-guide.html) for rendered examples a
 
 | Screen | Try it |
 | --- | --- |
-| [Staff sign-in](../design/staff-workspace.html#login) | Choose a sample employee. Maya and Eli can use verified phone or email. Alex uses a verified phone. Enter the displayed demo code. |
+| [Staff sign-in](../design/staff-workspace.html#login) | Choose a department preview or a fictional privileged role. Tony can demonstrate both Frame and Bodywork. Maya demonstrates management, release review and either sign-in method. Alex demonstrates phone-only intake. All identifiers and the displayed code are for the demo. |
 | [Vehicle intake](../design/staff-workspace.html#intake) | Use **Fill sample** twice, adding each car to the list. Assign one a workflow and leave the other waiting. Edit the list, then check in both vehicles. Each gets a separate order, contact record, consent choice, and workflow revision. |
 | [Department board](../design/staff-workspace.html#board/paint) | Open a card to start work, check tasks, document a hold, resume, or confirm a handoff. Desktop drag and drop offers the same permitted transitions. On a phone, use the department and stage selectors or switch to the list. |
 | [Admin overview](../design/staff-workspace.html#overview) | Inspect workload, filter for holds, overdue work or release reviews, and open an order to act. A passed review enables pickup. A failed review can be routed to a new department visit. |
 
-**Illustrative data.** The four screens share one in-memory set of fictional repairs. Changing employees keeps the shop’s saved demo orders. Refreshing restores the sample shift. Authentication, notices and check-in consent are simulated locally. The production permissions, messaging and concurrency contracts remain defined in the [foundational requirements](foundational-requirements.md). The task checklists, sample vehicle descriptions, department names and time limits are examples for shop review.
+The board’s **Team and responsibilities** and the admin overview’s **Shop process and staff** use the [management-supplied teams and activities](shop-departments-and-staff.md). The intake and Office order view show optional job classification. In the QC board, hold a defect and use the demo manager to return the car for a correction. Named roster previews exercise ordinary department work.
+
+**Illustrative data.** The four screens share one in-memory set of fictional repairs. Changes persist when switching demo employees and reset on refresh. Login identifiers, privileges, presets, timings, repair actions and notifications are simulated. The [foundational requirements](foundational-requirements.md) govern production permissions and messaging.
 
 ### Staff and customer walkthrough
 

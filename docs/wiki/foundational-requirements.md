@@ -6,10 +6,14 @@ The unit of work is a **repair order**, meaning one shop visit. A **department s
 
 ## Check-in and production
 
+Management supplied the [Bakersfield department catalog, roster and shop process](shop-departments-and-staff.md). Use the 12 departments as the initial shop catalog. The 14 activities describe how work may move through the shop. Each repair still receives the route its work requires.
+
 <a id="fr-01"></a>
 ### FR-01 · Three-field check-in
 
 The three required intake fields are VIN, customer name, and phone number. **Email is optional** and can be added later. An email alone cannot satisfy the phone requirement. Saving creates an order in **Awaiting Workflow**. Workflow assignment, SMS permission, a jacket photo, and outside claim or order references can all follow. With recorded permission, the invitation is queued at check-in. A matching open VIN requires manager review before creating an additional open order. A later visit has a new order ID. [Staff procedure](shop-procedures.md) · [AT-01](acceptance-criteria.md#at-01)
+
+Office identifies insurance, dealership or out-of-pocket work as information becomes available. Keep the job type optional at software check-in. Follow the physical jacket process for condition, intake photos, keys, mileage, authorization and claim details. Dealership approval and billing contacts do not establish customer tracker grants.
 
 <a id="fr-02"></a>
 ### FR-02 · Presets and independent order routes
@@ -27,6 +31,8 @@ The agreed lifecycle distinguishes waiting for a route, production, release revi
 ### FR-04 · Individual accounts and shared work queues
 
 Worker signup requires a phone number and accepts an optional email. Management authorizes enrollment and assigns departments and capabilities. The employee can sign in to the same account using their verified phone or verified email. Any authorized member of the active department may update its stage. Once the car transfers, the previous department loses stage-write access. Managers can intervene using their separate authorized, audited override. Enforce these rules on the server. [Access rules](access-and-messaging.md) · [AT-04](acceptance-criteria.md#at-04)
+
+Use one employee identity across their rostered departments. R&I Disassembly and R&I Reassembly have separate queues. Office owns check-in, approvals and parts, and billing and delivery. Privileged grants, including final release authority for a QC team member, require explicit management authorization.
 
 <a id="fr-05"></a>
 ### FR-05 · One completion, one handoff

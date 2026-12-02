@@ -22,6 +22,8 @@ Roles can overlap. Use the employee's effective capabilities for each action. A 
 
 ## Confirmed customer claim and recovery flow
 
+Management supplied department memberships for individual workers. Grant intake, management, publication, document and final-release capabilities separately during enrollment. In particular, a QC membership alone cannot authorize pickup readiness. A dealership contact can approve work and arrange delivery through Office. Listing that person for billing does not grant an organization access to the tracker or enroll the contact in automated texts. [Bakersfield operations](shop-departments-and-staff.md)
+
 1. At check-in the front desk records the VIN, customer name, and required phone. Email is optional. If the customer gives verbal permission for repair texts, record the choice for this contact and purpose. A permitted invitation refers to exactly one order and can precede workflow assignment.
 2. The customer opens the invitation and signs in with a verified phone or verified email, or registers an account. Verification of the chosen identifier authenticates the account. The server also checks the invitation and evidence binding the person to the intended repair, including verification of the invited phone or the desk-assisted claim. An email sign-in by itself cannot redeem a forwarded repair invitation. Each additional visit requires its own grant.
 3. For customers who cannot receive SMS, staff verify identity at the desk and issue an in-person claim code for that order. The customer uses a verified email to claim it. A customer who declines progress texts can still access the portal.
@@ -43,7 +45,7 @@ A customer-facing milestone is an approved public description of progress with i
 | Management withdraws readiness before pickup | Remove the current pickup-ready indication and cancel its unsent notice. Front desk follows up if readiness may have been communicated | Preserve prior events. Require a fresh passing review and a new readiness event after rework |
 | Front desk records pickup | Show delivery in the authorized repair history | Record the handover. Additional SMS requires an approved messaging rule |
 
-**Illustrative example.** Repair and Prep could both display as *Body work underway*. Moving from Repair into Prep could leave that public milestone unchanged. Reaching a configured *Refinishing* milestone could publish a new update and queue a single progress text. Management selects the shop's labels and triggers.
+**Illustrative example.** Bodywork and Prep could both display as *Body work underway*. Moving from Bodywork into Prep could leave that public milestone unchanged. Reaching a configured *Refinishing* milestone could publish a new update and queue a single progress text. Management selects the shop's labels and triggers.
 
 If several internal events map to the same public milestone occurrence, publish it once for that repair. A correction or a later release pass can produce a genuinely new public event. Keep its identity and publication history distinct from a replay of the original event.
 

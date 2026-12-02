@@ -15,7 +15,8 @@
 .rail { position: sticky; top: 0; height: 100dvh; overflow-y: auto; display: flex; flex-direction: column; border-right: 1px solid var(--edge); background: var(--tr-surface); }
 .rail-brand { padding: 1rem 1.1rem; min-height: 5rem; flex-shrink: 0; background: var(--tr-canvas); border-bottom: 1px solid var(--edge); }
 .rail-brand .tr-brand__name { font-size: .9rem; }
-.rail-content { padding: 1.6rem .7rem; flex: 1; }
+.rail-content { padding: 1.6rem .7rem; flex: 1; min-height: 0; overflow-y: auto; }
+.rail-end { flex-shrink: 0; }
 .nav-label { margin: 0 .75rem .55rem; color: var(--tr-secondary); text-transform: uppercase; letter-spacing: .13em; font-size: .65rem; }
 #dept-nav { margin: 1.75rem .1rem 0; padding-top: 1.5rem; border-top: 1px solid var(--edge); }
 .nav-item, .dept-item, .guide-back {
@@ -26,7 +27,7 @@
 .nav-item[aria-current] .ico { color: var(--tr-current); }
 .dept-item[aria-current] { color: var(--tr-ink); background: var(--trends-raised); }
 .dept-dot { width: .6rem; height: .6rem; border: 1.5px solid currentColor; border-radius: 2px; margin-inline: .2rem .1rem; }
-.dept-dot.repair { color: var(--trends-champagne); }.dept-dot.paint { color: var(--tr-current); }.dept-dot.detail { color: var(--tr-information); }
+.dept-dot.bodywork { color: var(--trends-champagne); }.dept-dot.paint { color: var(--tr-current); }.dept-dot.detail { color: var(--tr-information); }
 .dept-item[aria-current] .dept-dot { background: currentColor; }
 .rail-count { margin-left: auto; color: var(--tr-secondary); font-size: .75rem; }
 .rail-end { border-top: 1px solid var(--edge); padding: .55rem .7rem 0; }
@@ -57,6 +58,16 @@
 .intake-link { white-space: nowrap; }
 .staff-app .tr-button { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; }
 .board-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-block: 1px solid var(--tr-rule); padding: .55rem 0; margin-bottom: 1.2rem; }
+.department-brief, .shop-checklist { margin-bottom: .8rem; font-size: .875rem; }
+.department-brief summary, .shop-checklist summary { min-height: var(--tr-control-min); align-content: center; color: var(--trends-champagne); cursor: pointer; font-weight: 650; }
+.department-brief summary span { display: inline; margin-left: .5rem; color: var(--tr-secondary); font-size: .8rem; font-weight: 400; }
+.department-brief h3 { font-size: 1.2rem; }
+.department-brief ul, .shop-checklist ul { padding-left: 1.3rem; margin: .4rem 0 .85rem; }
+.shop-reference { padding: 0 1rem; border: 1px solid var(--edge); border-radius: var(--tr-radius-panel); }
+#shop-process { padding-left: 1.7rem; }#shop-process li::marker { color: var(--tr-secondary); }
+#shop-process summary { color: var(--tr-ink); }.shop-reference a { display: inline-flex; align-items: center; min-height: 3rem; color: var(--trends-champagne); }
+.office-job-form { display: grid; gap: .65rem; margin-bottom: .7rem; }.office-job-form .tr-button { justify-self: start; }
+.preset-path { overflow-wrap: anywhere; }
 .view-switch, .board-tools { display: flex; align-items: center; gap: .55rem; min-width: 0; }
 .view-switch { gap: .2rem; }
 .view-switch button { min-height: 3rem; display: flex; align-items: center; gap: .55rem; padding: 0 .8rem; background: transparent; color: var(--tr-secondary); border: 1px solid transparent; border-radius: var(--tr-radius-field); font-weight: 700; font-size: .85rem; }
@@ -140,6 +151,7 @@
 .metric[aria-pressed="true"] { border-color: var(--tr-rule-strong); }.metric:hover { background: var(--trends-raised); }
 .overview-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.1rem; }
 .work-bars { padding: .4rem 1.25rem 1rem; }.work-bars a { display: grid; align-content: center; min-height: 3.15rem; gap: .35rem; text-decoration: none; }
+@media (min-width: 42.01rem) { .work-bars { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 1.25rem; }.work-bars .bar-legend { grid-column: 1 / -1; } }
 .work-label { display: flex; justify-content: space-between; align-items: center; font-size: .87rem; }.work-label strong { font: 400 .8rem/1 var(--tr-font-meta); }
 .work-track { height: .4rem; overflow: hidden; border-radius: 2px; background: var(--edge); display: flex; }.work-track i { height: 100%; background: var(--lane-color); }
 .bar-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .65rem; }.bar-legend span { display: inline-flex; align-items: center; gap: .4rem; color: var(--tr-secondary); font-size: .73rem; }

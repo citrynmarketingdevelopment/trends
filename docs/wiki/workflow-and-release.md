@@ -31,6 +31,10 @@
 
 ## Presets, route revisions, and rework
 
+The [Bakersfield reference sequence](shop-departments-and-staff.md#shop-process) supplies the catalog and typical activities. Intake precedes workflow assignment. Office approvals and parts can own a routed stage. Billing, readiness communication and actual delivery follow the order-level release rules. A repair can skip a department or visit it again. Where suspension or structural work affects alignment, schedule alignment after that work.
+
+If QC discovers a defect during production, record a hold or an authorized correction. A reasoned management reroute closes the interrupted occurrence and any open hold, queues the responsible department, and returns the repair to a fresh QC visit before the remaining route. Include a new alignment visit first if the correction affects structural or suspension alignment. This correction keeps the order in production. A failed **final release review** instead keeps the order in the release queue until management assigns rework.
+
 1. At intake the order owns an empty route revision. The first routed revision copies the selected preset version, including its ordered department occurrences. The shop can publish a later preset version without changing any attached route.
 2. For an in-flight correction, a manager records a reason and creates a new order-owned revision. Preserve retained occurrence IDs and all historical events. Removed future occurrences drop out of the current revision. If a change interrupts active work, close that visit and any hold with the actual time and correction reason. Its history must distinguish interrupted work from completed work.
 3. A reviewer with explicit release permission follows the shop's physical checks and records the result. The last worker may review the car if individually authorized. A dedicated QC department is optional, and completing its stage still leads to a separate review.
@@ -51,11 +55,11 @@
 
 **Proposed implementation.** Store event instants and retain the relevant shop timezone, calendar, and threshold versions so historical calculations can be reproduced. For an active car entered manually at rollout, record its observed stage, known facts, and measurement start. Show unavailable earlier durations as unknown. Do not infer earlier check-in, stage entry, completed milestones, hours worked, or lateness from the preset. Count a partial observed interval only when identified as partial.
 
-**Illustrative example.** Assume a week with no holiday or clock change, shop hours of 08:00–17:00 Monday through Friday, and a 90-minute Repair limit. A car queues Friday at 16:00, is held from Friday at 16:30 through Monday at 08:30, and exits Monday at 10:00. Total elapsed is 66 hours, configured shop time is 3 hours, and the hold spans 64 hours. One hour of the hold overlaps shop hours. The department uses 2 counted hours and is 30 minutes overdue. Actual calendars and limits are [pending client approval](open-questions.md).
+**Illustrative example.** Assume a week with no holiday or clock change, shop hours of 08:00–17:00 Monday through Friday, and a 90-minute Bodywork limit. A car queues Friday at 16:00, is held from Friday at 16:30 through Monday at 08:30, and exits Monday at 10:00. Total elapsed is 66 hours, configured shop time is 3 hours, and the hold spans 64 hours. One hour of the hold overlaps shop hours. The department uses 2 counted hours and is 30 minutes overdue. Actual calendars and limits are [pending client approval](open-questions.md).
 
 ## One repair on the board
 
-**Illustrative example.** The desk checks in order A and records consent. The invitation can go out while A is awaiting its workflow. Attaching *Repair → Paint* activates Repair. Two Repair workers tap Complete on the same in-progress occurrence. Paint enters its queue once. The public tracker advances only if an approved customer milestone has been mapped to that event.
+**Illustrative example.** The desk checks in order A and records consent. The invitation can go out while A is awaiting its workflow. Attaching *Bodywork → Paint* activates Bodywork. Two Bodywork workers tap Complete on the same in-progress occurrence. Paint enters its queue once. The public tracker advances only if an approved customer milestone has been mapped to that event.
 
 Paint finishes. The release reviewer finds a defect and records a failure. A manager adds a new Paint visit with a reason. The worker finishes that visit and, with explicit release permission, separately records a passing review. The front desk records pickup. Months later, the same VIN returns on order B. Order A keeps its own photos, times, review, and grants. If a family phone is linked to multiple possible repairs, an inbound reply waits for the front desk to identify the repair before attaching it.
 

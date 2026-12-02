@@ -16,62 +16,62 @@ const repairWalkthrough = [
     message: "Verbal consent recorded in this example. The invitation for this repair can be queued now.", published: "checkin", check: "01"
   },
   {
-    id: "walk-routed", title: "Workflow attached", time: "Mon 8:30 AM", order: "In Production", stage: "Repair · Queued",
-    event: "Alex attached Repair → Paint. This order keeps its copy of the preset version. Repair received the first queue entry.",
-    action: "Any authorized Repair worker can start this stage.",
-    message: "Eligible Repair staff receive an assignment alert. This routing event has no public update.", published: "checkin", check: "02"
+    id: "walk-routed", title: "Workflow attached", time: "Mon 8:30 AM", order: "In Production", stage: "Bodywork · Queued",
+    event: "Alex attached Bodywork → Paint. This order keeps its copy of the preset version. Bodywork received the first queue entry.",
+    action: "Any authorized Bodywork worker can start this stage.",
+    message: "Eligible Bodywork staff receive an assignment alert. This routing event has no public update.", published: "checkin", check: "02"
   },
   {
-    id: "walk-repair", title: "Repair started", time: "Mon 9:00 AM", order: "In Production", stage: "Repair · In progress",
-    event: "Jo started Repair. The stage belongs to the department and the activity history identifies Jo.",
-    action: "An authorized Repair worker can place a hold or complete the work.",
+    id: "walk-repair", title: "Bodywork started", time: "Mon 9:00 AM", order: "In Production", stage: "Bodywork · In progress",
+    event: "Tony started Bodywork. The stage belongs to the department and the activity history identifies Tony.",
+    action: "An authorized Bodywork worker can place a hold or complete the work.",
     message: "The approved body-work milestone publishes once and queues one text for each eligible recipient.", published: "body", check: "04"
   },
   {
-    id: "walk-hold", title: "Waiting for a part", time: "Mon 11:20 AM", order: "In Production", stage: "Repair · On hold",
-    event: "Mina recorded a missing bracket. Repair keeps the stage and its hold start time.",
-    action: "An authorized Repair worker can resolve the hold when the part arrives. Completion requires resuming first.",
+    id: "walk-hold", title: "Waiting for a part", time: "Mon 11:20 AM", order: "In Production", stage: "Bodywork · On hold",
+    event: "Hugo recorded a missing bracket. Bodywork keeps the stage and its hold start time.",
+    action: "An authorized Bodywork worker can resolve the hold when the part arrives. Completion requires resuming first.",
     message: "The hold is internal. The customer’s last published time stays at 9:00 AM.", published: "body", check: "03"
   },
   {
     id: "walk-paint", title: "Handoff to Paint", time: "Tue 10:35 AM", order: "In Production", stage: "Paint · In progress",
-    event: "Mina resumed and completed Repair. Two completion requests produced one Paint queue entry. Eli then started Paint.",
-    action: "Any authorized Paint worker can complete this visit. Repair-only staff can read its production history.",
+    event: "Hugo resumed and completed Bodywork. Two completion requests produced one Paint queue entry. JJ then started Paint.",
+    action: "Any authorized Paint worker can complete this visit. Bodywork-only staff can read its production history.",
     message: "The approved refinishing milestone publishes once for this visit.", published: "paint", check: "05"
   },
   {
     id: "walk-review", title: "Final review requested", time: "Tue 3:40 PM", order: "Awaiting Final Release", stage: "No active department",
-    event: "Eli completed the last Paint stage. The order entered the release queue.",
+    event: "JJ completed the last Paint stage. The order entered the release queue.",
     action: "A worker with release permission performs the shop’s physical checks and records the outcome.",
     message: "Pickup messaging waits for a current passing review.", published: "paint", check: "06"
   },
   {
     id: "walk-failed", title: "Release review failed", time: "Tue 4:00 PM", order: "Awaiting Final Release", stage: "No active department",
-    event: "Rae recorded a finish defect during the physical inspection. Management received an internal alert.",
+    event: "Maya recorded a finish defect during the physical inspection. Management received an internal alert.",
     action: "An authorized manager records a reason and routes the repair back to Paint.",
     message: "The review reason stays in the shop record. The last public update still reads Refinishing.", published: "paint", check: "06"
   },
   {
     id: "walk-rework", title: "Paint rework", time: "Wed 8:30 AM", order: "In Production", stage: "Paint · In progress · Visit 2",
-    event: "The manager added a new Paint visit with a correction reason. Eli started it. The original visit and its photos retain their history.",
+    event: "The manager added a new Paint visit with a correction reason. JJ started it. The original visit and its photos retain their history.",
     action: "An authorized Paint worker completes this new visit and sends the order for a fresh review.",
     message: "This internal correction keeps the same public milestone and publication time.", published: "paint", check: "06"
   },
   {
     id: "walk-fresh-review", title: "Rework completed", time: "Wed 2:00 PM", order: "Awaiting Final Release", stage: "No active department",
-    event: "Eli completed the second Paint visit. A fresh release decision is due.",
-    action: "Rae can record the new review with release authority. An employee who did the work may review separately if authorized.",
+    event: "JJ completed the second Paint visit. A fresh release decision is due.",
+    action: "Maya can record the new review with release authority. An employee who did the work may review separately if authorized.",
     message: "The pickup notice still awaits a pass.", published: "paint", check: "06"
   },
   {
     id: "walk-ready", title: "Release approved", time: "Wed 2:15 PM", order: "Ready for Pickup", stage: "No active department",
-    event: "Rae recorded a passing review for the current repair revision. The desk can arrange collection.",
+    event: "Maya recorded a passing review for the current repair revision. The desk can arrange collection.",
     action: "The front desk records pickup when the customer takes the vehicle.",
     message: "Publish pickup readiness and queue one pickup text for this occurrence. Recheck consent, suppression and current readiness before sending.", published: "ready", check: "06"
   },
   {
     id: "walk-delivered", title: "Pickup recorded", time: "Thu 9:05 AM", order: "Delivered", stage: "No active department",
-    event: "Alex recorded the physical handover. The audit history identifies the employee and time.",
+    event: "Alex confirmed the billing paperwork and delivery sign-off and recorded the physical handover. The audit history identifies the employee and time.",
     action: "A later visit starts a new repair order with its own route, photos and access.",
     message: "The customer can see delivery in this order’s history. An additional text requires an approved rule.", published: "pickup", check: "10"
   }

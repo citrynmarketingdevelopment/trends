@@ -13,7 +13,7 @@ This register distinguishes requested expansion from other capabilities Trends m
 | Candidate | Decision needed before specification |
 | --- | --- |
 | Additional shops | Define location boundaries for membership, transfers, configurations, dashboards, and customer visibility. |
-| Dealer and fleet accounts | Define who at an organization can see which vehicles, grant or revoke access, and receive messages. Individual retail grants are the launch model. |
+| Dealer and fleet accounts | Office already coordinates dealership approvals and billing on individual jobs. An organization-wide tracker or dealer messaging service needs a separate decision about which people can see each vehicle, grant or revoke access, and receive messages. |
 | Additional reporting | Agree on business questions, definitions, and treatment of holds and unknown historic timestamps before adding reports. |
 | Third-party estimating or supplement integrations | Confirm the system of record, available interfaces, record matching, and who resolves conflicting updates. Optional external references and approval holds already support manual coordination. |
 

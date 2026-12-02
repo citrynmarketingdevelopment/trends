@@ -6,7 +6,7 @@ let drafts = [], editKey = null, draftKey = 0, sampleNumber = 0;
 const sampleModels = new Map();
 function draftInProgress() {
   const f = $("#intake-form").elements;
-  return editKey !== null || ["vin","customer","phone","email","preset","consent"].some(k => f[k].value.trim());
+  return editKey !== null || ["vin","customer","phone","email","jobType","preset","consent"].some(k => f[k].value.trim());
 }
 function syncIntakeActions() {
   const writing = draftInProgress();
@@ -14,10 +14,21 @@ function syncIntakeActions() {
   $("#add-draft").classList.toggle("tr-button--primary", writing || !drafts.length);
   $("#batch-hint").hidden = !drafts.length || !writing;
   $("#batch-hint").textContent = editKey !== null ? "Save or cancel your edit to check in the list." : "Add the current vehicle or clear the fields to check in the list.";
+  const type = $("#car-job-type").value, preset = $("#car-preset").value;
+  $("#job-guidance").textContent = type === "insurance" ? "Keep the insurer, claim number, adjuster and existing estimate with the jacket or estimating record." : jobTypes[type]?.approval || "You can classify this visit after check-in.";
+  $("#intake-path").textContent = routePreview(preset);
+  $("#intake-path").hidden = !preset;
+}
+function jobTypeOptions(selected = "") {
+  return '<option value="">Not recorded</option>' + Object.entries(jobTypes).map(([key,t]) =>
+    '<option value="' + key + '"' + (selected === key ? ' selected' : '') + '>' + t.label + '</option>').join("");
+}
+function routePreview(key) {
+  return presets[key]?.route.map(dept => dept === "office" ? shopActivities.office.label : departments[dept].name).join(" → ") || "";
 }
 function presetOptions(placeholder) {
   return '<option value="">' + escapeText(placeholder) + '</option>' + Object.entries(presets).map(([key, item]) =>
-    '<option value="' + key + '">' + escapeText(item.name) + ' · ' + item.route.map(d => departments[d].name).join(' → ') + '</option>').join('');
+    '<option value="' + key + '">' + escapeText(item.name) + '</option>').join('');
 }
 function openVinMatches(vin) { return orders.filter(o => o.vin === vin && o.life !== "delivered"); }
 function currentVin() { return $("#car-vin").value.trim().toUpperCase(); }
@@ -51,7 +62,7 @@ function resetDraftForm() {
 function clearIntakeSession() { drafts = []; $("#intake-search").value = ""; resetDraftForm(); }
 function populateDraft(data) {
   const fields = $("#intake-form").elements;
-  for (const key of ["vin","customer","phone","email","preset","exception"]) fields[key].value = data[key] || "";
+  for (const key of ["vin","customer","phone","email","jobType","preset","exception"]) fields[key].value = data[key] || "";
   fields.consent.value = data.consent || "";
   showVinMatches(); $("#cancel-draft").hidden = false; syncIntakeActions();
 }
@@ -83,7 +94,7 @@ function stageVehicle(event) {
     showVinMatches(); errors.forEach(([input, msg]) => showIntakeError(input,msg)); errors[0][0].focus(); return;
   }
   const data = { key: editKey ?? ++draftKey, vin, vehicle: sampleModels.get(vin) || orders.find(o => o.vin === vin)?.vehicle,
-    customer: f.customer.value.trim(), phone, email: f.email.value.trim(), preset: f.preset.value, consent: f.consent.value,
+    customer: f.customer.value.trim(), phone, email: f.email.value.trim(), jobType: f.jobType.value, preset: f.preset.value, consent: f.consent.value,
     exception: matches.length ? f.exception.value.trim() : "", reviewed: matches.map(o => o.id).join(",") };
   if (editKey === null) drafts.push(data);
   else drafts[drafts.findIndex(d => d.key === editKey)] = data;
@@ -94,7 +105,7 @@ function renderIntake() {
   $("#draft-count").textContent = drafts.length;
   $("#draft-list").innerHTML = drafts.length ? drafts.map(d => '<div class="draft-row"><div class="draft-info"><strong>' +
     escapeText(d.vehicle || "Vehicle ending " + d.vin.slice(-6)) + '</strong><span>' + escapeText(d.customer) + ' · ' + escapeText(d.phone) +
-    '</span><span class="meta">' + escapeText(d.vin) + '</span><small>' + escapeText(presets[d.preset]?.name || "Awaiting Workflow") +
+    '</span><span class="meta">' + escapeText(d.vin) + '</span><small>' + (d.jobType ? jobTypes[d.jobType].label + ' · ' : '') + escapeText(presets[d.preset]?.name || "Awaiting Workflow") +
     '</small></div><div class="draft-tools"><button type="button" class="icon-button" data-edit="' + d.key + '" aria-label="Edit vehicle ending ' + d.vin.slice(-6) +
     '">' + icon("pencil") + '</button><button type="button" class="icon-button" data-remove="' + d.key + '" aria-label="Remove vehicle ending ' + d.vin.slice(-6) + '">' + icon("close") + '</button></div></div>').join("") :
     '<div class="batch-empty">' + icon("car") + '<strong>No vehicles on the list yet</strong><p>Add a vehicle from the form. You can review several before checking them in.</p></div>';
@@ -134,6 +145,7 @@ function editDraft(d) {
 function initializeIntake() {
   $("#intake-search").addEventListener("input",renderIntake);
   $("#car-preset").innerHTML = presetOptions("Assign later · Awaiting Workflow");
+  $("#car-job-type").innerHTML = jobTypeOptions();
   $("#intake-form").addEventListener("submit",stageVehicle);
   $("#intake-form").addEventListener("input", e => {
     if (e.target.hasAttribute("aria-invalid")) clearIntakeError(e.target);

@@ -16,6 +16,8 @@
 
 ## Bringing existing cars onto the board
 
+Use management’s [Bakersfield roster and activity guide](shop-departments-and-staff.md) for the initial department setup. Office recognizes insurance, dealership and out-of-pocket jobs and can classify an order after intake. Staff use existing tools and paperwork for approvals, estimates, supplements and billing. The launch customer tracker serves individually authorized retail customers. Organizational dealership accounts remain in [future scope](future-scope.md).
+
 Management sets up actual departments, routes, permissions, shop hours, and thresholds. Authorized staff manually enter open cars, verify the current department, and record where tracking began. Use explicit initialization for work already in progress. Earlier stages or timings that staff cannot verify remain unknown. Staff choose whether to invite each existing customer after checking consent. This avoids artificial handoffs, invented times, and a batch of unexpected customer texts.
 
 ## Release acceptance

@@ -10,7 +10,7 @@ Use this guide to train the front desk, production workers, release reviewers, a
 4. Ask about repair texts using the shop-approved verbal script. Record the answer. The system records the employee and time. A declined or unknown answer still allows check-in.
 5. Save. The order appears under **Awaiting Workflow** (`AWAITING_WORKFLOW`) with its own empty workflow snapshot and no department assignment. An eligible customer gets an invitation at check-in. If a text fails, the order remains saved. Check the delivery status before reissuing an invitation.
 
-Follow the shop's existing physical check-in and paperwork process. A jacket photograph, workflow, estimate, and insurance reference are all optional at software check-in. Add an external repair-order or claim reference later if useful. Continue estimating in the shop's existing system.
+At the desk, document vehicle condition and intake photos, mileage, keys and authorization in the existing jacket process. Choose **Insurance**, **Dealership** or **Out-of-pocket** when known. For insurance, gather the insurer, claim number, adjuster and existing estimate. A jacket upload, workflow, estimate, job type and claim reference can follow software check-in. Continue estimating and handling supplements in the existing system. [Approval and payment by job type](shop-departments-and-staff.md#approval-and-payment-by-job-type)
 
 ## Give the vehicle a repair path
 
@@ -20,9 +20,11 @@ Follow the shop's existing physical check-in and paperwork process. A jacket pho
 
 ### Save or revise a reusable preset
 
+Use the [shop process and team roster](shop-departments-and-staff.md) to select the applicable visits. R&I Disassembly and R&I Reassembly are separate handoffs even when the same employee performs both. Mechanical can move earlier. Place alignment after related structural and suspension work.
+
 With preset publishing permission, open the preset catalog, give the route a recognizable name, select its departments in order, and check the first destination. Publish it so intake staff can select it. For an edit, open the saved version, change the sequence, and publish the next version. Existing orders keep the version attached to their visit.
 
-**Illustrative example.** A publisher saves *Repair → Paint* for a common job. Intake can give a paint-only job a shorter preset. Both routes end in a separate release review.
+**Illustrative example.** A publisher saves *Bodywork → Paint* for a common job. Intake can give a paint-only job a shorter preset. Both routes end in a separate release review.
 
 ## Work a department queue
 
@@ -30,6 +32,8 @@ With preset publishing permission, open the preset catalog, give the route a rec
 2. Start the queued stage when work begins. Any authorized worker in the active department can act on it. Use your own account for each update so the order records who did the work.
 3. If work is blocked, choose **Hold** and record the reason, such as a missing part. Resume when the blocker clears. A queued stage returns to its queue and an in-progress stage returns to work. Internal blockers are visible to staff. An authorized publisher can separately issue an appropriate customer update.
 4. Complete the active stage after the work is finished. The next department receives the vehicle automatically. If another worker already completed it, refresh the order and check the current stage. A repeated completion must advance the vehicle only once.
+
+In **Office / Approvals and Parts**, confirm payer-specific approval and the arrival and condition of needed parts. Place the visit on hold while blocked. In **Quality Control**, compare the work with the order, inspect the finish and functions, verify scans, calibrations and alignment, and road-test as appropriate. Document a finding and have a manager route corrections to the responsible department for a fresh QC visit.
 
 Department staff receive in-app assignment notices and eligible staff texts according to their preferences. Use the current queue to confirm where the vehicle belongs if a notice arrives late.
 
@@ -47,6 +51,8 @@ Department staff receive in-app assignment notices and eligible staff texts acco
 4. A passing review marks the order **Ready for Pickup** (`READY_FOR_PICKUP`). The system publishes readiness and queues the eligible customer notice. At physical handover, the front desk verifies the authorized pickup under shop procedure, records the handover, and marks the order **Delivered** (`DELIVERED`).
 
 If management withdraws readiness for rework before handover, the front desk receives a follow-up task. Check whether the customer was already told to collect the car and contact them with the corrected status. A new passing review is required before pickup.
+
+For **Office / Billing and Delivery**, finish the invoice and repair paperwork. Confirm insurer payment and deductible, dealer billing arrangements, or customer payment as applicable. After a passing release review, arrange collection with the authorized contact, explain repairs and applicable care and warranty terms, and obtain delivery sign-off. Record the handover once.
 
 ## Handle a customer call or text reply
 

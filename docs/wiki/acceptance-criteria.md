@@ -4,9 +4,9 @@ Each scenario verifies a **confirmed requirement** in the [foundational specific
 
 ## Manager-led trial
 
-Use a test environment, synthetic customers, and controlled message recipients. Set up front-desk, Repair, Paint, manager, and release-review permissions. Give one Paint worker separate release permission. Provide two individual Repair accounts for the simultaneous handoff. Use a phone and a tablet for staff actions and a separate customer session for the tracker.
+Use a test environment, synthetic customers, and controlled message recipients. Set up front-desk, Bodywork, Paint, manager, and release-review test identities. Give one fictional Paint worker separate release permission and provide two individual Bodywork accounts for the simultaneous handoff. Use a phone and a tablet for staff actions and a separate customer session for the tracker.
 
-Follow order A from three-field intake through *Repair → Paint*, a hold, a failed release review, rework, a passed review, and pickup. Exercise a second order for the same VIN on a later visit and a separate open job sharing a contact number. Record observed states, actors, event counts, visibility, timing values, and discrepancies. The manager signs off on the demonstrated shop flow. Engineering records the API, concurrency, messaging, and recovery test results for the same release.
+Follow order A from three-field intake through *Bodywork → Paint*, a hold, a failed release review, rework, a passed review, and pickup. Exercise a second order for the same VIN on a later visit and a separate open job sharing a contact number. Record observed states, actors, event counts, visibility, timing values, and discrepancies. The manager signs off on the demonstrated shop flow. Engineering records the API, concurrency, messaging, and recovery test results for the same release.
 
 ### AT-01
 
@@ -14,9 +14,13 @@ Follow order A from three-field intake through *Repair → Paint*, a hold, a fai
 
 Omit email, then repeat with a valid optional email. Both intakes succeed with a valid required phone. Missing phone fails even with a valid email. An invalid nonblank email gets a field error. An older order with no email still opens, routes, and supports the existing eligible SMS flow. Adding an email to the repair does not create a verified sign-in identifier.
 
+Repeat with each of the three job types and with job type blank. Classify an open order later. Verify that physical check-in evidence and insurer or dealer information do not become required digital fields. Classifying a dealership job grants no dealership tracker access and sends no automated invitation to its billing contact.
+
 ### AT-02
 
-**Independent workflow versions.** Publish *Repair → Paint* and attach it to A. Edit the preset and attach the new version to another repair. A retains its original sequence and occurrence IDs. Have a manager change A's remaining path with a reason. Expect a new order revision, its original version still readable, and a fresh visit on any return to an earlier department. A worker without preset or override permission cannot publish or change the live route. [FR-02](foundational-requirements.md#fr-02)
+**Independent workflow versions.** Publish *Bodywork → Paint* and attach it to A. Edit the preset and attach the new version to another repair. A retains its original sequence and occurrence IDs. Have a manager change A's remaining path with a reason. Expect a new order revision, its original version still readable, and a fresh visit on any return to an earlier department. A worker without preset or override permission cannot publish or change the live route. [FR-02](foundational-requirements.md#fr-02)
+
+Exercise a short path and a path through separate R&I Disassembly and Reassembly occurrences. In the Office approvals visit, confirm required approvals and parts before handoff or document the blocker. Exercise earlier Mechanical work and verify that alignment follows related structural or suspension work.
 
 ### AT-03
 
@@ -24,9 +28,11 @@ Omit email, then repeat with a valid optional email. Both intakes succeed with a
 
 ### AT-04
 
-**Department access and individual attribution.** Have one Repair worker start the stage and another authorized Repair worker finish it. Verify both individual actors on the corresponding events. Have a Paint worker try to update Repair before handoff and a Repair-only worker try to update Paint after handoff, including via a direct request. Both attempts must leave the order unchanged. Remove a user's membership during a live session and verify the next write enforces the removal. [FR-04](foundational-requirements.md#fr-04)
+**Department access and individual attribution.** Have one Bodywork worker start the stage and another authorized Bodywork worker finish it. Verify both individual actors on the corresponding events. Have a Paint worker try to update Bodywork before handoff and a Bodywork-only worker try to update Paint after handoff, including via a direct request. Both attempts must leave the order unchanged. Remove a user's membership during a live session and verify the next write enforces the removal. [FR-04](foundational-requirements.md#fr-04)
 
 Enroll an employee under manager authority with a phone and no email. Verify a missing phone is rejected even if email is present. Add and verify an email on that employee account. Sign in once by phone and once by email. Both sessions resolve to the same employee ID and department capabilities, including identical denials after revocation. Attempting worker signup without authorization grants no staff access.
+
+Compare the configured queues to the [12-department roster](shop-departments-and-staff.md#department-roster). A test identity modeled on Tony can work Frame and Bodywork. One modeled on Ben can work either R&I queue when that queue owns the car. A QC membership or an Office membership alone cannot authorize final release, intake, billing disclosures or management overrides.
 
 ### AT-05
 
@@ -35,6 +41,8 @@ Enroll an employee under manager authority with a phone and no email. Verify a m
 ### AT-06
 
 **Release authority, rework, and pickup.** Finish the last visit on a route without QC. No ready notice is due. Verify a worker without release permission cannot pass the order. Record a failed paper inspection with a reason. The order awaits management reroute and no ready notice is queued. Complete a newly routed rework visit. The same employee who completed it can record a separate pass if authorized. Expect two attributable actions, current readiness, and one eligible ready notification. Repeat with a QC stage and verify its completion alone does not grant readiness. In a pre-pickup correction, withdraw readiness, verify pickup is blocked and the front desk is alerted, then require a fresh review. [FR-06](foundational-requirements.md#fr-06)
+
+Test QC → Detail → final release. Have QC flag a defect, route a reasoned correction to Bodywork as a manager, and verify a new QC visit precedes Detail. The original QC visit and hold retain their times. On a second order skip QC and verify final release is still required. Office can record physical delivery only after a current passing review.
 
 ### AT-07
 
