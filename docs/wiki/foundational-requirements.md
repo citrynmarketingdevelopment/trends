@@ -34,6 +34,8 @@ Worker signup requires a phone number and accepts an optional email. Management 
 
 Use one employee identity across their rostered departments. R&I Disassembly and R&I Reassembly have separate queues. Office owns check-in, approvals and parts, and billing and delivery. Privileged grants, including final release authority for a QC team member, require explicit management authorization.
 
+Staff use their own personal phones. A staff session stays signed in with no expiration until the employee signs out, a manager disables the account or signs the employee out of all devices, or a sign-in identifier is reassigned. Each of those actions takes effect on the employee's next request. A car is owned by one department at a time. The shop does not run parallel department stages.
+
 <a id="fr-05"></a>
 ### FR-05 · One completion, one handoff
 
@@ -42,14 +44,14 @@ A completion applies to the stage occurrence the worker saw. Concurrent taps by 
 <a id="fr-06"></a>
 ### FR-06 · Final release before readiness
 
-Every vehicle requires an authorized final release review using the shop’s existing physical inspection process. A route may include a QC department. Finishing any department, including QC, leaves the final release decision outstanding. A worker with release permission may finish the last stage and record the review as two distinct actions. A failure records the reason for management, followed by rework and a fresh review. A pass permits the ready milestone and eligible pickup notification. Front desk records physical pickup separately. [Release rules](workflow-and-release.md) · [AT-06](acceptance-criteria.md#at-06)
+Every vehicle requires an authorized final release review using the shop’s existing physical inspection process. A route may include a QC department. Finishing any department, including QC, leaves the final release decision outstanding. A worker with release permission may finish the last stage and record the review as two distinct actions. A reviewer may fix a small issue during the review and then record a pass without sending the car back to a department. That pass identifies the minor correction internally. A failure that needs department work records the reason for management, followed by rework and a fresh review. A pass, with or without a minor correction, permits the ready milestone and eligible pickup notification. Front desk records physical pickup separately. [Release rules](workflow-and-release.md) · [AT-06](acceptance-criteria.md#at-06)
 
 ## Records and measurement
 
 <a id="fr-07"></a>
 ### FR-07 · Visit-specific history and photographs
 
-Store customer association, route history, notes, gallery, optional jacket images, and audit events against the repair order. Record uploader, department or intake context, stage occurrence when applicable, and time. Staff can photograph the physical check-in paperwork into the same gallery during intake or later. Existing paper procedures still apply. Production staff can read ordinary repair histories and galleries across jobs. Restrict jacket images to authorized document staff and permit customers to see only specifically published repair photos. [Gallery procedure](shop-procedures.md) · [AT-07](acceptance-criteria.md#at-07)
+Store customer association, route history, notes, gallery, optional jacket images, and audit events against the repair order. Record uploader, department or intake context, stage occurrence when applicable, and time. Staff can photograph the physical check-in paperwork into the same gallery during intake or later. Existing paper procedures still apply. Production staff can read ordinary repair histories and galleries across jobs. Restrict jacket images to authorized document staff and permit customers to see only specifically published repair photos. Attachments are photographs only. Video is not accepted. The product sets no limit on the number of photos for an order. [Gallery procedure](shop-procedures.md) · [AT-07](acceptance-criteria.md#at-07)
 
 <a id="fr-08"></a>
 ### FR-08 · Independent clocks and red flags
@@ -66,7 +68,7 @@ Customers can sign in with their verified phone or verified email. Either method
 <a id="fr-10"></a>
 ### FR-10 · Customer-facing progress
 
-Define public milestones and labels independently of the shop’s department names and stage transitions. Customers can see check-in, current public progress, upcoming applicable milestones, approved updates, and published photos on their own orders. Internal notes, hold reasons, jacket documents, management alerts, and employee activity stay private. Only a passed release review authorizes a ready-for-pickup milestone. [Publication rules](access-and-messaging.md) · [AT-10](acceptance-criteria.md#at-10)
+Define public milestones and labels independently of the shop’s department names and stage transitions. Customers can see check-in, current public progress, upcoming applicable milestones, approved updates, and published photos on their own orders. Internal notes, hold reasons, jacket documents, management alerts, and employee activity stay private. Only a passed release review authorizes a ready-for-pickup milestone. The tracker does not show an estimated completion date. [Publication rules](access-and-messaging.md) · [AT-10](acceptance-criteria.md#at-10)
 
 <a id="fr-11"></a>
 ### FR-11 · Automated texts and accountable reply handling
@@ -93,6 +95,11 @@ A failed notification must leave committed shop work intact. Persist delivery in
 <a id="fr-15"></a>
 ### FR-15 · One Trends visual identity across hosts
 
-The approved `trends-frontend` marketing project is the design source for both private workspaces. Serve this project's copy of the Trends mark, typefaces, tokens, and shared CSS from its own deployment. Use the finished website’s dark palette, uppercase display headings and shared action styles for forms, shop screens and customer tracking. Keep the private application's session and repair authorization scoped to its own host. [Brand and style guide](brand-and-style.md) · [Component rules](ui-components.md) · [AT-15](acceptance-criteria.md#at-15)
+The approved `trends-frontend` marketing project is the design source for both private workspaces. Serve this project's copy of the Trends mark, typefaces, tokens, and shared CSS from its own deployment. Use the finished website’s dark palette, uppercase display headings and shared action styles for forms, shop screens and customer tracking. The private application runs at `app.trendsautocollision.com`. Keep its session and repair authorization scoped to that host. [Brand and style guide](brand-and-style.md) · [Component rules](ui-components.md) · [AT-15](acceptance-criteria.md#at-15)
+
+<a id="fr-16"></a>
+### FR-16 · English and Spanish
+
+The staff workspace and the customer tracker are available in English and Spanish. Each employee chooses a language for their own account. Intake can record a customer's preferred language as an optional field, and the customer can change it in the tracker. The three required check-in fields stay the same. Invitations, milestone and pickup texts, milestone labels, approved updates, the verbal consent script, and opt-out and help wording exist in both languages. Customer texts use the customer's preferred language and default to English when none is recorded. Consent evidence records which language's script was read. Spanish text is drafted with AI assistance and requires Trends approval before any customer or employee sees it in production. Staff-entered notes and hold reasons are shown as written and are not translated. A language preference grants no access and no messaging permission. [Messaging procedures](access-and-messaging.md) · [AT-16](acceptance-criteria.md#at-16)
 
 The [architecture decision log](architecture-decisions.md) distinguishes proposed mechanisms from these obligations. The [approval register](open-questions.md) tracks values and policies the shop still needs to supply.

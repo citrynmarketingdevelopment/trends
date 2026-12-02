@@ -1,6 +1,6 @@
 # Trends Collision Repair Management Platform
 
-This is the product specification and developer reference for Trends Auto Collision Center’s repair management platform. It covers the private employee workspace and customer repair tracker planned for a subdomain of [trendsautocollision.com](https://trendsautocollision.com/). The first release serves individual customers at the Bakersfield shop.
+This is the product specification and developer reference for Trends Auto Collision Center’s repair management platform. It covers the private employee workspace and customer repair tracker planned for `app.trendsautocollision.com`, a subdomain of [trendsautocollision.com](https://trendsautocollision.com/), hosted on DigitalOcean. The first release serves individual customers at the Bakersfield shop, in English and Spanish.
 
 **Start with the [foundational requirements](docs/wiki/foundational-requirements.md).** They define what the platform must do from three-field check-in through physical pickup. Use the guides below to find who acts, what changes on the repair order, and how to verify the outcome.
 

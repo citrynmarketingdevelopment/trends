@@ -4,7 +4,7 @@ Each scenario verifies a **confirmed requirement** in the [foundational specific
 
 ## Manager-led trial
 
-Use a test environment, synthetic customers, and controlled message recipients. Set up front-desk, Bodywork, Paint, manager, and release-review test identities. Give one fictional Paint worker separate release permission and provide two individual Bodywork accounts for the simultaneous handoff. Use a phone and a tablet for staff actions and a separate customer session for the tracker.
+Use a test environment, synthetic customers, and controlled message recipients. Set up front-desk, Bodywork, Paint, manager, and release-review test identities. Give one fictional Paint worker separate release permission and provide two individual Bodywork accounts for the simultaneous handoff. Use staff members' own phones, including at least one iPhone and one Android phone, for staff actions and a separate customer session for the tracker. Run one customer and one employee in Spanish.
 
 Follow order A from three-field intake through *Bodywork → Paint*, a hold, a failed release review, rework, a passed review, and pickup. Exercise a second order for the same VIN on a later visit and a separate open job sharing a contact number. Record observed states, actors, event counts, visibility, timing values, and discrepancies. The manager signs off on the demonstrated shop flow. Engineering records the API, concurrency, messaging, and recovery test results for the same release.
 
@@ -32,6 +32,8 @@ Exercise a short path and a path through separate R&I Disassembly and Reassembly
 
 Enroll an employee under manager authority with a phone and no email. Verify a missing phone is rejected even if email is present. Add and verify an email on that employee account. Sign in once by phone and once by email. Both sessions resolve to the same employee ID and department capabilities, including identical denials after revocation. Attempting worker signup without authorization grants no staff access.
 
+Sign an employee in on a personal phone and verify the session remains valid after a simulated 90 days without sign-in. Sign the same employee in on a second phone. Have a manager choose **Sign out of all devices** and verify both phones are denied on their next request while the account stays enabled. Disable the account and verify that a new sign-in is refused. Verify that a signed-in employee can sign out of all their own devices.
+
 Compare the configured queues to the [12-department roster](shop-departments-and-staff.md#department-roster). A test identity modeled on Tony can work Frame and Bodywork. One modeled on Ben can work either R&I queue when that queue owns the car. A QC membership or an Office membership alone cannot authorize final release, intake, billing disclosures or management overrides.
 
 ### AT-05
@@ -42,11 +44,15 @@ Compare the configured queues to the [12-department roster](shop-departments-and
 
 **Release authority, rework, and pickup.** Finish the last visit on a route without QC. No ready notice is due. Verify a worker without release permission cannot pass the order. Record a failed paper inspection with a reason. The order awaits management reroute and no ready notice is queued. Complete a newly routed rework visit. The same employee who completed it can record a separate pass if authorized. Expect two attributable actions, current readiness, and one eligible ready notification. Repeat with a QC stage and verify its completion alone does not grant readiness. In a pre-pickup correction, withdraw readiness, verify pickup is blocked and the front desk is alerted, then require a fresh review. [FR-06](foundational-requirements.md#fr-06)
 
+On another order, have the reviewer record a pass with a minor correction. Expect `READY_FOR_PICKUP` without a reroute or new stage visit, one readiness event, and one eligible ready notification. The correction and its note appear in the staff history and audit but never in the customer tracker or texts. A worker without release permission cannot record a minor correction.
+
 Test QC → Detail → final release. Have QC flag a defect, route a reasoned correction to Bodywork as a manager, and verify a new QC visit precedes Detail. The original QC visit and hold retain their times. On a second order skip QC and verify final release is still required. Office can record physical delivery only after a current passing review.
 
 ### AT-07
 
 **Per-order photos and repair history.** Add an optional jacket photo at intake and progress photos during production. Check the order, uploader, department, stage or intake context, and upload time. Verify authorized document staff can open the jacket in the order gallery and ordinary production staff can read the ordinary gallery. Customers see only media explicitly published for their granted order. Open a later order for the same VIN and verify photos, history, and permissions remain attached to the original visit. [FR-07](foundational-requirements.md#fr-07)
+
+Upload a video and a non-image file and verify both are rejected with a field-level message. Add 200 photos to one order from a phone and verify the gallery pages through them without a count limit.
 
 ### AT-08
 
@@ -83,3 +89,7 @@ In the proposed status configuration, map the shop label *Waiting for parts* to 
 ### AT-15
 
 **Visual continuity and independent hosting.** Open the staff and customer layouts with the marketing host unavailable. Verify the local vertical mark, Barlow Condensed headings, Manrope controls, DM Mono metadata, Midnight canvas, Carbon panels with 4px corners, Warm Bone text, and Racing Red primary actions. In the walkthrough choose Pickup recorded, reload, then use Back and Forward. The selector, event count, staff state and published customer view must agree at every step. Follow keyboard focus and use each contact form at 320px, tablet and desktop widths, 200% zoom, reduced motion, and forced colors. Check written status labels and the tracker’s current-step announcement. Verify the forms work with phone only for intake/enrollment and with exactly one selected identifier for sign-in. Compare against the [visual reference](../design/style-guide.html). [FR-15](foundational-requirements.md#fr-15)
+
+### AT-16
+
+**English and Spanish.** Set an employee's language to Spanish and work a department queue, place a hold and complete a stage. Verify every label, status, error and notice appears in Spanish and that the layout holds at 320px with the longer text. Check in a customer with Spanish as the preferred language and record consent using the Spanish script. Verify the consent record stores the script's language and version. The invitation, milestone text and ready notice arrive in Spanish, and the tracker opens in Spanish. Switch the tracker to English and verify the change affects only language, not access or consent. Check in a customer with no preferred language and verify English texts. Verify a Spanish template that is not yet approved cannot be sent. Send a Spanish-language stop request and verify suppression. Verify staff-entered notes appear as written. [FR-16](foundational-requirements.md#fr-16)

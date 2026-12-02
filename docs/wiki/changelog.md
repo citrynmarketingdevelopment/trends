@@ -2,6 +2,16 @@
 
 This log records decisions about the specification. Release of the software and completion of the shop trial are tracked separately.
 
+## 2026-12-01 · Owner answers to the pre-build review
+
+- **Hosting:** `app.trendsautocollision.com` runs on a DigitalOcean Droplet with DigitalOcean Managed PostgreSQL, which replaces Neon. Added [AD-18](architecture-decisions.md), revised AD-01, and narrowed AD-12 to deployment details. Recorded candidates for AD-13 to AD-15 and updated [production operations](production-operations.md).
+- **Language:** Added [FR-16](foundational-requirements.md#fr-16) and [AT-16](acceptance-criteria.md#at-16) for English and Spanish, and [AD-19](architecture-decisions.md). Spanish text is AI-drafted and needs Trends approval before production use ([OP-16](open-questions.md)).
+- **Staff devices:** Staff use personal phones and stay signed in with no expiration, with server-side revocation and **Sign out of all devices**. Updated [FR-04](foundational-requirements.md#fr-04), AT-04, the access rules and procedures, and added [AD-20](architecture-decisions.md).
+- **Release review:** A reviewer can fix a small issue and record a pass with a minor correction. Updated [FR-06](foundational-requirements.md#fr-06), AT-06, the [workflow](workflow-and-release.md), the API contracts and procedures. Whether a note is required and whether management is alerted is pending ([OP-15](open-questions.md)).
+- **Scope:** Photos only, with no limit on photos per order ([FR-07](foundational-requirements.md#fr-07), AT-07). No customer-facing completion date ([FR-10](foundational-requirements.md#fr-10)). No parallel departments, and rare off-site vendor work is recorded as a hold. Estimating integration is deferred.
+- **New open questions:** [OP-13 and OP-14](open-questions.md) ask how the spec's final release review and manager-only QC corrections fit management's 14-step process. OP-17 confirms that the estimating software sends no customer texts. Added a settled-answers table to the [open questions](open-questions.md).
+- The HTML mockups do not yet show Spanish, the minor-correction outcome or **Sign out of all devices**.
+
 ## 2026-12-01 · Management department guide and staff roster
 
 - Recorded the management-supplied [12 departments, 19 staff and 14 shop activities](shop-departments-and-staff.md). Updated the foundation, staff procedures and acceptance scenarios for Office approvals, the two R&I queues, flexible Mechanical routing, alignment sequencing, QC corrections and delivery sign-off.
