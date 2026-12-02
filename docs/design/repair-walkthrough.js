@@ -42,7 +42,7 @@ const repairWalkthrough = [
   {
     id: "walk-review", title: "Final review requested", time: "Tue 3:40 PM", order: "Awaiting Final Release", stage: "No active department",
     event: "JJ completed the last Paint stage. The order entered the release queue.",
-    action: "A worker with release permission performs the shop’s physical checks and records the outcome.",
+    action: "A worker with release permission performs the shop’s physical checks and records a pass, a pass with a minor correction they fixed themselves, or a failure that needs department rework.",
     message: "Pickup messaging waits for a current passing review.", published: "paint", check: "06"
   },
   {

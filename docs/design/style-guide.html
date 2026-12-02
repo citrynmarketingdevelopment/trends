@@ -21,8 +21,10 @@
       <nav class="tr-nav" aria-label="Style guide">
         <a href="#walkthrough">Walkthrough</a>
         <a href="#components">Paint queue</a>
+        <a href="#release">Release review</a>
         <a href="#forms">Forms</a>
         <a href="#gallery">Photos &amp; timing</a>
+        <a href="#language">English &amp; Spanish</a>
         <a href="#identity">Design rules</a>
       </nav>
     </div>
@@ -134,6 +136,69 @@
       </article>
     </section>
 
+    <section id="release" class="guide-section" aria-labelledby="release-title" data-group>
+      <div class="guide-heading">
+        <h2 id="release-title">Release review outcomes</h2>
+        <p>After the shop’s physical inspection of RO-1042, the reviewer records one of three outcomes. A minor correction is a small issue the reviewer fixed during the inspection. It goes straight to Ready for Pickup and stays internal. Whether the note is required and whether management is alerted await approval under OP-15.</p>
+      </div>
+      <div class="guide-toolbar" data-tools hidden>
+        <label class="tr-field" for="release-picker"><span class="tr-label">Review outcome</span><select class="tr-control" id="release-picker" data-picker></select></label>
+        <a data-permalink href="#review-pass">Link to example</a>
+      </div>
+      <article class="guide-specimen" id="review-pass" data-view="Pass" tabindex="-1">
+        <div class="guide-spread">
+          <section class="tr-panel tr-stack guide-staff">
+            <header class="guide-cap"><h3>Staff record</h3><span class="tr-meta">RO-1042</span></header>
+            <dl class="guide-facts"><div><dt>Review outcome</dt><dd>Passed</dd></div><div><dt>Order status</dt><dd>Ready for Pickup</dd></div></dl>
+            <p>Maya completed the physical inspection and recorded a pass on the current repair revision.</p>
+            <p class="tr-notice" data-tone="complete">Readiness published. One pickup text is queued for this occurrence after consent and suppression are rechecked.</p>
+          </section>
+          <section class="tr-panel tr-stack">
+            <header class="guide-cap"><h3>Customer tracker</h3><span class="tr-meta">RO-1042</span></header>
+            <p><span class="tr-status" data-tone="current">Ready for pickup</span></p>
+            <p>Your vehicle has passed final review.</p><strong>Call the front desk to arrange collection.</strong>
+          </section>
+        </div>
+        <p class="guide-refs"><a href="../wiki/workflow-and-release.md#presets-route-revisions-and-rework">Release rules</a><a href="../wiki/acceptance-criteria.md#at-06">Acceptance check AT-06</a></p>
+      </article>
+      <article class="guide-specimen" id="review-minor" data-view="Pass with minor correction" tabindex="-1">
+        <div class="guide-spread">
+          <section class="tr-panel tr-stack guide-staff">
+            <header class="guide-cap"><h3>Staff record</h3><span class="tr-meta">RO-1042</span></header>
+            <dl class="guide-facts"><div><dt>Review outcome</dt><dd>Passed with minor correction</dd></div><div><dt>Order status</dt><dd>Ready for Pickup</dd></div></dl>
+            <div class="tr-field"><label class="tr-label" for="minor-note">What did you fix? <span class="tr-qualifier">(required)</span></label>
+              <textarea class="tr-control" id="minor-note" rows="2" readonly aria-describedby="minor-note-hint">Buffed out a small dust nib on the rear door.</textarea>
+              <p class="tr-hint" id="minor-note-hint">Internal note for the staff history and audit. Proposed default pending OP-15.</p></div>
+            <p class="tr-notice" data-tone="complete">No reroute and no new department visit. Readiness and one pickup text follow, exactly as for a plain pass.</p>
+          </section>
+          <section class="tr-panel tr-stack">
+            <header class="guide-cap"><h3>Customer tracker</h3><span class="tr-meta">RO-1042</span></header>
+            <p><span class="tr-status" data-tone="current">Ready for pickup</span></p>
+            <p>Your vehicle has passed final review.</p><strong>Call the front desk to arrange collection.</strong>
+            <p class="tr-hint">The customer sees the same update as a plain pass. The correction and its note never appear in the tracker or in texts.</p>
+          </section>
+        </div>
+        <p class="guide-refs"><a href="../wiki/foundational-requirements.md#fr-06">FR-06</a><a href="../wiki/open-questions.md">Pending note rule OP-15</a><a href="../wiki/acceptance-criteria.md#at-06">Acceptance check AT-06</a></p>
+      </article>
+      <article class="guide-specimen" id="review-fail" data-view="Fail, rework needed" tabindex="-1">
+        <div class="guide-spread">
+          <section class="tr-panel tr-stack guide-staff">
+            <header class="guide-cap"><h3>Staff record</h3><span class="tr-meta">RO-1042</span></header>
+            <dl class="guide-facts"><div><dt>Review outcome</dt><dd>Failed</dd></div><div><dt>Order status</dt><dd>Awaiting Final Release</dd></div></dl>
+            <p class="tr-notice" data-tone="attention">Orange peel across the rear door needs Paint. Management received an alert and assigns rework.</p>
+            <p>A fresh review is required after the new Paint visit. Use this outcome when the fix needs department work.</p>
+          </section>
+          <section class="tr-panel tr-stack">
+            <header class="guide-cap"><h3>Customer tracker</h3><span class="tr-meta">RO-1042</span></header>
+            <p><span class="tr-status" data-tone="current">Refinishing</span></p>
+            <p>Your repair has reached refinishing.</p><strong>No action needed.</strong>
+            <p class="tr-hint">The last published update stays in place. The failed review is internal.</p>
+          </section>
+        </div>
+        <p class="guide-refs"><a href="#walk-failed">Failed review in the walkthrough</a><a href="../wiki/acceptance-criteria.md#at-06">Acceptance check AT-06</a></p>
+      </article>
+    </section>
+
     <section id="forms" class="guide-section" aria-labelledby="forms-title" data-group>
       <div class="guide-heading">
         <h2 id="forms-title">Forms &amp; sign-in</h2>
@@ -155,6 +220,9 @@
             <input class="tr-control" id="intake-phone" name="phone" type="tel" inputmode="tel" pattern="(?=.*[0-9])[^@]+" autocomplete="off" required></div>
           <div class="tr-field"><label class="tr-label" for="intake-email">Email address <span class="tr-qualifier">(optional)</span></label>
             <input class="tr-control" id="intake-email" name="email" type="email" inputmode="email" autocomplete="off"></div>
+          <div class="tr-field"><label class="tr-label" for="intake-language">Customer’s language <span class="tr-qualifier">(optional)</span></label>
+            <select class="tr-control" id="intake-language" name="language" aria-describedby="intake-language-hint"><option value="">Not recorded</option><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select>
+            <p class="tr-hint" id="intake-language-hint">Texts, the tracker and the consent script use this language. English when not recorded.</p></div>
           <div class="tr-actions"><button class="tr-button tr-button--primary" type="submit">Check fields</button><button class="tr-button" type="reset">Clear sample</button></div>
           <p class="tr-hint" role="status"></p>
         </form>
@@ -201,11 +269,27 @@
           <div class="tr-actions"><button class="tr-button tr-button--primary" type="button" data-open="email-code-sent">Request a new code</button><a href="#phone-sign-in">Use another verified method</a></div>
           <p class="guide-refs"><a href="../wiki/acceptance-criteria.md#at-09">Verification check AT-09</a></p>
         </article>
+        <article class="tr-panel tr-stack" data-view="Signed-in devices" id="devices" tabindex="-1">
+          <h3>Signed-in devices</h3>
+          <p class="tr-hint">Staff stay signed in on their own phones. Sessions do not expire, so this list is how an employee or manager ends access when a phone is lost or someone leaves.</p>
+          <ul class="tr-queue" aria-label="Devices signed in to Maya Torres’s account">
+            <li class="tr-queue__item"><span><strong>This phone</strong> · iPhone</span><span class="tr-meta">Since Dec 1</span></li>
+            <li class="tr-queue__item"><span><strong>Office computer</strong></span><span class="tr-meta">Since Nov 18</span></li>
+          </ul>
+          <div class="tr-actions"><button class="tr-button tr-button--primary" type="button" data-open="devices-signed-out">Sign out of all devices</button><button class="tr-button" type="button" data-open="phone-sign-in">Sign out on this phone</button></div>
+          <p class="guide-refs"><a href="../wiki/architecture-decisions.md">Persistent sessions AD-20</a><a href="../wiki/acceptance-criteria.md#at-04">Session check AT-04</a></p>
+        </article>
+        <article class="tr-panel tr-stack" data-view="Signed out of all devices" id="devices-signed-out" tabindex="-1">
+          <h3>Signed out of all devices</h3>
+          <p class="tr-notice" data-tone="complete" role="status">Every session for this account has ended, including the office computer. Sign in again with your verified phone or email.</p>
+          <div class="tr-actions"><a class="tr-button tr-button--primary" href="#phone-sign-in">Sign in again</a></div>
+          <p class="guide-refs"><a href="../wiki/acceptance-criteria.md#at-04">Session check AT-04</a><a href="../wiki/acceptance-criteria.md#at-13">Revocation check AT-13</a></p>
+        </article>
       </div>
       <p class="guide-refs"><a href="../wiki/data-and-api.md#contact-fields-and-sign-in">Contact and sign-in contract</a><a href="../wiki/access-and-messaging.md#confirmed-customer-claim-and-recovery-flow">Claim and recovery rules</a><a href="../wiki/open-questions.md">Pending nonstandard VIN policy</a></p>
     </section>
     <section id="gallery" class="guide-section" aria-labelledby="gallery-title" data-group>
-      <div class="guide-heading"><h2 id="gallery-title">Repair photo visibility</h2><p>Compare the same visit under three permissions. These illustrative photos come from the marketing site. In the application, the server authorizes each original, thumbnail and download for its repair order.</p></div>
+      <div class="guide-heading"><h2 id="gallery-title">Repair photo visibility</h2><p>Compare the same visit under three permissions. Orders accept photos only, with no limit on how many. These illustrative photos come from the marketing site. In the application, the server authorizes each original, thumbnail and download for its repair order.</p></div>
       <div class="guide-toolbar" data-tools hidden><label class="tr-field"><span class="tr-label">Gallery view</span><select class="tr-control" data-picker></select></label><a href="#photos-staff" data-permalink>Link to example</a></div>
       <article class="tr-panel tr-stack" id="photos-staff" data-view="Production employee" tabindex="-1">
         <h3>Production gallery · RO-1042</h3>
@@ -227,6 +311,11 @@
       </article>
       <article class="tr-panel tr-stack" id="photos-pending" data-view="Upload pending" tabindex="-1"><h3>Uploading repair photo</h3><p class="tr-meta">RO-1042 · JJ · Paint · Visit 1</p><div><button class="tr-button" disabled aria-busy="true">Uploading photo…</button></div></article>
       <article class="tr-panel tr-stack" id="photos-uploaded" data-view="Upload confirmed" tabindex="-1"><h3>Photo added to the internal gallery</h3><p class="tr-meta">RO-1042 · JJ · Paint · Visit 1 · Tue 11:15 AM</p><p>Customer visibility requires a separate action by an authorized publisher.</p></article>
+      <article class="tr-panel tr-stack" id="photos-video" data-view="Video not accepted" tabindex="-1">
+        <h3>Only photos can be added</h3><p class="tr-meta">RO-1042 · JJ · Paint · Visit 1</p>
+        <p class="tr-notice" data-tone="error">That file is a video. Repair orders accept photos only. Take or choose a photo instead.</p>
+        <div><button class="tr-button" data-request="photos-pending" data-result="photos-uploaded" type="button">Choose a photo</button></div>
+      </article>
       <p class="guide-refs"><a href="../wiki/access-and-messaging.md#confirmed-access-rules">Media access rules</a><a href="../wiki/acceptance-criteria.md#at-07">Photo records AT-07</a><a href="../wiki/acceptance-criteria.md#at-13">Privacy AT-13</a></p>
     </section>
     <section id="manager-timing" class="guide-section" aria-labelledby="timing-title">
@@ -235,6 +324,64 @@
         <dl class="guide-metrics"><div><dt>Total elapsed</dt><dd>66 h</dd></div><div><dt>Configured shop time</dt><dd>3 h</dd></div><div><dt>Hold duration</dt><dd>64 h</dd></div><div><dt>Counted toward limit</dt><dd>2 h</dd></div><div><dt>Overdue</dt><dd>30 min</dd></div></dl>
         <p>One hour of the hold overlaps shop hours. Subtract it from 3 shop hours to get 2 counted hours, which exceeds the 90-minute limit by 30 minutes. This example assumes weekdays 8 AM–5 PM. Shop calendars and limits await approval.</p>
       </div><p class="guide-refs"><a href="#manager-timing">Link to timing example</a><a href="../wiki/workflow-and-release.md#measuring-time">Timing definitions</a><a href="../wiki/acceptance-criteria.md#at-08">Timing check AT-08</a></p>
+    </section>
+    <section id="language" class="guide-section" aria-labelledby="language-title" data-group>
+      <div class="guide-heading">
+        <h2 id="language-title">English &amp; Spanish</h2>
+        <p>Customers and staff each choose a language. Customer texts, the tracker and the consent script follow the customer’s preference. Staff screens follow the employee’s. All Spanish text here is an AI draft awaiting Trends approval under OP-16.</p>
+      </div>
+      <div class="guide-toolbar" data-tools hidden>
+        <label class="tr-field" for="language-picker"><span class="tr-label">Language example</span><select class="tr-control" id="language-picker" data-picker></select></label>
+        <a data-permalink href="#lang-tracker">Link to example</a>
+      </div>
+      <article class="tr-panel tr-stack" id="lang-tracker" data-view="Customer tracker in Spanish" tabindex="-1">
+        <div class="guide-cap"><h3>Customer tracker · Español</h3><span class="tr-meta">RO-1042</span></div>
+        <nav class="tr-cluster guide-lang-switch" aria-label="Tracker language"><a class="tr-button" href="#walk-paint" lang="en">English</a><span class="tr-button" aria-current="true" lang="es">Español</span></nav>
+        <div class="tr-stack" lang="es">
+          <p class="tr-hint">Última actualización publicada · <span class="tr-meta">mar 10:35 a. m.</span></p>
+          <ol class="tr-timeline guide-timeline" aria-label="Avance publicado de la reparación">
+            <li data-state="complete"><strong>Vehículo recibido</strong><span class="tr-secondary">Completado</span></li>
+            <li data-state="complete"><strong>Carrocería en proceso</strong><span class="tr-secondary">Completado</span></li>
+            <li aria-current="step"><strong>Repintado</strong><span class="tr-secondary">Actual</span></li>
+            <li><strong>Preparación para recoger</strong><span class="tr-secondary">Próximo</span></li>
+            <li><strong>Recogido</strong><span class="tr-secondary">Próximo</span></li>
+          </ol>
+          <p>Su reparación llegó a la etapa de repintado.</p><strong>No necesita hacer nada.</strong>
+        </div>
+        <p class="tr-hint">The customer chose Spanish at intake and can switch languages in the tracker. Switching changes only the language, not access or text permission.</p>
+        <p class="guide-refs"><a href="../wiki/foundational-requirements.md#fr-16">FR-16</a><a href="../wiki/acceptance-criteria.md#at-16">Acceptance check AT-16</a></p>
+      </article>
+      <article class="tr-panel tr-stack" id="lang-texts" data-view="Text messages" tabindex="-1">
+        <h3>Text messages</h3>
+        <dl class="guide-pairs">
+          <div><dt>Check-in invitation · English</dt><dd><blockquote class="guide-sms">Trends Collision Center has checked in your vehicle. View your repair progress at [secure invitation link]. Reply STOP to unsubscribe.</blockquote></dd></div>
+          <div><dt>Check-in invitation · Español</dt><dd><blockquote class="guide-sms" lang="es">Trends Collision Center registró su vehículo. Vea el progreso de su reparación en [enlace seguro de invitación]. Responda STOP para no recibir más mensajes.</blockquote></dd></div>
+          <div><dt>Ready for pickup · English</dt><dd><blockquote class="guide-sms">Trends Collision Center has completed final review. Your vehicle is ready for pickup. Contact the front desk to arrange collection.</blockquote></dd></div>
+          <div><dt>Ready for pickup · Español</dt><dd><blockquote class="guide-sms" lang="es">Trends Collision Center completó la revisión final. Su vehículo está listo para recoger. Comuníquese con la recepción para coordinar la entrega.</blockquote></dd></div>
+        </dl>
+        <p><span class="tr-status" data-tone="attention">Awaiting Trends approval</span></p>
+        <p class="tr-hint">Accented Spanish characters switch a text to a different encoding, so each message segment holds 70 characters instead of 160. Keep Spanish templates short. A template version that is not approved can never be sent.</p>
+        <p class="guide-refs"><a href="../wiki/access-and-messaging.md#core-automated-sms-and-inbound-follow-up">Messaging rules</a><a href="../wiki/open-questions.md">Approval OP-04 and OP-16</a></p>
+      </article>
+      <article class="tr-panel tr-stack" id="lang-consent" data-view="Consent script" tabindex="-1">
+        <h3>Verbal consent script</h3>
+        <dl class="guide-pairs">
+          <div><dt>English</dt><dd><blockquote class="guide-sms">Trends Collision Center can text you a secure link to follow this repair, plus progress updates and a pickup notice. Message and data rates may apply. Reply STOP to opt out or HELP for help. May we text you at this number?</blockquote></dd></div>
+          <div><dt>Español</dt><dd><blockquote class="guide-sms" lang="es">Trends Collision Center puede enviarle por mensaje de texto un enlace seguro para seguir esta reparación, además de novedades del progreso y un aviso cuando esté listo para recoger. Pueden aplicarse tarifas de mensajes y datos. Responda STOP para no recibir más mensajes o HELP para obtener ayuda. ¿Podemos enviarle mensajes a este número?</blockquote></dd></div>
+        </dl>
+        <p class="tr-hint">The front desk reads the script in the customer’s language. The consent record stores the script’s version and language with the choice, recipient, purpose, employee and time.</p>
+        <p class="guide-refs"><a href="../wiki/data-and-api.md#proposed-relational-model">Consent evidence</a><a href="../wiki/acceptance-criteria.md#at-16">Acceptance check AT-16</a></p>
+      </article>
+      <article class="tr-panel tr-stack" id="lang-staff" data-view="Staff screen in Spanish" tabindex="-1">
+        <div class="guide-cap"><h3>Staff queue · Español</h3><span class="tr-meta">JJ · Pintura</span></div>
+        <ul class="tr-queue" lang="es" aria-label="Cola de Pintura">
+          <li class="tr-queue__item"><span><span class="tr-meta">RO-2142</span> · 2023 Mazda CX-5 · <span lang="en">Refinish rear door</span></span><span class="tr-status" data-tone="current">En proceso</span></li>
+          <li class="tr-queue__item"><span><span class="tr-meta">RO-2144</span> · 2019 Subaru Outback · <span lang="en">Waiting for color approval</span></span><span class="tr-status" data-tone="attention">En espera</span></li>
+        </ul>
+        <div lang="es"><button class="tr-button tr-button--primary" type="button">Completar y pasar</button></div>
+        <p class="tr-hint">Labels, statuses and actions follow the employee’s language. Job descriptions, notes and hold reasons appear exactly as staff wrote them. Try it in the <a href="staff-workspace.html#login">staff workspace</a>: choose Español on the sign-in screen or in the account panel.</p>
+        <p class="guide-refs"><a href="../wiki/ui-components.md#interaction-and-release-checks">Translation rules</a><a href="../wiki/acceptance-criteria.md#at-16">Acceptance check AT-16</a></p>
+      </article>
     </section>
     <section id="identity" class="guide-section" aria-labelledby="identity-title">
       <div class="guide-heading">

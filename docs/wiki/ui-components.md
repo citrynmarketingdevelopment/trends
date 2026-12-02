@@ -10,10 +10,13 @@ Use the [visual style guide](../design/style-guide.html) for rendered examples a
 
 | Screen | Try it |
 | --- | --- |
-| [Staff sign-in](../design/staff-workspace.html#login) | Choose a department preview or a fictional privileged role. Tony can demonstrate both Frame and Bodywork. Maya demonstrates management, release review and either sign-in method. Alex demonstrates phone-only intake. All identifiers and the displayed code are for the demo. |
-| [Vehicle intake](../design/staff-workspace.html#intake) | Use **Fill sample** twice, adding each car to the list. Assign one a workflow and leave the other waiting. Edit the list, then check in both vehicles. Each gets a separate order, contact record, consent choice, and workflow revision. |
+| [Staff sign-in](../design/staff-workspace.html#login) | Choose **English** or **Español**, then a department preview or a fictional privileged role. Tony can demonstrate both Frame and Bodywork. Maya demonstrates management, release review and either sign-in method. Alex demonstrates phone-only intake. All identifiers and the displayed code are for the demo. |
+| Account panel | Select your name at the bottom of the rail, or **Account** on a phone. Change your screen language, review signed-in devices, sign out on this phone, or **Sign out of all devices**. |
+| [Vehicle intake](../design/staff-workspace.html#intake) | Use **Fill sample** twice, adding each car to the list. Assign one a workflow and leave the other waiting. Set the customer’s language and open **Read the consent script** to see the script in that language. Edit the list, then check in both vehicles. Each gets a separate order, contact record, language, consent choice, and workflow revision. |
 | [Department board](../design/staff-workspace.html#board/paint) | Open a card to start work, check tasks, document a hold, resume, or confirm a handoff. Desktop drag and drop offers the same permitted transitions. On a phone, use the department and stage selectors or switch to the list. |
-| [Admin overview](../design/staff-workspace.html#overview) | Inspect workload, filter for holds, overdue work or release reviews, and open an order to act. A passed review enables pickup. A failed review can be routed to a new department visit. |
+| [Admin overview](../design/staff-workspace.html#overview) | Inspect workload, filter for holds, overdue work or release reviews, and open an order to act. On RO-2137, try **Pass with minor correction**. RO-2136 shows a completed one. A failed review can be routed to a new department visit. Open **Staff access** to sign an employee out of all devices or disable an account. |
+
+**English and Spanish.** Every label, status, action and system history entry switches with the employee’s language, including department names and task checklists. Job descriptions, hold reasons and notes stay as staff wrote them. The Spanish text is an AI draft awaiting Trends approval ([OP-16](open-questions.md)). It lives in `staff/i18n.js` and `staff/shop-catalog.js`.
 
 The board’s **Team and responsibilities** and the admin overview’s **Shop process and staff** use the [management-supplied teams and activities](shop-departments-and-staff.md). The intake and Office order view show optional job classification. In the QC board, hold a defect and use the demo manager to return the car for a correction. Named roster previews exercise ordinary department work.
 
@@ -26,8 +29,11 @@ The [intake-to-pickup walkthrough](../design/style-guide.html#walk-intake) shows
 | To review | Open the example | Verify against |
 | --- | --- | --- |
 | Pending, competing and confirmed handoffs | [Paint queue](../design/style-guide.html#queue-active) · [Competing completion](../design/style-guide.html#queue-conflict) | [AT-05](acceptance-criteria.md#at-05) |
+| Release review outcomes | [Pass](../design/style-guide.html#review-pass) · [Pass with minor correction](../design/style-guide.html#review-minor) · [Fail](../design/style-guide.html#review-fail) | [AT-06](acceptance-criteria.md#at-06) |
+| Signed-in devices | [Devices](../design/style-guide.html#devices) · [Signed out everywhere](../design/style-guide.html#devices-signed-out) | [AT-04](acceptance-criteria.md#at-04) |
+| English and Spanish | [Spanish tracker](../design/style-guide.html#lang-tracker) · [Text messages](../design/style-guide.html#lang-texts) · [Consent script](../design/style-guide.html#lang-consent) · [Spanish staff queue](../design/style-guide.html#lang-staff) | [AT-16](acceptance-criteria.md#at-16) |
 | Contact entry and recovery | [Rejected phone](../design/style-guide.html#intake-phone-error) · [Worker enrollment](../design/style-guide.html#worker) · [Expired email code](../design/style-guide.html#email-code-expired) | [AT-01](acceptance-criteria.md#at-01) · [AT-04](acceptance-criteria.md#at-04) · [AT-09](acceptance-criteria.md#at-09) |
-| Visit-specific photo visibility | [Production employee](../design/style-guide.html#photos-staff) · [Restricted jacket](../design/style-guide.html#photos-jacket) · [Customer](../design/style-guide.html#photos-customer) | [AT-07](acceptance-criteria.md#at-07) · [AT-13](acceptance-criteria.md#at-13) |
+| Visit-specific photo visibility | [Production employee](../design/style-guide.html#photos-staff) · [Restricted jacket](../design/style-guide.html#photos-jacket) · [Customer](../design/style-guide.html#photos-customer) · [Video not accepted](../design/style-guide.html#photos-video) | [AT-07](acceptance-criteria.md#at-07) · [AT-13](acceptance-criteria.md#at-13) |
 | Elapsed, shop, hold and overdue time | [Manager timing example](../design/style-guide.html#manager-timing) | [AT-08](acceptance-criteria.md#at-08) |
 | Semantic colors and phone layout | [Controls and tokens](../design/style-guide.html#control-roles) · [Annotated form](../design/style-guide.html#phone-layout) | [AT-15](acceptance-criteria.md#at-15) |
 

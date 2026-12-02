@@ -1,31 +1,38 @@
 // Local design fixtures. Refreshing the page starts a new review session.
-const staffAccounts = [
-  { id: "maya", name: "Maya Torres", role: "Demo manager", departments: Object.keys(departments), intake: true, manage: true, release: true, phone: "(661) 555-0101", email: "maya@example.com" },
-  { id: "alex", name: "Alex Morgan", role: "Demo intake worker", departments: ["office"], intake: true, phone: "(661) 555-0103" },
-  ...rosterPreviews
-];
-const presets = {
-  full: { name: "Comprehensive collision", version: 3, route: ["estimating","disassembly","office","frame","bodywork","prep","paint","reassembly","mechanical","tires","qc","detail"] },
-  refinish: { name: "Paint & detail", version: 1, route: ["paint", "detail"] },
-  paint: { name: "Paint only", version: 1, route: ["paint"] },
-  body: { name: "Bodywork only", version: 1, route: ["bodywork"] },
-  suspension: { name: "Suspension & alignment", version: 1, route: ["estimating","mechanical","tires","qc"] }
-};
-const laneNames = { queued: "Queued", progress: "In progress", hold: "On hold", done: "Handed off" };
-const lifeNames = { unrouted: "Awaiting Workflow", production: "In Production", review: "Awaiting Final Release", ready: "Ready for Pickup", delivered: "Delivered" };
-const launchTime = Date.now();
 const sampleTime = Date.UTC(2026, 11, 1, 18, 35);
 const minute = 60_000;
+const day = 24 * 60 * minute;
+const staffAccounts = [
+  { id: "maya", name: "Maya Torres", role: "role.manager", departments: Object.keys(departments), intake: true, manage: true, release: true, phone: "(661) 555-0101", email: "maya@example.com",
+    sessions: [{ kind: "computer", since: sampleTime - 13 * day }] },
+  { id: "alex", name: "Alex Morgan", role: "role.intake", departments: ["office"], intake: true, phone: "(661) 555-0103", sessions: [] },
+  ...rosterPreviews
+];
+// Staff use personal phones and stay signed in (AD-20). Each roster preview starts with one phone session.
+rosterPreviews.forEach((person, index) => {
+  person.sessions = [{ kind: index % 2 ? "android" : "iphone", since: sampleTime - (20 + index) * day }];
+});
+const presets = {
+  full: { name: "Comprehensive collision", nameEs: "Reparación de colisión completa", version: 3, route: ["estimating","disassembly","office","frame","bodywork","prep","paint","reassembly","mechanical","tires","qc","detail"] },
+  refinish: { name: "Paint & detail", nameEs: "Pintura y detallado", version: 1, route: ["paint", "detail"] },
+  paint: { name: "Paint only", nameEs: "Solo pintura", version: 1, route: ["paint"] },
+  body: { name: "Bodywork only", nameEs: "Solo carrocería", version: 1, route: ["bodywork"] },
+  suspension: { name: "Suspension & alignment", nameEs: "Suspensión y alineación", version: 1, route: ["estimating","mechanical","tires","qc"] }
+};
+const laneKeys = ["queued", "progress", "hold", "done"];
+const launchTime = Date.now();
 const shiftStart = Date.UTC(2026, 11, 1, 16);
-const clockLabel = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" });
-const dayLabel = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/Los_Angeles" });
 const samplePhotos = {
-  finish: { url: "images/paint-finish.webp", alt: "Spray finish being applied to a red door", label: "Door refinishing" },
-  frame: { url: "images/body-structure.webp", alt: "Body alignment being checked on the frame rack", label: "Body alignment reference" }
+  finish: { url: "images/paint-finish.webp", alt: "Spray finish being applied to a red door", altEs: "Aplicación de pintura en una puerta roja",
+    label: "Door refinishing", labelEs: "Repintado de puerta" },
+  frame: { url: "images/body-structure.webp", alt: "Body alignment being checked on the frame rack", altEs: "Revisión de la alineación de la carrocería en el banco de chasis",
+    label: "Body alignment reference", labelEs: "Referencia de alineación de carrocería" }
 };
 function shopNow() { return sampleTime + Date.now() - launchTime; }
 function makeVisit(dept) {
-  return { dept, activity: shopActivities[dept].label, state: "upcoming", entered: null, ended: null, lastBy: "", holds: [], tasks: shopActivities[dept].tasks.map(title => ({ title, done: false })) };
+  const activity = shopActivities[dept];
+  return { dept, activity: activity.label, state: "upcoming", entered: null, ended: null, lastBy: "", holds: [],
+    tasks: activity.tasks.map((title, i) => ({ title, titleEs: activity.tasksEs[i], done: false })) };
 }
 function addEvent(order, text, who, time = shopNow()) {
   order.events.push({ text, who, time });
@@ -39,20 +46,23 @@ function attachRoute(order, key, who, time = shopNow()) {
   order.revisions.push({ preset: key, version: preset.version, departments: [...preset.route], activities: order.route.map(v => v.activity) });
   Object.assign(order.route[0], { state: "queued", entered: time, lastBy: who });
   order.life = "production";
-  addEvent(order, "Attached " + preset.name + " · " + departments[order.route[0].dept].name + " queued", who, time);
+  addEvent(order, msg("ev.attached", { preset: { preset: key }, dept: { dept: order.route[0].dept } }), who, time);
 }
 function createRepair(id, contact, who, time) {
   const order = {
-    id, vin: contact.vin, vehicle: contact.vehicle || "Vehicle ending " + contact.vin.slice(-6),
-    customer: contact.customer, phone: contact.phone, email: contact.email || "", consent: contact.consent || "", jobType: contact.jobType || "",
+    id, vin: contact.vin, vehicle: contact.vehicle || "",
+    customer: contact.customer, phone: contact.phone, email: contact.email || "", language: contact.language || "",
+    consent: contact.consent || "", jobType: contact.jobType || "",
     opened: time, life: "unrouted", route: [], routeName: "", revisions: [{ preset: null, departments: [], activities: [] }], version: 0,
-    review: "", events: []
+    review: "", minorNote: "", events: []
   };
-  addEvent(order, "Vehicle checked in", who, time);
-  if (order.consent) addEvent(order, order.consent === "granted" ? "Verbal permission recorded for repair texts" : "Customer declined repair texts", who, time);
+  addEvent(order, msg("ev.checkedIn"), who, time);
+  if (order.consent === "granted") addEvent(order, msg("ev.consentGranted", { lang: { langName: order.language || "en" } }), who, time);
+  if (order.consent === "declined") addEvent(order, msg("ev.consentDeclined"), who, time);
   if (contact.preset) attachRoute(order, contact.preset, who, time);
   return order;
 }
+function vehicleLabel(order) { return order.vehicle || t("vehicle.ending", { vin: order.vin.slice(-6) }); }
 function activeVisit(order) {
   return order.route.find(v => ["queued", "progress", "hold"].includes(v.state));
 }
@@ -62,7 +72,7 @@ function departmentVisits(order, dept) {
 }
 function destinationName(order, visit) {
   const destination = visit.state === "done" ? visit.sentTo : order.route[order.route.indexOf(visit) + 1]?.dept;
-  return departments[destination]?.name || "Final release review";
+  return departments[destination] ? deptName(destination) : t("release.queue");
 }
 function timeSpan(ms) {
   const mins = Math.max(0, Math.floor(ms / minute));
@@ -72,7 +82,6 @@ function timeSpan(ms) {
 }
 // Example December shop calendar, 08:00–17:00 Pacific on weekdays.
 function shopHoursBetween(start, end) {
-  const day = 24 * 60 * minute;
   let total = 0;
   for (let date = Math.floor((start - 8 * 60 * minute) / day) * day; date < end; date += day) {
     const weekday = new Date(date).getUTCDay();
@@ -91,23 +100,25 @@ function visitTimes(visit) {
   }
   return { elapsed: end - visit.entered, shop, held, overdue: Math.max(0, shop - shopHold - departments[visit.dept].limit * minute) };
 }
-function jobTitle(visit) { return visit.job || departments[visit.dept].name + " work"; }
+// Job descriptions and hold reasons are staff-entered and appear as written in either language.
+function jobTitle(visit) { return visit.job || t("work", { dept: deptName(visit.dept) }); }
 
 // A specimen row names its active visit (or lifecycle), age in minutes, completed tasks and last actor.
 const seededRepairs = [
   { id: 2156, vehicle: "2022 Honda Accord", customer: "Sam Reed", preset: "full", dept: "paint", state: "queued", age: 48, job: "Refinish front bumper", who: "Hugo" },
   { id: 2154, vehicle: "2021 Ford F-150", customer: "Morgan Bell", preset: "full", dept: "paint", state: "queued", age: 32, job: "Blend passenger-side doors", who: "Tony" },
   { id: 2152, vehicle: "2020 Lexus ES 350", customer: "Jordan Lee", preset: "refinish", dept: "paint", state: "queued", age: 18, job: "Match rear quarter color", who: "Alex Morgan" },
-  { id: 2142, vehicle: "2023 Mazda CX-5", customer: "Casey Lane", preset: "refinish", dept: "paint", state: "progress", age: 142, tasks: 3, job: "Refinish rear door", who: "JJ", photo: "finish" },
+  { id: 2142, vehicle: "2023 Mazda CX-5", customer: "Casey Lane", language: "es", preset: "refinish", dept: "paint", state: "progress", age: 142, tasks: 3, job: "Refinish rear door", who: "JJ", photo: "finish" },
   { id: 2147, vehicle: "2020 Toyota Camry", customer: "Devon West", preset: "paint", dept: "paint", state: "progress", age: 85, tasks: 1, job: "Blend left fender", who: "JJ" },
   { id: 2144, vehicle: "2019 Subaru Outback", customer: "Parker Dale", preset: "full", dept: "paint", state: "hold", age: 1190, tasks: 1, job: "Match quarter-panel finish", who: "JJ", reason: "Waiting for color approval" },
   { id: 2140, vehicle: "2022 BMW 330i", customer: "Jamie Wells", preset: "refinish", dept: "detail", state: "progress", age: 40, tasks: 1, job: "Clean and inspect exterior", who: "Carlos" },
-  { id: 2137, vehicle: "2021 Kia Telluride", customer: "Riley Moss", preset: "paint", state: "review", age: 62, who: "JJ" },
+  { id: 2137, vehicle: "2021 Kia Telluride", customer: "Riley Moss", language: "es", preset: "paint", state: "review", age: 62, who: "JJ" },
   { id: 2155, vehicle: "2023 Tesla Model 3", customer: "Taylor Park", preset: "full", dept: "frame", state: "queued", age: 76, job: "Inspect rear structure", who: "Alex Morgan" },
-  { id: 2146, vehicle: "2020 Chevrolet Tahoe", customer: "Harper Wood", preset: "full", dept: "frame", state: "progress", age: 1850, tasks: 1, job: "Align front structure", who: "Tony", photo: "frame" },
+  { id: 2146, vehicle: "2020 Chevrolet Tahoe", customer: "Harper Wood", language: "en", preset: "full", dept: "frame", state: "progress", age: 1850, tasks: 1, job: "Align front structure", who: "Tony", photo: "frame" },
   { id: 2141, vehicle: "2022 Nissan Altima", customer: "Avery Lake", preset: "body", dept: "bodywork", state: "hold", age: 105, job: "Replace bumper support", who: "Hugo", reason: "Bumper bracket on order" },
   { id: 2135, vehicle: "2019 Audi Q5", customer: "Sky Allen", preset: "body", state: "ready", age: 25, who: "Maya Torres" },
-  { id: 2157, vehicle: "2021 Hyundai Tucson", customer: "Robin Hart", state: "unrouted", age: 12, who: "Alex Morgan" },
+  { id: 2136, vehicle: "2021 Toyota Highlander", customer: "Marisol Vega", language: "es", preset: "paint", state: "ready", age: 15, who: "Maya Torres", minor: "Buffed out a small dust nib on the rear door" },
+  { id: 2157, vehicle: "2021 Hyundai Tucson", customer: "Robin Hart", language: "es", state: "unrouted", age: 12, who: "Alex Morgan" },
   { id: 2158, vehicle: "2024 Honda Civic", customer: "Drew Ford", state: "unrouted", age: 6, who: "Alex Morgan" },
   { id: 2128, vehicle: "2020 Honda Pilot", customer: "Sage Allen", jobType: "insurance", preset: "full", dept: "office", state: "hold", age: 180, tasks: 1, reason: "Supplement awaits insurer review", who: "Sara" },
   { id: 2129, vehicle: "2023 Toyota Tacoma", customer: "Rowan Blair", jobType: "dealership", preset: "full", dept: "estimating", state: "progress", age: 48, tasks: 1, who: "Eissa" },
@@ -132,7 +143,7 @@ function seedRepair(row, index) {
     const members = departments[visit.dept].members;
     Object.assign(visit, { entered: ended - 110 * minute, ended, state: "done", sentTo: route[i + 1] || "release", lastBy: members[index % members.length] });
     for (const task of visit.tasks) task.done = true;
-    addEvent(order, departments[visit.dept].name + " completed", visit.lastBy, ended);
+    addEvent(order, msg("ev.completed", { dept: { dept: visit.dept } }), visit.lastBy, ended);
   }
   if (row.dept) {
     const visit = order.route[current];
@@ -140,22 +151,25 @@ function seedRepair(row, index) {
     Object.assign(visit, { entered, state: row.state, lastBy: row.state === "queued" ? queuedBy : row.who });
     visit.job = row.job;
     visit.tasks.forEach((task, i) => { task.done = i < (row.tasks || 0); });
-    if (current) addEvent(order, departments[row.dept].name + " queued", queuedBy, entered);
-    if (row.state !== "queued") addEvent(order, departments[row.dept].name + " started", row.who, entered + minute);
+    if (current) addEvent(order, msg("ev.queued", { dept: { dept: row.dept } }), queuedBy, entered);
+    if (row.state !== "queued") addEvent(order, msg("ev.started", { dept: { dept: row.dept } }), row.who, entered + minute);
     if (row.photo) {
       Object.assign(visit, { photo: row.photo, photoBy: row.who, photoTime: entered + 2 * minute });
-      addEvent(order, departments[row.dept].name + " photo added", row.who, visit.photoTime);
+      addEvent(order, msg("ev.photo", { dept: { dept: row.dept } }), row.who, visit.photoTime);
     }
     if (row.reason) {
       visit.prior = "progress";
       visit.holds.push({ reason: row.reason, start: sampleTime - 43 * minute, end: null });
-      addEvent(order, row.reason, row.who, visit.holds[0].start);
+      addEvent(order, msg("ev.hold", { dept: { dept: row.dept }, reason: row.reason }), row.who, visit.holds[0].start);
     }
   } else if (row.state !== "unrouted") {
     order.life = row.state;
-    if (row.state === "ready") {
+    if (row.state === "ready" && row.minor) {
+      Object.assign(order, { review: "passedMinor", minorNote: row.minor });
+      addEvent(order, msg("ev.minorPass", { note: row.minor }), row.who, entered + 2 * minute);
+    } else if (row.state === "ready") {
       order.review = "passed";
-      addEvent(order, "Final release review passed", row.who, entered + 2 * minute);
+      addEvent(order, msg("ev.passed"), row.who, entered + 2 * minute);
     }
   }
   return order;

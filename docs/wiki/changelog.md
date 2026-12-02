@@ -2,6 +2,14 @@
 
 This log records decisions about the specification. Release of the software and completion of the shop trial are tracked separately.
 
+## 2026-12-01 · Mockups for the owner's answers
+
+- The [staff workspace](../design/staff-workspace.html) now runs in English or Spanish. Choose the language at sign-in or in the new account panel. Interface text, department names, task checklists and system history translate. Staff-entered text stays as written.
+- Added **Pass with minor correction** to the release review, with an internal note that never reaches the customer. RO-2136 shows a completed example.
+- Added the account panel (language, signed-in devices, **Sign out of all devices**) and a manager **Staff access** list that can sign an employee out everywhere or disable the account.
+- Intake records the customer's language and shows the consent script in that language.
+- The [style guide](../design/style-guide.html) adds release review outcomes, signed-in devices, a rejected video upload, and an English and Spanish section covering the tracker, texts, the consent script and a staff queue. All Spanish is an AI draft pending [OP-16](open-questions.md).
+
 ## 2026-12-01 · Owner answers to the pre-build review
 
 - **Hosting:** `app.trendsautocollision.com` runs on a DigitalOcean Droplet with DigitalOcean Managed PostgreSQL, which replaces Neon. Added [AD-18](architecture-decisions.md), revised AD-01, and narrowed AD-12 to deployment details. Recorded candidates for AD-13 to AD-15 and updated [production operations](production-operations.md).
