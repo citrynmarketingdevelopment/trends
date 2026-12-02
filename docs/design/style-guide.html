@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Platform style guide · Trends Collision Center</title>
+  <link rel="stylesheet" href="../../src/styles/globals.css">
+  <link rel="stylesheet" href="style-guide.css">
+  <script defer src="repair-walkthrough.js"></script>
+  <script defer src="style-guide.js"></script>
+</head>
+<body class="trends-ui" id="top">
+  <a class="tr-skip" href="#main">Skip to guide</a>
+  <header class="tr-masthead">
+    <div class="tr-container tr-masthead__inner">
+      <a class="tr-brand" href="#top">
+        <img src="../../public/brand/trends-logo.svg" width="295" height="500" alt="">
+        <span class="tr-brand__name">Trends Collision Center<span class="tr-brand__tagline">More Than Collision</span></span>
+      </a>
+      <nav class="tr-nav" aria-label="Style guide">
+        <a href="#walkthrough">Walkthrough</a>
+        <a href="#components">Paint queue</a>
+        <a href="#forms">Forms</a>
+        <a href="#gallery">Photos &amp; timing</a>
+        <a href="#identity">Design rules</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="guide-intro" aria-labelledby="guide-title">
+      <div class="guide-intro__copy">
+        <h1 id="guide-title"><span>Platform</span> Style guide</h1>
+        <p>Patterns for the shop floor, front desk and customer repair tracker.</p>
+        <div class="tr-actions"><a class="tr-button tr-button--primary" href="#walkthrough">Explore walkthrough</a><a class="tr-button" href="staff-workspace.html">Open staff workspace</a><a class="tr-button" href="#identity">View design rules</a></div>
+      </div>
+    </section>
+
+    <div class="tr-container">
+    <section id="walkthrough" class="guide-section" aria-labelledby="walk-title" data-group>
+      <div class="guide-heading">
+        <h2 id="walk-title">One repair, from intake to pickup</h2>
+        <p>Follow RO-1042 through Repair and Paint. Compare the shop record with the tracker a customer sees after verifying access to this order. People, times and public milestone mappings are illustrative.</p>
+      </div>
+      <noscript><p>Read the <a href="../wiki/workflow-and-release.md#one-repair-on-the-board">repair walkthrough in the wiki</a> or enable JavaScript to compare screens.</p></noscript>
+      <div class="guide-toolbar" data-tools hidden>
+        <label class="tr-field"><span class="tr-label">Repair event</span><select class="tr-control" data-picker></select></label>
+        <div class="tr-cluster"><button class="tr-button" type="button" data-prev>Previous</button><button class="tr-button tr-button--primary" type="button" data-next>Next event</button><span class="tr-meta" data-progress role="status"></span></div>
+        <a data-permalink href="#walk-intake">Link to event</a>
+      </div>
+      <div id="walk-steps"></div>
+      <template id="walk-template">
+        <article class="guide-specimen" tabindex="-1">
+          <div class="guide-spread">
+            <section class="tr-panel tr-stack guide-staff">
+              <header class="guide-cap"><h3>Staff workspace</h3><span class="tr-meta">RO-1042</span></header>
+              <dl class="guide-facts"><div><dt>Order status</dt><dd data-field="order"></dd></div><div><dt>Active stage</dt><dd data-field="stage"></dd></div></dl>
+              <div><p class="tr-meta" data-field="time"></p><h4 data-field="title"></h4><p data-field="event"></p></div>
+              <div><strong>Next staff action</strong><p data-field="action"></p></div>
+              <p class="tr-notice" data-field="message"></p>
+            </section>
+            <section class="tr-panel tr-stack">
+              <header class="guide-cap"><h3>Customer tracker</h3><span class="tr-meta">RO-1042</span></header>
+              <p class="tr-hint">Last published update · <span class="tr-meta" data-field="publicTime"></span></p>
+              <ol class="tr-timeline guide-timeline" aria-label="Published repair milestones"></ol>
+              <div><p data-field="publicCopy"></p><strong data-field="publicNext"></strong></div>
+            </section>
+          </div>
+          <p class="guide-refs"><a href="../wiki/workflow-and-release.md#one-repair-on-the-board">Workflow rules</a><a href="../wiki/access-and-messaging.md#confirmed-milestone-and-notification-rules">Publication rules</a><a data-check></a></p>
+        </article>
+      </template>
+    </section>
+
+    <section id="components" class="guide-section" aria-labelledby="components-title" data-group>
+      <div class="guide-heading">
+        <h2 id="components-title">Paint queue</h2>
+        <p>Compare employee permissions and connection states for the last Paint visit before review. The controls simulate responses locally.</p>
+      </div>
+      <div class="guide-toolbar" data-tools hidden>
+        <label class="tr-field" for="queue-picker"><span class="tr-label">Queue state</span><select class="tr-control" id="queue-picker" data-picker></select></label>
+        <a data-permalink href="#queue-active">Link to example</a>
+      </div>
+      <article class="tr-panel tr-stack guide-specimen" id="queue-active" data-view="Authorized Paint worker" tabindex="-1">
+        <h3>Authorized Paint worker</h3>
+        <ul class="tr-queue"><li class="tr-queue__item"><span><span class="tr-meta">RO-1042</span> · Paint</span><span class="tr-status" data-tone="current">In progress</span></li></ul>
+          <p>Signed in as Eli · Paint. Any authorized worker in Paint can complete this visit.</p>
+          <div><button type="button" class="tr-button tr-button--primary" data-request="queue-pending" data-result="queue-confirmed">Complete Paint</button></div>
+        <p class="guide-refs"><a href="../wiki/ui-components.md#interaction-and-release-checks">Queue interaction rules</a><a href="../wiki/acceptance-criteria.md#at-05">AT-05</a></p>
+      </article>
+      <article class="tr-panel tr-stack guide-specimen" id="queue-readonly" data-view="Read-only employee" tabindex="-1">
+        <h3>Read-only employee</h3>
+        <p class="tr-meta">RO-1042 · Paint</p><p><span class="tr-status" data-tone="current">In progress</span></p><p>Signed in as Mina · Repair. You can read this job’s production history. Paint owns the current stage.</p>
+        <p class="guide-refs"><a href="../wiki/ui-components.md#interaction-and-release-checks">Queue interaction rules</a><a href="../wiki/acceptance-criteria.md#at-04">AT-04</a></p>
+      </article>
+      <article class="tr-panel tr-stack guide-specimen" id="queue-empty" data-view="Empty queue" tabindex="-1">
+        <h3>Empty queue</h3>
+        <p>No repairs assigned to Paint.</p><p class="tr-hint">Vehicles appear here when a workflow reaches Paint.</p>
+        <p class="guide-refs"><a href="../wiki/ui-components.md#interaction-and-release-checks">Queue interaction rules</a><a href="../wiki/acceptance-criteria.md#at-03">AT-03</a></p>
+      </article>
+      <article class="tr-panel tr-stack guide-specimen" id="queue-loading" data-view="Loading" tabindex="-1">
+        <h3>Loading</h3>
+        <p class="tr-notice" role="status">Loading the Paint queue…</p>
+        <p class="guide-refs"><a href="../wiki/ui-components.md#interaction-and-release-checks">Queue interaction rules</a><a href="../wiki/acceptance-criteria.md#at-03">AT-03</a></p>
+      </article>
+      <article class="tr-panel tr-stack guide-specimen" id="queue-load-failed" data-view="Load failed" tabindex="-1">
+        <h3>Load failed</h3>
+        <p class="tr-notice" data-tone="error">The Paint queue could not be loaded. Check the connection, then retry.</p>
+          <div><button type="button" class="tr-button" data-request="queue-loading" data-result="queue-active">Retry</button></div>
+        <p class="guide-refs"><a href="../wiki/ui-components.md#interaction-and-release-checks">Queue interaction rules</a><a href="../wiki/acceptance-criteria.md#at-03">AT-03</a></p>
+      </article>
+      <article class="tr-panel tr-stack guide-specimen" id="queue-pending" data-view="Completion pending" tabindex="-1">
+        <h3>Completion pending</h3>
+        <p class="tr-meta">RO-1042 · Paint</p><p role="status">Waiting for confirmation. This visit is still in the Paint queue.</p>
+          <div><button type="button" class="tr-button tr-button--primary" disabled aria-busy="true">Completing Paint…</button></div>
+        <p class="guide-refs"><a href="../wiki/ui-components.md#interaction-and-release-checks">Queue interaction rules</a><a href="../wiki/acceptance-criteria.md#at-05">AT-05</a></p>
+      </article>
+      <article class="tr-panel tr-stack guide-specimen" id="queue-save-failed" data-view="Confirmation interrupted" tabindex="-1">
+        <h3>Confirmation interrupted</h3>
+        <p class="tr-meta">RO-1042 · Paint</p><p class="tr-notice" data-tone="error">The connection dropped before confirmation. Check the current stage before trying again.</p>
+          <div><button type="button" class="tr-button" data-request="queue-loading" data-result="queue-confirmed">Check current stage</button></div>
+        <p class="guide-refs"><a href="../wiki/ui-components.md#interaction-and-release-checks">Queue interaction rules</a><a href="../wiki/acceptance-criteria.md#at-05">AT-05</a></p>
+      </article>
+      <article class="tr-panel tr-stack guide-specimen" id="queue-conflict" data-view="Completed by another worker" tabindex="-1">
+        <h3>Completed by another worker</h3>
+        <p class="tr-notice" data-tone="attention">Another worker completed Paint on RO-1042. The order is awaiting final release.</p>
+          <p><a href="#walk-review">View current stage</a></p>
+        <p class="guide-refs"><a href="../wiki/ui-components.md#interaction-and-release-checks">Queue interaction rules</a><a href="../wiki/acceptance-criteria.md#at-05">AT-05</a></p>
+      </article>
+      <article class="tr-panel tr-stack guide-specimen" id="queue-confirmed" data-view="Handoff confirmed" tabindex="-1">
+        <h3>Handoff confirmed</h3>
+        <p class="tr-notice" data-tone="complete">Paint completed on RO-1042. The server confirmed one handoff to final release review.</p>
+          <p><a href="#walk-review">View RO-1042 in release review</a></p>
+        <p class="guide-refs"><a href="../wiki/ui-components.md#interaction-and-release-checks">Queue interaction rules</a><a href="../wiki/acceptance-criteria.md#at-06">AT-06</a></p>
+      </article>
+    </section>
+
+    <section id="forms" class="guide-section" aria-labelledby="forms-title" data-group>
+      <div class="guide-heading">
+        <h2 id="forms-title">Forms &amp; sign-in</h2>
+        <p>Use sample details. These examples simulate validation and verification responses locally. The application validates the complete phone format for the shop’s dialing region.</p>
+      </div>
+      <div>
+        <div class="guide-toolbar" data-tools hidden>
+          <label class="tr-field" for="form-example"><span class="tr-label">Form example</span><select class="tr-control" id="form-example" data-picker></select></label>
+          <a href="#intake" data-permalink>Link to example</a>
+        </div>
+        <form class="tr-panel tr-stack" data-view="Customer intake" id="intake" method="dialog" aria-labelledby="intake-title" tabindex="-1">
+          <h3 id="intake-title">Customer intake</h3>
+          <p class="tr-hint">Enter the VIN, customer name and phone. Email is optional. Record consent separately before sending repair texts.</p>
+          <div class="tr-field"><label class="tr-label" for="intake-vin">VIN <span class="tr-qualifier">(required)</span></label>
+            <input class="tr-control" id="intake-vin" name="vin" type="text" required spellcheck="false"></div>
+          <div class="tr-field"><label class="tr-label" for="intake-name">Customer name <span class="tr-qualifier">(required)</span></label>
+            <input class="tr-control" id="intake-name" name="customerName" autocomplete="off" required></div>
+          <div class="tr-field"><label class="tr-label" for="intake-phone">Phone number <span class="tr-qualifier">(required)</span></label>
+            <input class="tr-control" id="intake-phone" name="phone" type="tel" inputmode="tel" pattern="(?=.*[0-9])[^@]+" autocomplete="off" required></div>
+          <div class="tr-field"><label class="tr-label" for="intake-email">Email address <span class="tr-qualifier">(optional)</span></label>
+            <input class="tr-control" id="intake-email" name="email" type="email" inputmode="email" autocomplete="off"></div>
+          <div class="tr-actions"><button class="tr-button tr-button--primary" type="submit">Check fields</button><button class="tr-button" type="reset">Clear sample</button></div>
+          <p class="tr-hint" role="status"></p>
+        </form>
+        <form class="tr-panel tr-stack" data-view="Authorized worker enrollment" id="worker" method="dialog" aria-labelledby="worker-title" tabindex="-1">
+          <h3 id="worker-title">Worker enrollment</h3>
+          <p class="tr-hint">A manager authorizes enrollment and assigns department access.</p>
+          <div class="tr-field"><label class="tr-label" for="worker-phone">Phone number <span class="tr-qualifier">(required)</span></label>
+            <input class="tr-control" id="worker-phone" name="phone" type="tel" inputmode="tel" pattern="(?=.*[0-9])[^@]+" autocomplete="off" required></div>
+          <div class="tr-field"><label class="tr-label" for="worker-email">Email address <span class="tr-qualifier">(optional)</span></label>
+            <input class="tr-control" id="worker-email" name="email" type="email" inputmode="email" autocomplete="off"></div>
+          <div class="tr-actions"><button class="tr-button tr-button--primary" type="submit">Check fields</button><button class="tr-button" type="reset">Clear sample</button></div>
+          <p class="tr-hint" role="status"></p>
+        </form>
+        <form class="tr-panel tr-stack" data-view="Phone sign-in" id="phone-sign-in" method="dialog" aria-labelledby="signin-title" tabindex="-1">
+          <h3 id="signin-title">Account sign-in</h3>
+          <p class="tr-hint">Use either verified identifier for your account. Customers also need verified access to the individual repair.</p>
+          <fieldset class="tr-methods"><legend class="tr-label">Sign in with</legend>
+            <div class="tr-cluster"><label><input type="radio" name="channel" value="phone" checked>Phone</label><label><input id="email-sign-in" type="radio" name="channel" value="email">Email</label></div>
+          </fieldset>
+          <div class="tr-field" data-channel="phone"><label class="tr-label" for="signin-phone">Phone number <span class="tr-qualifier">(required)</span></label>
+            <input class="tr-control" id="signin-phone" name="identifier" type="tel" inputmode="tel" pattern="(?=.*[0-9])[^@]+" autocomplete="off" required></div>
+          <div class="tr-field" data-channel="email" hidden><label class="tr-label" for="signin-email">Email address <span class="tr-qualifier">(required)</span></label>
+            <input class="tr-control" id="signin-email" name="identifier" type="email" inputmode="email" autocomplete="off" disabled></div>
+          <div class="tr-actions"><button class="tr-button tr-button--primary" type="submit">Request sample code</button><button class="tr-button" type="reset">Clear sample</button></div>
+          <p class="tr-hint" role="status"></p>
+        </form>
+        <article class="tr-panel tr-stack" data-view="Phone code requested" id="phone-code-sent" tabindex="-1">
+          <h3>Check your phone</h3><p class="tr-notice">If this number is eligible, a verification code will arrive there.</p>
+          <p><a href="#email-sign-in">Use another verified sign-in method</a></p>
+          <p class="guide-refs"><a href="../wiki/acceptance-criteria.md#at-09">Verification check AT-09</a></p>
+        </article>
+        <article class="tr-panel tr-stack" data-view="Phone code expired" id="phone-code-expired" tabindex="-1">
+          <h3>Your phone code expired</h3><p class="tr-notice" data-tone="error">Request a fresh code and enter the latest one you receive.</p>
+          <div class="tr-actions"><button class="tr-button tr-button--primary" type="button" data-open="phone-code-sent">Request a new code</button><a href="#email-sign-in">Use another verified method</a></div>
+          <p class="guide-refs"><a href="../wiki/acceptance-criteria.md#at-09">Verification check AT-09</a></p>
+        </article>
+        <article class="tr-panel tr-stack" data-view="Email code requested" id="email-code-sent" tabindex="-1">
+          <h3>Check your email</h3><p class="tr-notice">If this address is eligible, a verification code will arrive there.</p>
+          <p><a href="#phone-sign-in">Use another verified sign-in method</a></p>
+          <p class="guide-refs"><a href="../wiki/acceptance-criteria.md#at-09">Verification check AT-09</a></p>
+        </article>
+        <article class="tr-panel tr-stack" data-view="Email code expired" id="email-code-expired" tabindex="-1">
+          <h3>Your email code expired</h3><p class="tr-notice" data-tone="error">Request a fresh code and enter the latest one you receive.</p>
+          <div class="tr-actions"><button class="tr-button tr-button--primary" type="button" data-open="email-code-sent">Request a new code</button><a href="#phone-sign-in">Use another verified method</a></div>
+          <p class="guide-refs"><a href="../wiki/acceptance-criteria.md#at-09">Verification check AT-09</a></p>
+        </article>
+      </div>
+      <p class="guide-refs"><a href="../wiki/data-and-api.md#contact-fields-and-sign-in">Contact and sign-in contract</a><a href="../wiki/access-and-messaging.md#confirmed-customer-claim-and-recovery-flow">Claim and recovery rules</a><a href="../wiki/open-questions.md">Pending nonstandard VIN policy</a></p>
+    </section>
+    <section id="gallery" class="guide-section" aria-labelledby="gallery-title" data-group>
+      <div class="guide-heading"><h2 id="gallery-title">Repair photo visibility</h2><p>Compare the same visit under three permissions. These illustrative photos come from the marketing site. In the application, the server authorizes each original, thumbnail and download for its repair order.</p></div>
+      <div class="guide-toolbar" data-tools hidden><label class="tr-field"><span class="tr-label">Gallery view</span><select class="tr-control" data-picker></select></label><a href="#photos-staff" data-permalink>Link to example</a></div>
+      <article class="tr-panel tr-stack" id="photos-staff" data-view="Production employee" tabindex="-1">
+        <h3>Production gallery · RO-1042</h3>
+        <div class="guide-spread">
+          <figure class="guide-photo"><img src="images/body-structure.webp" alt="Technician measuring the vehicle on a frame rack" loading="lazy"><figcaption><strong>Frame measurement</strong><span>Internal progress photo</span><span class="tr-meta">Jo · Repair · Visit 1 · Mon 9:40 AM</span></figcaption></figure>
+          <figure class="guide-photo"><img src="images/paint-finish.webp" alt="Technician applying finish to a red door" loading="lazy"><figcaption><strong>Door refinishing</strong><span>Published to this repair’s tracker</span><span class="tr-meta">Eli · Paint · Visit 1 · Tue 11:15 AM</span></figcaption></figure>
+        </div>
+      </article>
+      <article class="tr-panel tr-stack" id="photos-jacket" data-view="Authorized document staff" tabindex="-1">
+        <h3>Restricted documents · RO-1042</h3><p><strong>Intake jacket</strong> · Document staff only</p><p class="tr-meta">Alex · Intake desk · Check-in · Mon 8:15 AM</p>
+        <p>The optional scan is attached to this visit. The shop follows its physical paperwork process. Jacket scans are ineligible for customer publication.</p>
+      </article>
+      <article class="tr-panel tr-stack" id="photos-customer" data-view="Verified customer" tabindex="-1">
+        <h3>Your repair photos · RO-1042</h3><figure class="guide-photo"><img src="images/paint-finish.webp" alt="Finish being applied to your vehicle’s door" loading="lazy"><figcaption><strong>Door refinishing</strong><span>Published Tuesday at 11:25 AM</span></figcaption></figure>
+      </article>
+      <article class="tr-panel tr-stack" id="photos-failed" data-view="Interrupted upload" tabindex="-1">
+        <h3>Photo upload interrupted</h3><p class="tr-meta">RO-1042 · Eli · Paint · Visit 1</p><p class="tr-notice" data-tone="error">Your selected photo is still here. Check the connection, then retry the upload.</p>
+        <div><button class="tr-button" data-request="photos-pending" data-result="photos-uploaded" type="button">Retry upload</button></div>
+      </article>
+      <article class="tr-panel tr-stack" id="photos-pending" data-view="Upload pending" tabindex="-1"><h3>Uploading repair photo</h3><p class="tr-meta">RO-1042 · Eli · Paint · Visit 1</p><div><button class="tr-button" disabled aria-busy="true">Uploading photo…</button></div></article>
+      <article class="tr-panel tr-stack" id="photos-uploaded" data-view="Upload confirmed" tabindex="-1"><h3>Photo added to the internal gallery</h3><p class="tr-meta">RO-1042 · Eli · Paint · Visit 1 · Tue 11:15 AM</p><p>Customer visibility requires a separate action by an authorized publisher.</p></article>
+      <p class="guide-refs"><a href="../wiki/access-and-messaging.md#confirmed-access-rules">Media access rules</a><a href="../wiki/acceptance-criteria.md#at-07">Photo records AT-07</a><a href="../wiki/acceptance-criteria.md#at-13">Privacy AT-13</a></p>
+    </section>
+    <section id="manager-timing" class="guide-section" aria-labelledby="timing-title">
+      <div class="guide-heading"><h2 id="timing-title">Time in department</h2><p>A separate manager example from the wiki. Repair on RO-1050 ran from Friday 4 PM to Monday 10 AM. The hold ran from Friday 4:30 PM to Monday 8:30 AM.</p></div>
+      <div class="tr-panel tr-stack"><h3>Repair · RO-1050</h3>
+        <dl class="guide-metrics"><div><dt>Total elapsed</dt><dd>66 h</dd></div><div><dt>Configured shop time</dt><dd>3 h</dd></div><div><dt>Hold duration</dt><dd>64 h</dd></div><div><dt>Counted toward limit</dt><dd>2 h</dd></div><div><dt>Overdue</dt><dd>30 min</dd></div></dl>
+        <p>One hour of the hold overlaps shop hours. Subtract it from 3 shop hours to get 2 counted hours, which exceeds the 90-minute limit by 30 minutes. This example assumes weekdays 8 AM–5 PM. Shop calendars and limits await approval.</p>
+      </div><p class="guide-refs"><a href="#manager-timing">Link to timing example</a><a href="../wiki/workflow-and-release.md#measuring-time">Timing definitions</a><a href="../wiki/acceptance-criteria.md#at-08">Timing check AT-08</a></p>
+    </section>
+    <section id="identity" class="guide-section" aria-labelledby="identity-title">
+      <div class="guide-heading">
+        <h2 id="identity-title">Design rules &amp; brand assets</h2>
+        <p>Use Midnight for the page, Carbon for working panels and Warm Bone for text. Racing Red marks the primary action. A brighter red marker identifies the current milestone on Carbon.</p>
+      </div>
+      <ul class="guide-palette" aria-label="Approved core colors">
+        <li><span class="guide-swatch swatch-midnight"></span><strong>Midnight</strong><span class="tr-meta">#09090A</span></li>
+        <li><span class="guide-swatch swatch-oxblood"></span><strong>Oxblood</strong><span class="tr-meta">#541118</span></li>
+        <li><span class="guide-swatch swatch-red"></span><strong>Racing Red</strong><span class="tr-meta">#C81D2B</span></li>
+        <li><span class="guide-swatch swatch-champagne"></span><strong>Champagne Metal</strong><span class="tr-meta">#C7AD7B</span></li>
+        <li><span class="guide-swatch swatch-bone"></span><strong>Warm Bone</strong><span class="tr-meta">#F2EEE6</span></li>
+        <li><span class="guide-swatch swatch-carbon"></span><strong>Carbon</strong><span class="tr-meta">#121011</span></li>
+      </ul>
+      <div class="guide-types">
+        <div><p class="tr-meta">Barlow Condensed · Display</p><p class="guide-display">Final release</p></div>
+        <div><p class="tr-meta">Manrope · Interface</p><p class="guide-ui-sample">Review repair details</p></div>
+        <div><p class="tr-meta">DM Mono · Metadata</p><p class="guide-meta-sample">RO-1042<br>10:35 AM</p></div>
+      </div>
+      <div id="control-roles" class="guide-subsection">
+        <h3>Color on controls</h3>
+        <dl class="guide-roles">
+          <div><dt><a class="tr-button tr-button--primary" href="#queue-active">View Paint queue</a></dt><dd>Primary action · <code>--tr-action</code></dd></div>
+          <div><dt><span class="tr-status" data-tone="current">Refinishing</span></dt><dd>Current milestone · <code>--tr-current</code></dd></div>
+          <div><dt><span class="tr-status" data-tone="attention">On hold</span></dt><dd>Amber marker with Warm Bone text · <code>--tr-attention</code></dd></div>
+          <div><dt><span class="tr-status" data-tone="complete">Completed</span></dt><dd>Confirmed outcome · <code>--tr-complete</code></dd></div>
+          <div><dt><label class="tr-label" for="rule-phone">Phone number</label><input class="tr-control" id="rule-phone" type="tel" value="x1" readonly aria-invalid="true" aria-describedby="rule-error"><span class="tr-error" id="rule-error">Enter a callable number.</span></dt><dd>Invalid field · <code>--tr-danger</code></dd></div>
+          <div><dt><a class="tr-button guide-focus" href="#intake-phone-error">Inspect phone error</a></dt><dd>Keyboard focus · <code>--tr-focus-inner</code> and <code>--tr-focus-outer</code></dd></div>
+          <div><dt><p class="tr-notice">Awaiting confirmation</p></dt><dd>Informational notice · <code>--tr-information</code></dd></div>
+        </dl>
+      </div>
+      <div class="guide-subsection" id="phone-layout">
+        <h3>Anatomy of a phone form</h3>
+        <div class="guide-anatomy">
+          <div class="guide-phone"><div class="tr-panel tr-stack"><p class="tr-meta">RO-1042</p><h3>Customer intake</h3><div class="tr-field"><label class="tr-label" for="sample-phone">Phone number (required)</label><input class="tr-control" id="sample-phone" value="(661) 555-0142" readonly><p class="tr-hint">Use the number the shop can call.</p></div><a class="tr-button tr-button--primary" href="#intake">Open intake example</a></div></div>
+          <dl class="guide-notes">
+            <div><dt>Canvas and panel</dt><dd>Midnight surrounds the Carbon panel. Use the 4px spacing scale, a 16px stack gap and a 4px panel radius.</dd></div>
+            <div><dt>Reading order</dt><dd>Use uppercase Barlow Condensed for headings and DM Mono for repair references. Manrope labels use 15px, helper text 14px and body copy 16px/1.6.</dd></div>
+            <div><dt>Touch and focus</dt><dd>Fields and primary actions are at least 48px tall at default zoom, with 4px corners. Labels wrap above inputs. Actions stack on small phones.</dd></div>
+          </dl>
+        </div>
+      </div>
+      <figure class="guide-plate guide-subsection" id="brand-assets">
+        <img src="../../public/brand/trends-logo-poster.webp" alt="Dimensional rendering of the Trends emblem" width="1200" height="1200" loading="lazy">
+        <figcaption><span>Coachbuilt After Dark · Brand assets</span><div class="tr-cluster"><a href="../../public/brand/trends-logo.svg" download>Download SVG mark</a><a href="../../public/brand/trends-logo-poster.webp" download>Download WebP poster</a></div></figcaption>
+      </figure>
+      <p class="guide-refs"><a href="../wiki/brand-and-style.md#color-roles">Color and contrast rules</a><a href="../../src/styles/tokens.css">CSS tokens</a><a href="../wiki/acceptance-criteria.md#at-15">Visual acceptance check AT-15</a></p>
+    </section>
+
+    </div>
+  </main>
+  <footer class="guide-footer"><div class="tr-container tr-cluster">
+    <a href="../wiki/brand-and-style.md">Brand guidelines</a>
+    <a href="../wiki/ui-components.md">Component reference</a>
+    <a href="#top">Back to top</a>
+  </div></footer>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# MVP scope
+
+**Confirmed requirement.** The first release covers the private mobile-friendly shop workspace and the signed-in retail customer tracker for the Bakersfield shop. Customers may pay directly or have an insurance claim. Staff continue to estimate and manage supplements in the shop’s existing system. The public marketing website is already live.
+
+| Area | What the first release must let someone do | Source |
+| --- | --- | --- |
+| Intake | Save with required VIN, name, and phone. Email is optional. Find unrouted cars, review a duplicate open VIN with a manager, log consent, and send an eligible invite. | [FR-01](foundational-requirements.md#fr-01) |
+| Production | Configure departments and presets at the shop. Attach a snapshot, work shared queues, hold and resume, hand off automatically, and reroute with retained history. | [FR-02](foundational-requirements.md#fr-02) through [FR-05](foundational-requirements.md#fr-05) |
+| Release | Record the authorized paper inspection result, resolve failures through rework, send an eligible ready notice on pass, and record actual pickup. | [FR-06](foundational-requirements.md#fr-06) |
+| Documentation | Maintain one profile per repair. Capture mobile repair photos, attach an optional restricted jacket photo, and publish selected repair photos. | [FR-07](foundational-requirements.md#fr-07) |
+| Management | Enroll staff, configure permissions and operating rules, see department workloads and exceptions, inspect audit history, and distinguish total wait from overdue time. | [FR-08](foundational-requirements.md#fr-08), [FR-12](foundational-requirements.md#fr-12) |
+| Accounts and access | Enroll a worker with a required phone and optional email under manager authority. Staff and customers can sign in with either verified identifier. Customers claim individual repairs and see their published progress, history, and photos. | [FR-04](foundational-requirements.md#fr-04), [FR-09](foundational-requirements.md#fr-09), [FR-10](foundational-requirements.md#fr-10) |
+| Communications | Use Trends’ Twilio sender for eligible invitations, milestone texts, assignments, and management alerts. Suppress messages after opt-out. Give front desk a queue for incoming replies, phone callbacks, and disposition. | [FR-11](foundational-requirements.md#fr-11) |
+| Operations | Enforce private access, preserve committed handoffs through delivery failures, monitor queues, deploy safely, and restore records and attachments together. | [FR-13](foundational-requirements.md#fr-13), [FR-14](foundational-requirements.md#fr-14) |
+| Visual identity | Deliver both private workspaces in the approved Trends utility theme, with locally hosted brand assets and accessible shared components. | [FR-15](foundational-requirements.md#fr-15) |
+
+## Bringing existing cars onto the board
+
+Management sets up actual departments, routes, permissions, shop hours, and thresholds. Authorized staff manually enter open cars, verify the current department, and record where tracking began. Use explicit initialization for work already in progress. Earlier stages or timings that staff cannot verify remain unknown. Staff choose whether to invite each existing customer after checking consent. This avoids artificial handoffs, invented times, and a batch of unexpected customer texts.
+
+## Release acceptance
+
+The manager-led trial uses phones and tablets, representative orders, and controlled notification recipients. Follow the [acceptance guide](acceptance-criteria.md) and [operational verification](production-operations.md) before enabling live traffic. Product acceptance covers both the shop’s daily tasks and the system’s behavior when a request, upload, or message fails. Track setup values and evidence awaiting approval in the [open questions](open-questions.md).

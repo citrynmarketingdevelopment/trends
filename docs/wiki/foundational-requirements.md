@@ -1,0 +1,92 @@
+# Foundational requirements
+
+**Confirmed requirements · Primary development reference.** These rules govern the first release of the Trends Collision Repair Management Platform. An employee action, database design, public milestone, or message template that conflicts with a rule requires a documented revision to this specification. Each ID below links to its acceptance scenario.
+
+The unit of work is a **repair order**, meaning one shop visit. A **department stage** is one occurrence of a department on that order’s route. A **customer milestone** is a separately published event on the customer’s timeline. A **release review** is an authorized decision about readiness for pickup.
+
+## Check-in and production
+
+<a id="fr-01"></a>
+### FR-01 · Three-field check-in
+
+The three required intake fields are VIN, customer name, and phone number. **Email is optional** and can be added later. An email alone cannot satisfy the phone requirement. Saving creates an order in **Awaiting Workflow**. Workflow assignment, SMS permission, a jacket photo, and outside claim or order references can all follow. With recorded permission, the invitation is queued at check-in. A matching open VIN requires manager review before creating an additional open order. A later visit has a new order ID. [Staff procedure](shop-procedures.md) · [AT-01](acceptance-criteria.md#at-01)
+
+<a id="fr-02"></a>
+### FR-02 · Presets and independent order routes
+
+Managers configure the department catalog at setup and may grant workers permission to create, name, edit, publish, and reuse ordered presets. Each repair order owns an independently versioned route, initially unrouted. Attaching a preset captures its department sequence and source version. Later preset edits apply to future attachments. An authorized manager can revise an active order’s route with a reason. Preserve the previous route and stage history, including repeat visits to a department. [Workflow rules](workflow-and-release.md) · [AT-02](acceptance-criteria.md#at-02)
+
+<a id="fr-03"></a>
+### FR-03 · Order lifecycle and stage ownership
+
+Track order lifecycle separately from stage status. An unrouted order has no active department. Attaching a route queues its first stage. During production, exactly one stage owns the car. Completing it queues the next configured occurrence, or moves the order to final release review when the route is exhausted. A documented hold keeps the stage with its department and blocks completion until resumed. [State tables](workflow-and-release.md) · [AT-03](acceptance-criteria.md#at-03)
+
+The agreed lifecycle distinguishes waiting for a route, production, release review, pickup readiness, and delivery. **Awaiting Workflow** is the required initial status. The workflow guide supplies the proposed names for the other statuses. A past interrupted visit keeps its recorded state and exit reason in the revision history.
+
+<a id="fr-04"></a>
+### FR-04 · Individual accounts and shared work queues
+
+Worker signup requires a phone number and accepts an optional email. Management authorizes enrollment and assigns departments and capabilities. The employee can sign in to the same account using their verified phone or verified email. Any authorized member of the active department may update its stage. Once the car transfers, the previous department loses stage-write access. Managers can intervene using their separate authorized, audited override. Enforce these rules on the server. [Access rules](access-and-messaging.md) · [AT-04](acceptance-criteria.md#at-04)
+
+<a id="fr-05"></a>
+### FR-05 · One completion, one handoff
+
+A completion applies to the stage occurrence the worker saw. Concurrent taps by two workers, a timeout followed by a retry, or a late request from a previous visit to the same department must produce at most one transition, one handoff history entry, and one logical set of notifications. A stale client can refresh to see which action succeeded. [API contracts](data-and-api.md) · [AT-05](acceptance-criteria.md#at-05)
+
+<a id="fr-06"></a>
+### FR-06 · Final release before readiness
+
+Every vehicle requires an authorized final release review using the shop’s existing physical inspection process. A route may include a QC department. Finishing any department, including QC, leaves the final release decision outstanding. A worker with release permission may finish the last stage and record the review as two distinct actions. A failure records the reason for management, followed by rework and a fresh review. A pass permits the ready milestone and eligible pickup notification. Front desk records physical pickup separately. [Release rules](workflow-and-release.md) · [AT-06](acceptance-criteria.md#at-06)
+
+## Records and measurement
+
+<a id="fr-07"></a>
+### FR-07 · Visit-specific history and photographs
+
+Store customer association, route history, notes, gallery, optional jacket images, and audit events against the repair order. Record uploader, department or intake context, stage occurrence when applicable, and time. Staff can photograph the physical check-in paperwork into the same gallery during intake or later. Existing paper procedures still apply. Production staff can read ordinary repair histories and galleries across jobs. Restrict jacket images to authorized document staff and permit customers to see only specifically published repair photos. [Gallery procedure](shop-procedures.md) · [AT-07](acceptance-criteria.md#at-07)
+
+<a id="fr-08"></a>
+### FR-08 · Independent clocks and red flags
+
+Record department entry, exit, and hold intervals. Expose wall-clock elapsed time, elapsed configured shop hours, hold duration, and overdue time separately. A stage’s threshold clock starts at queue entry and excludes closed hours and the portion of a hold inside shop hours. Management can see the full wait even when the threshold clock pauses. Mark unknown times for cars already in the shop. [Timing definitions and worked example](workflow-and-release.md) · [AT-08](acceptance-criteria.md#at-08)
+
+## Customer access and messaging
+
+<a id="fr-09"></a>
+### FR-09 · Verified access to a particular repair
+
+Customers can sign in with their verified phone or verified email. Either method authenticates the same account. Invite an eligible customer, verify the claim for that repair, and grant access explicitly. An account can hold grants for multiple visits, including approved completed history. Collecting a phone or optional email at intake grants no access, and a contact match cannot merge accounts. Preserve the desk-verified, single-use claim and verified-email path when SMS is unavailable. [Customer access](access-and-messaging.md) · [AT-09](acceptance-criteria.md#at-09)
+
+<a id="fr-10"></a>
+### FR-10 · Customer-facing progress
+
+Define public milestones and labels independently of the shop’s department names and stage transitions. Customers can see check-in, current public progress, upcoming applicable milestones, approved updates, and published photos on their own orders. Internal notes, hold reasons, jacket documents, management alerts, and employee activity stay private. Only a passed release review authorizes a ready-for-pickup milestone. [Publication rules](access-and-messaging.md) · [AT-10](acceptance-criteria.md#at-10)
+
+<a id="fr-11"></a>
+### FR-11 · Automated texts and accountable reply handling
+
+Trends operates the Twilio sender. Staff record verbal opt-in before an automated repair invitation or milestone text. Honor opt-outs and staff notification preferences. Department assignments and management exceptions have in-app and eligible SMS notifications. Core inbound handling records ordinary replies in a monitored front-desk callback queue. Staff confirm ambiguous repair matches and follow up by phone. Expanded in-app SMS conversations are future scope. [Messaging procedures](access-and-messaging.md) · [AT-11](acceptance-criteria.md#at-11)
+
+## Management and operations
+
+<a id="fr-12"></a>
+### FR-12 · Management visibility, configuration, and audit
+
+Give management a view of unrouted cars, active queues, department ownership and workloads, holds, overdue stages, release failures, and readiness. Authorized managers configure departments, presets, permissions, status labels, notification rules, shop hours, and thresholds. Configuration must preserve the lifecycle and release gates defined here. Record who or what acted, what changed, when, and the reason for an override. The shop-floor procedures must work on phones and tablets. [Shop procedures](shop-procedures.md) · [AT-12](acceptance-criteria.md#at-12)
+
+<a id="fr-13"></a>
+### FR-13 · Private access to data and files
+
+Check staff authority, repair-specific customer grants, and file visibility on every relevant server request. Private file storage and downloads must protect originals and previews, including jacket photos inside the shared gallery. Restrict access to contact details, conversations, and audit records by task. Revocation must stop future access. Keep credentials and customer information out of public responses and operational logs. [Security and access](access-and-messaging.md) · [AT-13](acceptance-criteria.md#at-13)
+
+<a id="fr-14"></a>
+### FR-14 · Reliable delivery, deployment, and recovery
+
+A failed notification must leave committed shop work intact. Persist delivery intent, deduplicate events and retries, surface failures, and handle uncertain provider outcomes before resending. Require controlled deployments, recoverable migrations, protected backups for records and files, monitoring, and a demonstrated restore. Recovery must reconcile pending communications without replaying stale invitations or pickup notices. [Production operations](production-operations.md) · [AT-14](acceptance-criteria.md#at-14)
+
+<a id="fr-15"></a>
+### FR-15 · One Trends visual identity across hosts
+
+The approved `trends-frontend` marketing project is the design source for both private workspaces. Serve this project's copy of the Trends mark, typefaces, tokens, and shared CSS from its own deployment. Use the finished website’s dark palette, uppercase display headings and shared action styles for forms, shop screens and customer tracking. Keep the private application's session and repair authorization scoped to its own host. [Brand and style guide](brand-and-style.md) · [Component rules](ui-components.md) · [AT-15](acceptance-criteria.md#at-15)
+
+The [architecture decision log](architecture-decisions.md) distinguishes proposed mechanisms from these obligations. The [approval register](open-questions.md) tracks values and policies the shop still needs to supply.

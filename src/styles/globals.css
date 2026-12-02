@@ -1,0 +1,90 @@
+@import "./tokens.css";
+@import "./components.css";
+
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("./fonts/barlow-condensed-bold-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("./fonts/barlow-condensed-extrabold-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("./fonts/manrope-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Mono";
+  src: url("./fonts/dm-mono-regular-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.trends-ui {
+  color-scheme: dark;
+  margin: 0;
+  background: var(--tr-canvas);
+  color: var(--tr-ink);
+  font: 400 1rem/1.6 var(--tr-font-ui);
+  text-size-adjust: 100%;
+  overflow-wrap: break-word;
+}
+.trends-ui, .trends-ui *, .trends-ui *::before, .trends-ui *::after {
+  box-sizing: border-box;
+}
+.trends-ui :where(h1, h2, h3, p, figure, dl, dd, fieldset) { margin: 0; }
+:where(.trends-ui) :where(input, button, select, textarea) { font: inherit; }
+.trends-ui :where(img, svg) { display: block; max-inline-size: 100%; }
+:where(.trends-ui) :where(a) { color: inherit; text-underline-offset: 0.2em; }
+.trends-ui :where(h1, h2) {
+  font: 800 clamp(2.5rem, 5.15vw, 4.65rem)/0.94 var(--tr-font-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.trends-ui :where(h3) { font: 700 clamp(1.375rem, 2vw, 1.875rem)/1.08 var(--tr-font-display); text-transform: uppercase; }
+.trends-ui :where([hidden]) { display: none !important; }
+.trends-ui ::selection { color: var(--trends-midnight); background: var(--trends-champagne); }
+.trends-ui :focus-visible {
+  outline: 3px solid var(--tr-focus-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--tr-focus-inner);
+}
+.tr-skip {
+  position: absolute;
+  inset: var(--tr-space-3) auto auto var(--tr-space-3);
+  z-index: 10;
+  padding: var(--tr-space-3) var(--tr-space-4);
+  background: var(--tr-surface);
+  color: var(--tr-ink);
+  transform: translateY(calc(-100% - 2rem));
+}
+.tr-skip:focus { transform: none; }
+.tr-container {
+  inline-size: min(var(--tr-width-content), calc(100% - 2 * var(--tr-gutter)));
+  margin-inline: auto;
+}
+.tr-stack { display: grid; gap: var(--tr-space-4); align-content: start; }
+.tr-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tr-space-3); }
+.tr-meta { font: 400 0.8125rem/1.5 var(--tr-font-meta); }
+.tr-secondary { color: var(--tr-secondary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .trends-ui *, .trends-ui *::before, .trends-ui *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  .trends-ui :focus-visible { outline: 3px solid Highlight; box-shadow: none; }
+}

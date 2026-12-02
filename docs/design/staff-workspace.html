@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Staff workspace · Trends Collision Center</title>
+  <link rel="icon" href="../../public/brand/trends-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../src/styles/globals.css">
+  <link rel="stylesheet" href="staff/workspace.css">
+  <script defer src="staff/sample-data.js"></script>
+  <script defer src="staff/intake.js"></script>
+  <script defer src="staff/repair-detail.js"></script>
+  <script defer src="staff/workspace.js"></script>
+</head>
+<body class="trends-ui staff-app">
+  <a class="tr-skip" href="#main">Skip to workspace</a>
+  <noscript><p>This interactive prototype uses JavaScript. The <a href="../wiki/shop-procedures.md">shop procedures</a> describe the same workflow.</p></noscript>
+  <div class="workspace-shell" id="workspace" hidden>
+    <aside class="rail" aria-label="Staff workspace navigation">
+      <a class="tr-brand rail-brand" href="#board/paint">
+        <img src="../../public/brand/trends-logo.svg" alt="" width="26" height="43">
+        <span class="tr-brand__name">Trends Collision Center<span class="tr-brand__tagline">More Than Collision</span></span>
+      </a>
+      <div class="rail-content">
+        <nav id="work-nav" aria-label="Workspace screens"></nav>
+        <nav id="dept-nav" aria-label="Departments"></nav>
+      </div>
+      <div class="rail-end">
+        <a class="guide-back" href="style-guide.html"><span data-icon="book"></span>Style guide</a>
+        <div class="session-strip" id="session-strip"></div>
+      </div>
+    </aside>
+    <div class="workspace-body">
+      <header class="context-bar">
+        <a class="tr-brand mobile-brand" href="#board/paint"><img src="../../public/brand/trends-logo.svg" width="26" height="43" alt=""><span class="tr-brand__name">Trends Collision Center<span class="tr-brand__tagline">More Than Collision</span></span></a>
+        <span class="context-location"><span data-icon="pin"></span>Bakersfield shop</span>
+        <span class="context-division" aria-hidden="true">/</span><span id="context-page"></span>
+        <div class="context-end"><span class="sample-tag">Demo workspace</span><span class="context-date">Tue, Dec 1</span>
+          <a class="mobile-account" href="#login"><span id="mobile-person"></span><small>Sign out</small></a></div>
+      </header>
+      <main id="main" tabindex="-1">
+        <section id="board-screen" aria-labelledby="board-title" hidden>
+          <div class="page-head"><div><h1 id="board-title"></h1><p id="board-summary"></p></div><a class="tr-button tr-button--primary intake-link" href="#intake"><span data-icon="plus"></span>New intake</a></div>
+          <div class="mobile-filters">
+            <label class="mobile-dept tr-field"><span class="tr-label">Department</span><select class="tr-control" id="mobile-dept"></select></label>
+            <label class="lane-picker tr-field"><span class="tr-label">Stage</span><select id="lane-filter" class="tr-control"></select></label>
+          </div>
+          <div class="board-toolbar">
+            <div class="view-switch" aria-label="Layout"><button type="button" data-layout="board"><span data-icon="board"></span>Board</button><button type="button" data-layout="list"><span data-icon="list"></span>List</button></div>
+            <div class="board-tools">
+              <label class="search-field"><span data-icon="search"></span><span class="sr-only">Search department repairs</span><input type="search" id="board-search" placeholder="Search repairs" autocomplete="off"></label>
+              <label class="sort-field"><span data-icon="sort"></span><span class="sr-only">Sort repairs</span><select id="board-sort"><option value="oldest">Oldest first</option><option value="newest">Newest first</option><option value="vehicle">Vehicle A–Z</option></select></label>
+            </div>
+          </div>
+          <div id="board-content"></div>
+        </section>
+        <section id="intake-screen" aria-labelledby="intake-title" hidden>
+          <div class="page-head"><div><h1 id="intake-title">Vehicle intake</h1><p>Prepare one or more vehicles. Each gets its own repair order.</p></div></div>
+          <div class="intake-grid">
+            <form id="intake-form" class="desk-panel" novalidate autocomplete="off">
+              <div class="panel-heading"><h2 id="draft-title">Vehicle details</h2><button type="button" id="fill-sample" class="text-button">Fill sample</button></div>
+              <div class="form-stack">
+                <label class="tr-field"><span class="tr-label">VIN <span class="tr-qualifier">(required)</span></span><input id="car-vin" name="vin" class="tr-control vin" required maxlength="40" spellcheck="false" autocapitalize="characters" placeholder="Enter the vehicle VIN"></label>
+                <div id="vin-conflict" class="tr-notice" data-tone="attention" hidden><p id="vin-matches"></p><label class="tr-field" id="exception-field" hidden><span class="tr-label">Manager’s reason for a separate visit</span><input id="car-exception" class="tr-control" name="exception" maxlength="180"></label></div>
+                <label class="tr-field"><span class="tr-label">Customer name <span class="tr-qualifier">(required)</span></span><input id="car-name" name="customer" class="tr-control" required maxlength="100"></label>
+                <div class="field-pair">
+                  <label class="tr-field"><span class="tr-label">Phone <span class="tr-qualifier">(required)</span></span><input id="car-phone" name="phone" class="tr-control" type="tel" required placeholder="(661) 555-0100"></label>
+                  <label class="tr-field"><span class="tr-label">Email <span class="tr-qualifier">(optional)</span></span><input id="car-email" name="email" class="tr-control" type="email"></label>
+                </div>
+                <label class="tr-field"><span class="tr-label">Repair workflow <span class="tr-qualifier">(optional)</span></span><select class="tr-control" id="car-preset" name="preset"></select></label>
+                <label class="tr-field"><span class="tr-label">Repair text permission <span class="tr-qualifier">(optional)</span></span><select class="tr-control" name="consent"><option value="">Not recorded</option><option value="granted">Verbal permission given</option><option value="declined">Customer declined</option></select></label>
+              </div>
+              <div class="panel-footer"><button class="tr-button" type="submit" id="add-draft">Add to check-in list</button><button type="button" class="text-button" id="cancel-draft" hidden>Cancel edit</button></div>
+            </form>
+            <div class="desk-panel batch-panel"><div class="panel-heading"><h2>Check-in list</h2><span class="count" id="draft-count">0</span></div><div id="draft-list"></div>
+              <div class="panel-footer"><button type="button" class="tr-button tr-button--primary" id="save-batch" disabled>Check in vehicles</button><p class="tr-hint" id="batch-hint" hidden></p></div>
+            </div>
+          </div>
+          <div class="section-heading wrap"><h2 id="intake-history-title">Recent check-ins</h2><label class="search-field"><span data-icon="search"></span><span class="sr-only">Find a previous check-in by vehicle, VIN or order</span><input type="search" id="intake-search" placeholder="Find a check-in"></label></div><div id="recent-intakes"></div>
+        </section>
+        <section id="overview-screen" aria-labelledby="overview-title" hidden>
+          <div class="page-head"><div><h1 id="overview-title">Shop overview</h1><p>Department workload and repairs that need a decision.</p></div><a href="#intake" class="tr-button tr-button--primary intake-link"><span data-icon="plus"></span>New intake</a></div>
+          <div id="overview-metrics" class="metrics"></div>
+          <div class="overview-grid">
+            <section class="desk-panel"><div class="panel-heading"><h2>Department workload</h2><span class="meta">Active visits</span></div><div id="workload"></div></section>
+            <section class="desk-panel"><div class="panel-heading"><h2>Recent activity</h2></div><div id="activity-feed"></div></section>
+          </div>
+          <div class="section-heading wrap"><h2>Repair orders</h2><div class="board-tools"><label class="search-field"><span data-icon="search"></span><span class="sr-only">Find a shop repair</span><input id="overview-search" type="search" placeholder="Find a repair"></label>
+            <label class="sort-field"><span class="sr-only">Filter shop repairs</span><select id="overview-filter"><option value="open">All open orders</option><option value="unrouted">Awaiting workflow</option><option value="hold">On hold</option><option value="overdue">Overdue</option><option value="review">Release review</option><option value="ready">Ready for pickup</option><option value="delivered">Delivered</option></select></label></div></div>
+          <div id="overview-orders"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <main id="login-screen" class="login-layout" hidden>
+    <div class="login-photo"><a class="tr-brand" href="style-guide.html"><img src="../../public/brand/trends-logo.svg" width="26" height="43" alt=""><span class="tr-brand__name">Trends Collision Center<span class="tr-brand__tagline">More Than Collision</span></span></a><p class="login-location">Bakersfield<span>California</span></p></div>
+    <div class="login-content"><div class="login-box">
+      <p class="sample-tag">Demo workspace</p><h1 tabindex="-1">Staff sign-in</h1>
+      <p class="login-intro">Choose a sample employee to explore their workspace.</p>
+      <form id="login-form" novalidate autocomplete="off" class="form-stack">
+        <label class="tr-field"><span class="tr-label">Sample employee</span><select class="tr-control" id="login-person"></select></label>
+        <fieldset class="tr-methods"><legend class="tr-label">Sign in with</legend><div class="tr-cluster"><label><input type="radio" name="method" value="phone" checked>Phone</label><label><input type="radio" name="method" value="email">Email</label></div><p id="phone-only" class="tr-hint" hidden>This employee has a verified phone only.</p></fieldset>
+        <label class="tr-field"><span id="identifier-label" class="tr-label">Verified phone number</span><input id="login-id" class="tr-control" type="tel" required></label>
+        <div id="code-step" hidden><label class="tr-field"><span class="tr-label">Verification code</span><input id="login-code" class="tr-control" type="text" inputmode="numeric" maxlength="6" aria-describedby="code-hint"><span class="tr-hint" id="code-hint">Use demo code 482610.</span></label></div>
+        <p class="tr-error" id="login-error" role="alert"></p>
+        <button type="submit" class="tr-button tr-button--primary" id="login-submit">Continue</button>
+      </form>
+      <p class="login-note">Sample accounts only. No messages are sent. Refresh to restore the example repairs.</p>
+    </div></div>
+  </main>
+  <dialog id="order-dialog" class="order-dialog" aria-labelledby="detail-title"><div id="order-detail"></div><div id="detail-status" class="sr-only" role="status" aria-live="polite"></div></dialog>
+  <div class="toast" id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>

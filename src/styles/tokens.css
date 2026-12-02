@@ -1,0 +1,60 @@
+/* Coachbuilt After Dark. Brand primitives follow the deployed marketing shell. */
+:root {
+  --trends-midnight: #09090a;
+  --trends-carbon: #121011;
+  --trends-oxblood: #541118;
+  --trends-red: #c81d2b;
+  --trends-champagne: #c7ad7b;
+  --trends-bone: #f2eee6;
+  --trends-raised: #191416;
+  --trends-muted: #aaa198;
+  --trends-success: #81c9a5;
+  --trends-warning: #e2b769;
+  --trends-error: #ff929a;
+  --trends-info: #9ebfd2;
+
+  --tr-font-display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --tr-font-ui: "Manrope", "Avenir Next", "Segoe UI", sans-serif;
+  --tr-font-meta: "DM Mono", Consolas, monospace;
+  --tr-space-1: 0.25rem;
+  --tr-space-2: 0.5rem;
+  --tr-space-3: 0.75rem;
+  --tr-space-4: 1rem;
+  --tr-space-5: 1.5rem;
+  --tr-space-6: 2rem;
+  --tr-space-7: 3rem;
+  --tr-space-8: 4rem;
+  --tr-gutter: clamp(1.25rem, 4vw, 4.5rem);
+  --tr-width-content: 90rem;
+  --tr-width-reading: 47.5rem;
+  --tr-radius-field: 0.25rem;
+  --tr-radius-panel: 0.25rem;
+  --tr-speed: 160ms ease;
+
+  /* Utility roles for the staff workspace and customer tracker. */
+  --tr-canvas: var(--trends-midnight);
+  --tr-surface: var(--trends-carbon);
+  --tr-ink: var(--trends-bone);
+  --tr-secondary: var(--trends-muted);
+  --tr-rule: rgb(199 173 123 / 22%);
+  --tr-rule-strong: rgb(199 173 123 / 60%);
+  --tr-panel-border: #2b2523;
+  --tr-brand-surface: var(--trends-midnight);
+  --tr-on-brand: var(--trends-bone);
+  --tr-action: var(--trends-red);
+  --tr-on-action: #fff9f1;
+  --tr-action-hover: #df2c3a;
+  --tr-focus-inner: var(--trends-midnight);
+  --tr-focus-outer: var(--trends-champagne);
+  --tr-current: #ed4b59;
+  --tr-complete: var(--trends-success);
+  --tr-attention: var(--trends-warning);
+  --tr-danger: var(--trends-error);
+  --tr-information: var(--trends-info);
+
+  /* Shared component dimensions; controls are at least 48px at default zoom. */
+  --tr-control-min: 3rem;
+  --tr-control-surface: var(--trends-raised);
+  --tr-disabled-surface: #201e1d;
+  --tr-panel-pad: clamp(1rem, 2.5vw, 2rem);
+}
