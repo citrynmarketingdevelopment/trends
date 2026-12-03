@@ -33,7 +33,7 @@ Start the web app, worker and `node tests/support/sign-in-simulator.mjs` from th
 2. Read the simulated text from the staging directory’s private `.runtime/sign-in-inbox/` and enter its six digits in the same browser. Choose a password of 15–128 characters to start the first session.
 3. Sign out. Enter the phone number and password on the main sign-in screen. The queue uses the employee’s saved language.
 
-Activation expires ten minutes after the text is requested. Each account can request one text per minute and up to five per ten minutes. Each code allows five guesses. Five failed password attempts trigger a 15-minute limit measured from the first attempt in the window. Forgotten-password recovery requires a separate approved procedure.
+Activation expires ten minutes after the text is requested. Each account can request one text per minute and up to five per ten minutes. Each code allows five guesses. Five failed password attempts trigger a 15-minute limit measured from the first attempt in the window. To recover an activated account, sign out, choose **Forgot password?** or **¿Olvidaste tu contraseña?**, and request a text on the verified number. Enter the code from the simulated inbox and choose a new password. Recovery shares the activation send limits, so wait a minute after a recent text. A successful reset signs out earlier sessions. Recovery when the employee has lost access to the phone still requires an assisted procedure.
 
 Live staff activation requires a six-digit Twilio Verify service, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_VERIFY_SERVICE_SID` on the web service. Disable simulation for a controlled live delivery check. [Twilio Verify](https://www.twilio.com/docs/verify/api/verification)
 

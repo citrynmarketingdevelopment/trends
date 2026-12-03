@@ -13,7 +13,7 @@ GRANT SELECT, INSERT ON "StaffSignInChallenge" TO :"web_role";
 GRANT UPDATE (attempts,"usedAt","providerId") ON "StaffSignInChallenge" TO :"web_role";
 GRANT UPDATE ("setupDigest") ON "StaffSignInChallenge" TO :"web_role";
 GRANT SELECT, INSERT ON "StaffPassword" TO :"web_role";
-GRANT UPDATE (failures,"windowStart") ON "StaffPassword" TO :"web_role";
+GRANT UPDATE (hash,failures,"windowStart") ON "StaffPassword" TO :"web_role";
 GRANT UPDATE ("usedAt") ON "TrialCode" TO :"web_role";
 GRANT UPDATE ("revokedAt") ON "StaffSession" TO :"web_role";
 GRANT UPDATE (locale) ON "Staff" TO :"web_role";

@@ -7,6 +7,11 @@ import { dummyHash, hashPassword, matchesPassword, validPassword } from '../pass
 import { phoneNumber } from './office-input';
 
 const minute = 60_000;
+export type PasswordPurpose = 'setup' | 'reset';
+
+function challengePurpose(purpose: PasswordPurpose) {
+  return { passwordSetup: purpose === 'setup', passwordReset: purpose === 'reset' };
+}
 
 async function accountForPhone(tx: Prisma.TransactionClient, phone: string) {
   const accounts = await tx.staffEnrollment.findMany({ where: { phone }, take: 2,
@@ -20,13 +25,18 @@ async function lockAccount(tx: Prisma.TransactionClient, staffId: string) {
     WHERE s.id=${staffId} FOR SHARE OF s FOR UPDATE OF e`;
 }
 
+function eligible(account: Awaited<ReturnType<typeof accountForPhone>>, purpose: PasswordPurpose) {
+  if (!account) return false;
+  return purpose === 'setup' ? !account.password : purpose === 'reset' && !!account.password && !!account.phoneVerifiedAt;
+}
+
 async function createSession(tx: Prisma.TransactionClient, staffId: string) {
   const token = randomBytes(32).toString('base64url');
   await tx.staffSession.create({ data: { staffId, digest: digest(token) } });
   return token;
 }
 
-export async function requestSetupCode(identifier: string, locale: Locale) {
+export async function requestPasswordCode(identifier: string, locale: Locale, purpose: PasswordPurpose) {
   const id = randomUUID();
   const phone = phoneNumber(identifier);
   if (!phone) return id;
@@ -34,7 +44,7 @@ export async function requestSetupCode(identifier: string, locale: Locale) {
   const reserved = await db.$transaction(async tx => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'staff-code:' + phone}, 0))`;
     const account = await accountForPhone(tx, phone);
-    if (!account || account.password) return false;
+    if (!account || !eligible(account, purpose)) return false;
     const now = Date.now();
     const scope = { staffId: account.staffId, channel: 'phone' };
     const recent = await tx.staffSignInChallenge.findMany({ where: { ...scope, createdAt: { gt: new Date(now - 10 * minute) } },
@@ -42,7 +52,7 @@ export async function requestSetupCode(identifier: string, locale: Locale) {
     if (recent.length >= 5 || (recent[0] && recent[0].createdAt.getTime() > now - minute)) return false;
     await tx.staffSignInChallenge.updateMany({ where: { ...scope, OR: [{ usedAt: null }, { setupDigest: { not: null } }] },
       data: { usedAt: new Date(now), setupDigest: null } });
-    await tx.staffSignInChallenge.create({ data: { ...scope, id, destination: phone, passwordSetup: true,
+    await tx.staffSignInChallenge.create({ data: { ...scope, id, destination: phone, ...challengePurpose(purpose),
       expiresAt: new Date(now + 10 * minute) } });
     return true;
   });
@@ -52,16 +62,17 @@ export async function requestSetupCode(identifier: string, locale: Locale) {
       await db.staffSignInChallenge.updateMany({ where: { id, usedAt: null }, data: { providerId } });
     } catch {
       await db.staffSignInChallenge.update({ where: { id }, data: { usedAt: new Date() } });
-      console.warn('Staff setup text delivery failed');
+      console.warn('Staff password text delivery failed');
     }
   }
   return id;
 }
 
-export async function verifySetupCode(id: string, code: string) {
+export async function verifyPasswordCode(id: string, code: string, purpose: PasswordPurpose) {
   if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id) || !/^\d{6}$/.test(code)) return null;
   const db = database();
-  const available = { id, passwordSetup: true, channel: 'phone', usedAt: null, providerId: { not: null } };
+  if (purpose !== 'setup' && purpose !== 'reset') return null;
+  const available = { id, ...challengePurpose(purpose), channel: 'phone', usedAt: null, providerId: { not: null } };
   const attempt = await db.staffSignInChallenge.updateMany({ where: { ...available, attempts: { lt: 5 }, expiresAt: { gt: new Date() } },
     data: { attempts: { increment: 1 } } });
   if (!attempt.count) return null;
@@ -70,32 +81,39 @@ export async function verifySetupCode(id: string, code: string) {
   return db.$transaction(async tx => {
     await lockAccount(tx, challenge.staffId);
     const account = await accountForPhone(tx, challenge.destination);
-    if (!account || account.password || account.staffId !== challenge.staffId) return null;
+    if (!eligible(account, purpose) || account?.staffId !== challenge.staffId) return null;
     const proof = randomBytes(32).toString('base64url');
     const now = new Date();
     const claimed = await tx.staffSignInChallenge.updateMany({ where: { ...available, expiresAt: { gt: now } },
       data: { usedAt: now, setupDigest: digest(proof) } });
     if (!claimed.count) return null;
-    await tx.staffEnrollment.update({ where: { staffId: account.staffId }, data: { phoneVerifiedAt: now } });
+    if (purpose === 'setup') await tx.staffEnrollment.update({ where: { staffId: account.staffId }, data: { phoneVerifiedAt: now } });
     return proof;
   });
 }
 
-export async function finishPasswordSetup(proof: string, password: string) {
+export async function saveVerifiedPassword(proof: string, password: string, purpose: PasswordPurpose) {
   if (!/^[\w-]{43}$/.test(proof) || !validPassword(password)) return null;
   const db = database();
   const setupDigest = digest(proof);
-  const challenge = await db.staffSignInChallenge.findFirst({ where: { setupDigest, passwordSetup: true, expiresAt: { gt: new Date() } } });
+  if (purpose !== 'setup' && purpose !== 'reset') return null;
+  const challenge = await db.staffSignInChallenge.findFirst({ where: { setupDigest, ...challengePurpose(purpose), expiresAt: { gt: new Date() } } });
   if (!challenge) return null;
   const hash = await hashPassword(password);
   return db.$transaction(async tx => {
     await lockAccount(tx, challenge.staffId);
     const account = await accountForPhone(tx, challenge.destination);
-    if (!account?.phoneVerifiedAt || account.password || account.staffId !== challenge.staffId) return null;
+    if (!account?.phoneVerifiedAt || account.staffId !== challenge.staffId || !eligible(account, purpose)) return null;
     const claimed = await tx.staffSignInChallenge.updateMany({ where: { id: challenge.id, setupDigest, expiresAt: { gt: new Date() } },
       data: { setupDigest: null } });
     if (!claimed.count) return null;
-    await tx.staffPassword.create({ data: { staffId: account.staffId, hash } });
+    if (purpose === 'reset') {
+      const now = new Date();
+      await tx.staffPassword.update({ where: { staffId: account.staffId }, data: { hash, failures: 0, windowStart: now } });
+      await tx.staffSession.updateMany({ where: { staffId: account.staffId, revokedAt: null }, data: { revokedAt: now } });
+    } else {
+      await tx.staffPassword.create({ data: { staffId: account.staffId, hash } });
+    }
     return createSession(tx, account.staffId);
   });
 }

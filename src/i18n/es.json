@@ -1,4 +1,8 @@
 {
+  "forgotPassword": "¿Olvidaste tu contraseña?",
+  "resetPassword": "Restablecer contraseña",
+  "resetPrompt": "Si puedes recuperar tu cuenta con este número, recibirás un mensaje.",
+  "resetExpired": "La solicitud caducó. Pide un código nuevo.",
   "password": "Contraseña",
   "newPassword": "Contraseña nueva",
   "savePassword": "Guardar contraseña y entrar",

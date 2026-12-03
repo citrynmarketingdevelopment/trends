@@ -1,4 +1,8 @@
 {
+  "forgotPassword": "Forgot password?",
+  "resetPassword": "Reset your password",
+  "resetPrompt": "If this number is eligible for recovery, you’ll receive a text.",
+  "resetExpired": "The reset expired. Request a new code.",
   "password": "Password",
   "newPassword": "New password",
   "savePassword": "Save password and sign in",

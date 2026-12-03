@@ -49,6 +49,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
       <label className="tr-field">{t('password')}<input className="tr-control" name="password" type="password" autoComplete="current-password" required /></label>
       <button className="tr-button tr-button--primary">{t('enter')}</button>
       <a className="shop-link" href="/staff-code">{t('activateAccount')}</a>
+      <a className="shop-link" href="/staff-code?purpose=reset">{t('forgotPassword')}</a>
     </form>}
     {!staff && trialEnabled() && <details><summary className="shop-link">{t('trialAccess')}</summary><form className="shop-login" action={signIn}>
       <label className="tr-field"><span className="tr-label">{t('code')}</span><input className="tr-control" type="password" name="code" autoComplete="one-time-code" required maxLength={24} /></label>

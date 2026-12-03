@@ -185,6 +185,7 @@ model StaffEnrollment {
 
 model StaffSignInChallenge {
   passwordSetup Boolean @default(false)
+  passwordReset Boolean @default(false)
   setupDigest String? @unique
   id              String @id @db.Uuid
   staffId         String

@@ -2,6 +2,10 @@
 
 This log records decisions about the specification. Release of the software and completion of the shop trial are tracked separately.
 
+## 2026-12-03 · Staff password recovery
+
+- Added SMS password resets for staff who can receive texts at their verified number. Saving a new password ends earlier sessions. Bilingual staging coverage includes expired and reused codes. [Phase 2 plan](build-plan.md)
+
 ## 2026-12-03 · Phone usernames and staff passwords
 
 - Manager-approved staff now verify their phone once by text, create a password and return with those credentials. English and Spanish staging tests cover activation and a second session without another text. Existing enrollees set their password through the same flow. [Phase 2 status](build-plan.md)
