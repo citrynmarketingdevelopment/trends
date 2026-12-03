@@ -2,6 +2,10 @@
 
 This log records decisions about the specification. Release of the software and completion of the shop trial are tracked separately.
 
+## 2026-12-03 · Staff sign-in codes
+
+- Added ownership verification and staff sign-in by Twilio Verify SMS and Postmark email. Local staging exercised both languages and both channels with simulated delivery, including expired codes and replay. Controlled live delivery and production onboarding remain open. [Walkthrough](local-development.md#test-staff-codes) · [Phase 2 plan](build-plan.md)
+
 ## 2026-12-02 · Manager enrollment and mobile intake
 
 - Added individually attributed staff enrollment, explicit desk access and three-field intake in English and Spanish. A matching open VIN requires a separate manager permission and a recorded reason. The bilingual staging run passed 19 unit tests, 12 database tests and four browser tests. Phone and email verification and consent evidence remain open. [Phase 2 status](build-plan.md#testing-practices-adopted-from-onyx) · [Try the flow](local-development.md#try-manager-enrollment-and-intake)

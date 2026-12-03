@@ -23,7 +23,19 @@ pnpm trial:codes
 
 1. Run `pnpm trial:codes` in the staged checkout. Sign in as Mara Diaz, the synthetic manager. Use **Enroll staff** to enter a fictional employee name and phone, select departments and optionally grant **Can check in vehicles**. Under **Optional details**, choose the employee’s language. Select **Approve enrollment** to save the employee and the manager’s approval together.
 2. Run `pnpm trial:codes` again. Use the new employee’s code in a second browser profile. Employees with intake permission see **Check in a vehicle** or **Registrar un vehículo**. Enter a synthetic 17-character VIN, customer name and phone. The confirmation gives the repair order number. The order waits for workflow assignment.
-3. Try the same VIN again. Only a manager with duplicate-review permission can approve another open order by recording a reason. An employee’s phone or email is contact information until verified. This trial uses operator-issued codes. Production phone and email verification, consent capture and invitations are still scheduled.
+3. Try the same VIN again. Only a manager with duplicate-review permission can approve another open order by recording a reason. Use the employee’s first staging session to verify a sign-in contact.
+
+## Test staff codes
+
+Start the web app, worker and `node tests/support/sign-in-simulator.mjs` from the same checkout. Local settings need `SIGN_IN_SIMULATED=1`, a loopback `APP_ORIGIN` and `SIGN_IN_CODE_KEY` of at least 32 bytes. The settings example supplies a disposable test key. The simulator listens on 127.0.0.1:43317 and accepts fictional North American numbers with 555-0100 through 555-0199 and addresses at `example.test`.
+
+1. Sign in to staging with an operator-issued code as a manager-approved employee with enrollment contact details. Choose **Verify a sign-in method**, select phone or email and request a code.
+2. Read the newest synthetic delivery in the staging directory’s private `.runtime/sign-in-inbox/`. Confirm the six digits in the same browser. Repeat for the second contact if desired.
+3. Sign out. Wait one minute after the last request for that channel. Choose **Sign in by text or email**, enter the verified destination and confirm the new code. To try Spanish, choose **Español** before starting. After sign-in, the workspace uses the employee’s saved language.
+
+Codes last ten minutes. Each staff account and channel can request one per minute and up to five per ten minutes. A new send retires the previous challenge. Each challenge permits five guesses and creates at most one session. The browser tests advance only their own synthetic database timestamps to exercise expiration and resend without waiting.
+
+For live delivery, disable simulation and set the web service’s `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID`, `POSTMARK_SERVER_TOKEN`, `POSTMARK_FROM` and a unique random `SIGN_IN_CODE_KEY`. Use a six-digit Verify service and a confirmed Postmark sender. End-to-end receipt with real providers and the production first-session procedure remain launch work. [Twilio Verify](https://www.twilio.com/docs/verify/api/verification) · [Postmark email API](https://postmarkapp.com/developer/api/email-api)
 
 ## Run tests
 

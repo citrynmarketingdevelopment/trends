@@ -4,21 +4,16 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { database } from '../server/db';
-import { digest, redeemTrialCode, sessionCookie, sessionStaff } from '../server/session';
-import { currentSessionDigest, secureCookie } from '../server/web-session';
+import { redeemTrialCode, sessionCookie, sessionStaff } from '../server/session';
+import { currentSessionDigest, secureCookie, setStaffSession } from '../server/web-session';
 import { parseStageInput } from '../server/commands/stage-input';
 import { transitionStage } from '../server/commands/transition-stage';
 
 export async function signIn(form: FormData) {
   const code = form.get('code');
-  const secure = secureCookie();
   const token = typeof code === 'string' && await redeemTrialCode(code.trim());
   if (!token) redirect('/?notice=badCode');
-  const jar = await cookies();
-  const staff = await sessionStaff(database(), digest(token));
-  const options = { httpOnly: true, sameSite: 'lax' as const, path: '/', secure, maxAge: 400 * 86400 };
-  jar.set(sessionCookie, token, options);
-  jar.set('trends_locale', staff?.locale === 'es' ? 'es' : 'en', options);
+  await setStaffSession(token);
   redirect('/');
 }
 

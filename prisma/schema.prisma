@@ -163,6 +163,9 @@ model AssignmentNotice {
 }
 
 model StaffEnrollment {
+  challenges StaffSignInChallenge[]
+  phoneVerifiedAt DateTime? @db.Timestamptz(3)
+  emailVerifiedAt DateTime? @db.Timestamptz(3)
   staffId     String @id
   shopId      String
   actorId     String
@@ -177,6 +180,22 @@ model StaffEnrollment {
   @@unique([shopId, phone])
   @@unique([shopId, email])
   @@unique([actorId, commandKey])
+}
+
+model StaffSignInChallenge {
+  id              String @id @db.Uuid
+  staffId         String
+  channel         String
+  destination     String
+  bindingSession  String?
+  emailDigest     String?
+  providerId      String?
+  attempts        Int @default(0)
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt       DateTime @db.Timestamptz(3)
+  usedAt          DateTime? @db.Timestamptz(3)
+  enrollment      StaffEnrollment @relation(fields: [staffId], references: [staffId], onDelete: Cascade)
+  @@index([staffId, channel, createdAt])
 }
 
 model IntakeRecord {

@@ -18,6 +18,8 @@ The public frontend will link customers to the tracker on this app’s separatel
 
 ## Find a task
 
+**Try staff sign-in by text or email.** An enrolled employee verifies their contact in a trusted session, then signs in with a six-digit code. Local staging uses simulated Twilio Verify and Postmark delivery in English and Spanish. [Staff code walkthrough](docs/wiki/local-development.md#test-staff-codes)
+
 **Try Phase 2 enrollment and intake.** Sign in as the synthetic manager, approve an employee and grant desk access. In a separate session, that employee can check in a vehicle with its VIN, customer name and phone in English or Spanish. The manager and desk actions have separate audit receipts. [Local staging walkthrough](docs/wiki/local-development.md#try-manager-enrollment-and-intake)
 
 **Phase 2 migration verification.** The intake VIN migration passed against an isolated copy of populated staging. Each vehicle kept its version, queue and individually attributed history. Run `pnpm test:migration` to repeat the Phase 1 upgrade with disposable data and the web and worker database roles. [Setup and staging-copy commands](docs/wiki/local-development.md#rehearse-a-populated-database-upgrade)

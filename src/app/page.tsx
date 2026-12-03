@@ -43,10 +43,11 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
     </header>
     <h1>{t(staff ? 'queue' : 'signIn')}</h1>
     {message && <p role="status" className="result" data-notice={notice}>{message}</p>}
-    {!staff && (trialEnabled() ? <form className="shop-login" action={signIn}>
+    <nav className="desk-nav"><a className="tr-button" href="/staff-code">{t(staff ? 'verifyContact' : 'useStaffCode')}</a></nav>
+    {!staff && trialEnabled() && <form className="shop-login" action={signIn}>
       <label className="tr-field"><span className="tr-label">{t('code')}</span><input className="tr-control" type="password" name="code" autoComplete="one-time-code" required maxLength={24} /></label>
       <button className="tr-button tr-button--primary">{t('enter')}</button>
-    </form> : <p>{t('closed')}</p>)}
+    </form>}
     {staff && <p className="staff-name">{staff.name}</p>}
     {staff && (staff.canIntake || staff.canEnroll) && <nav className="desk-nav">
       {staff.canIntake && <a className="tr-button" href="/desk/intake">{t('intake')}</a>}

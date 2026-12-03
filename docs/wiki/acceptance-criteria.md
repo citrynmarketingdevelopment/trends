@@ -30,6 +30,8 @@ Exercise a short path and a path through separate R&I Disassembly and Reassembly
 
 ### AT-04
 
+In English and Spanish, verify an enrollment contact from the employee’s own active session, sign out, then request a sign-in code through each verified channel. Check localized delivery, rejection after expiry, successful access to the same employee and rejection of replay. Unknown and unverified identifiers receive the same public acknowledgement. Concurrent redemption can issue only one session.
+
 Using independent manager and employee sessions, approve one employee with a department and desk access. Verify the manager’s identity on the enrollment and the employee’s identity on the intake. Department membership alone grants neither enrollment nor desk access. Repeat in Spanish. A revoked manager session must fail a repeated approval.
 
 **Department access and individual attribution.** Have one Bodywork worker start the stage and another authorized Bodywork worker finish it. Verify both individual actors on the corresponding events. Have a Paint worker try to update Bodywork before handoff and a Bodywork-only worker try to update Paint after handoff, including via a direct request. Both attempts must leave the order unchanged. Remove a user's membership during a live session and verify the next write enforces the removal. [FR-04](foundational-requirements.md#fr-04)

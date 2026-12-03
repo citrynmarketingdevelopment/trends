@@ -17,6 +17,12 @@ services:
       APP_ENV: production
       APP_ORIGIN: ${APP_ORIGIN:?Set the app origin}
       DATABASE_URL: ${DATABASE_URL:?Set the web runtime URL}
+      SIGN_IN_CODE_KEY: ${SIGN_IN_CODE_KEY:?Set a private random sign-in code key}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_VERIFY_SERVICE_SID: ${TWILIO_VERIFY_SERVICE_SID:-}
+      POSTMARK_SERVER_TOKEN: ${POSTMARK_SERVER_TOKEN:-}
+      POSTMARK_FROM: ${POSTMARK_FROM:-}
     restart: unless-stopped
     depends_on:
       migrate: { condition: service_completed_successfully }

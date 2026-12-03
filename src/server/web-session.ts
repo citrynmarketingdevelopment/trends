@@ -1,5 +1,14 @@
 import { cookies } from 'next/headers';
-import { digest, sessionCookie } from './session';
+import { digest, sessionCookie, sessionStaff } from './session';
+import { database } from './db';
+
+export async function setStaffSession(token: string) {
+  const jar = await cookies();
+  const staff = await sessionStaff(database(), digest(token));
+  const options = { httpOnly: true, sameSite: 'lax' as const, path: '/', secure: secureCookie(), maxAge: 400 * 86400 };
+  jar.set(sessionCookie, token, options);
+  jar.set('trends_locale', staff?.locale === 'es' ? 'es' : 'en', options);
+}
 
 export async function currentSessionDigest() {
   return digest((await cookies()).get(sessionCookie)?.value ?? '');

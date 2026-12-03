@@ -41,6 +41,7 @@ jobs:
           pnpm exec playwright install --with-deps chromium
           pnpm start --hostname 127.0.0.1 &
           pnpm worker &
+          node tests/support/sign-in-simulator.mjs &
           curl --fail --silent --show-error --retry-connrefused --retry 20 --retry-delay 1 "$APP_ORIGIN/api/health"
           pnpm test:e2e
       - name: Keep the synthetic handoff receipt
