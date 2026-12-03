@@ -4,7 +4,7 @@ Use Node 24 and pnpm 10.33.2. Run commands from the repository root. The checked
 
 ## First setup
 
-1. Copy `.env.example` to `.env` (`Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` in a POSIX shell). `DATABASE_URL` is the web connection. `DIRECT_DATABASE_URL` is the direct migration/Graphile connection. Keep the URLs consistent with the Docker user, password, port and database. `APP_ORIGIN` is the exact browser origin.
+1. Copy `.env.example` to `.env` (`Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` in a POSIX shell). `DATABASE_URL` is the web connection. `DIRECT_DATABASE_URL` is the migration connection. The disposable local setup also uses it for the worker. On the server, `WORKER_DATABASE_URL` supplies a separate direct login. Keep local URLs consistent with the Docker user, password, port and database. `APP_ORIGIN` is the exact browser origin.
 2. Start PostgreSQL and install the locked dependencies.
 
 ```sh
