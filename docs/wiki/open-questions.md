@@ -24,7 +24,7 @@ The items below are **pending client approval** unless identified as engineering
 
 ## Settled on 2026-12-02
 
-**OP-10 closed.** The build uses Twilio Verify and Postmark, private DigitalOcean Spaces and graphile-worker. Compose and Caddy are the server deployment choice. Engineering owns provider setup and verification. [Build plan](build-plan.md) · [AD-12 through AD-15](architecture-decisions.md#build-decisions-locked-on-2026-12-02)
+**OP-10 closed.** The build selects Signal House for SMS/MMS and Postmark for email, private DigitalOcean Spaces and graphile-worker. Compose and Caddy are the server deployment choice. Engineering owns provider setup and verification. [Build plan](build-plan.md) · [AD-12 through AD-15](architecture-decisions.md#build-decisions-locked-on-2026-12-02)
 
 ## Settled on 2026-12-01
 

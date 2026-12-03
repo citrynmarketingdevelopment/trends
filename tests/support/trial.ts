@@ -17,6 +17,10 @@ export async function removeFixture(shopId: string) {
   if (!trialEnabled() || !/^trial-test-[0-9a-f-]{36}$/.test(shopId)) throw new Error('Expected a test-owned shop');
   await database().$transaction(async tx => {
     const events = await tx.stageEvent.findMany({where: {actor: {shopId}}, select: {id:true}});
+    const invites = await tx.trackerInvite.findMany({where:{intake:{shopId}},select:{orderId:true}});
+    for (const invite of invites) {
+      await tx.$queryRaw`SELECT 1 FROM graphile_worker.remove_job(${'tracker-invite:' + invite.orderId}::text)`;
+    }
     for (const event of events) {
       await tx.$queryRaw`SELECT 1 AS removed FROM graphile_worker.remove_job(${'assignment:' + event.id}::text)`;
     }

@@ -25,6 +25,12 @@ pnpm trial:codes
 2. Open a second browser profile and complete the new employee’s phone and password setup below. Employees with intake permission see **Check in a vehicle** or **Registrar un vehículo**. Enter a synthetic 17-character VIN, customer name and phone. The confirmation gives the repair order number. The order waits for workflow assignment.
 3. Try the same VIN again. Only a manager with duplicate-review permission can approve another open order by recording a reason.
 
+## Test intake consent
+
+Start the web app, worker and `node tests/support/sign-in-simulator.mjs` from the same local staging checkout. Set `SIGN_IN_SIMULATED=1`, a loopback `APP_ORIGIN` and a private `TRACKER_INVITE_KEY` of at least 32 random bytes on the worker. Use the example key only for disposable fixtures.
+
+Run `pnpm test:e2e tests/e2e/intake-consent.spec.ts`. Each language checks three repairs sharing one synthetic phone. Inspect the intake receipt for the decision, respondent, signed-in collector and script. Only the yes creates a job and a simulated SMS in `.runtime/tracker-inbox/<orderId>.json`. The seven-day link confirms the invitation in the recipient’s language. Customer sign-in and claim redemption are scheduled separately. Keep the inbox private.
+
 ## Test staff codes
 
 Start the web app, worker and `node tests/support/sign-in-simulator.mjs` from the same checkout. Local settings need `SIGN_IN_SIMULATED=1`, a loopback `APP_ORIGIN` and `SIGN_IN_CODE_KEY` of at least 32 bytes. The settings example supplies a disposable test key. The simulator listens on 127.0.0.1:43317 and accepts fictional North American numbers with 555-0100 through 555-0199 and addresses at `example.test`.
@@ -37,7 +43,7 @@ Activation expires ten minutes after the text is requested. Each account can req
 
 **Lost phone.** A signed-in enrollment manager opens **Lost phone recovery**, selects the employee, enters an unused replacement number and confirms that they checked the employee’s identity and number in person. Approval signs out all old sessions immediately. On the new device, the employee chooses **Forgot password?**, enters the approved new number, verifies the text and sets a new password. Their existing queue and permissions carry over. In staging, read the text in the simulator inbox. Approval lasts 30 minutes and each code lasts up to ten minutes within that window. If approval expires or the number was entered incorrectly, the manager can issue another approval. The old phone stays blocked.
 
-Live staff activation requires a six-digit Twilio Verify service, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_VERIFY_SERVICE_SID` on the web service. Disable simulation for a controlled live delivery check. [Twilio Verify](https://www.twilio.com/docs/verify/api/verification)
+Staff staging exercises the existing Twilio Verify adapter against a loopback simulator. Signal House is the selected production SMS provider. Implement the replacement, verify the registered sender and exercise controlled staff activation, recovery and invite delivery before enabling live traffic. Postmark remains the email provider. [Signal House messaging](https://app2.signalhouse.io/docs/messages)
 
 ## Run tests
 

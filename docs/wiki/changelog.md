@@ -2,6 +2,11 @@
 
 This log records decisions about the specification. Release of the software and completion of the shop trial are tracked separately.
 
+## 2026-12-03 · Intake SMS consent and Signal House
+
+- Added optional verbal SMS consent at vehicle intake and a repair-specific tracker invitation. The receipt preserves the respondent, collector, phone, time and exact bilingual script version. Local staging uses simulated delivery. [Intake walkthrough](local-development.md#test-intake-consent)
+- Selected Signal House for SMS and MMS. The build plan tracks the staff code adapter migration, sender registration, approved scripts and controlled live delivery. [Phase 2 plan](build-plan.md)
+
 ## 2026-12-03 · Manager-approved lost-phone recovery
 
 - Added an audited manager approval, immediate sign-out of old devices and a verified replacement-phone and password flow. The employee retains their staff identity, memberships and permissions. [Phase 2 plan](build-plan.md) · [Staging walkthrough](local-development.md#test-staff-codes)

@@ -232,6 +232,12 @@ model StaffPassword {
 }
 
 model IntakeRecord {
+  smsGranted Boolean?
+  smsRespondent String?
+  smsScriptLanguage String?
+  smsScriptVersion String?
+  smsScriptText String?
+  invite TrackerInvite?
   orderId     String @id
   shopId      String
   actorId     String
@@ -247,4 +253,18 @@ model IntakeRecord {
   actor       Staff @relation(fields: [shopId, actorId], references: [shopId, id])
   @@unique([shopId, orderId])
   @@unique([actorId, commandKey])
+}
+
+model TrackerInvite {
+  orderId String @id
+  intake IntakeRecord @relation(fields: [orderId], references: [orderId], onDelete: Cascade)
+  expiresAt DateTime @db.Timestamptz(3)
+  sentAt DateTime? @db.Timestamptz(3)
+  suppressedAt DateTime? @db.Timestamptz(3)
+  tokenDigest String? @unique
+}
+
+model SmsSuppression {
+  phone String @id
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
 }

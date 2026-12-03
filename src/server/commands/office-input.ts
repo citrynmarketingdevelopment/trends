@@ -1,4 +1,6 @@
-export type OfficeError = 'nameError' | 'phoneError' | 'emailError' | 'vinError' | 'departmentError' |
+import { consentScript, consentVersion } from '../../i18n/intake-consent';
+
+export type OfficeError = 'consentError' | 'nameError' | 'phoneError' | 'emailError' | 'vinError' | 'departmentError' |
   'languageError' | 'duplicateVin' | 'contactExists' | 'denied' | 'invalid';
 export type OfficeResult = { error: OfficeError } | { enrolled: string } | { number: number };
 const field = (form: FormData, key: string) => String(form.get(key) ?? '').trim();
@@ -28,5 +30,15 @@ export function officeInput(form: FormData, kind: 'intake' | 'enroll') {
   if (kind === 'intake' && !/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) return fail('vinError');
   if (kind === 'enroll' && (!departments.length || departments.length > 100)) return fail('departmentError');
   if (reason && reason.length > 500) return fail('invalid');
-  return { value: { name, phone, email, language, commandKey, vin, departments, reason, canIntake: form.get('canIntake') === 'on' } };
+  const value = { name, phone, email, language, commandKey, vin, departments, reason, canIntake: form.get('canIntake') === 'on' };
+  const decision = field(form,'smsDecision');
+  if (kind === 'intake' && decision) {
+    const respondent = field(form,'smsRespondent');
+    const locale = field(form,'smsScriptLanguage');
+    if (!['yes','no'].includes(decision) || !respondent || respondent.length > 120 ||
+      (locale !== 'en' && locale !== 'es') || field(form,'smsScriptVersion') !== consentVersion) return fail('consentError');
+    return { value: { ...value, consent: { smsGranted: decision === 'yes', smsRespondent: respondent,
+      smsScriptLanguage: locale, smsScriptVersion: consentVersion, smsScriptText: consentScript[locale] } } };
+  }
+  return { value };
 }

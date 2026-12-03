@@ -20,6 +20,8 @@ The public frontend will link customers to the tracker on this app’s separatel
 
 **Try staff sign-in.** After manager approval, verify the enrolled phone by text and create a password. Use that phone and password on subsequent visits. [Staging walkthrough](docs/wiki/local-development.md#test-staff-codes)
 
+**Try SMS consent at intake.** Record who answered, choose the English or Spanish script used, and save the repair. The local SMS simulator receives a tracker invitation only for a consenting repair. Signal House is the selected live SMS provider. [Staging test](docs/wiki/local-development.md#test-intake-consent) · [Provider rollout](docs/wiki/build-plan.md)
+
 **Try Phase 2 enrollment and intake.** Sign in as the synthetic manager, approve an employee and grant desk access. In a separate session, that employee can check in a vehicle with its VIN, customer name and phone in English or Spanish. The manager and desk actions have separate audit receipts. [Local staging walkthrough](docs/wiki/local-development.md#try-manager-enrollment-and-intake)
 
 **Phase 2 migration verification.** The intake VIN migration passed against an isolated copy of populated staging. Each vehicle kept its version, queue and individually attributed history. Run `pnpm test:migration` to repeat the Phase 1 upgrade with disposable data and the web and worker database roles. [Setup and staging-copy commands](docs/wiki/local-development.md#rehearse-a-populated-database-upgrade)

@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { submitOffice } from '../../src/server/commands/office';
 import { database } from '../../src/server/db';
+import { consentScript, consentVersion } from '../../src/i18n/intake-consent';
+import { sendTrackerInvite } from '../../src/worker/send-tracker-invite';
 import { fixture, staffSession, removeFixture } from '../support/trial';
 
 function form(extra: Record<string, string> = {}) {
@@ -19,6 +21,39 @@ describe('manager enrollment and desk intake', () => {
     manager = await staffSession(shop.shopId + '-mara');
   });
   afterEach(async () => { await removeFixture(shop.shopId); });
+
+  it('commits one invite for concurrent affirmative submissions and preserves who answered and who collected it', async () => {
+    const request = form({smsDecision:'yes', smsScriptLanguage:'es', smsScriptVersion:consentVersion,
+      smsRespondent:'Ana Ruiz', actorId:'untrusted', phone:'6615550193'});
+    expect(await Promise.all([submitOffice(manager,'intake',request),submitOffice(manager,'intake',request)]))
+      .toEqual([{number:2143},{number:2143}]);
+    const record = await database().intakeRecord.findFirstOrThrow({where:{shopId:shop.shopId}});
+    expect(record).toMatchObject({actorId:shop.shopId+'-mara', smsGranted:true, smsRespondent:'Ana Ruiz',
+      smsScriptText:consentScript.es, smsScriptLanguage:'es', smsScriptVersion:consentVersion});
+    expect(await database().trackerInvite.count({where:{orderId:record.orderId}})).toBe(1);
+    request.set('smsDecision','no');
+    expect(await submitOffice(manager,'intake',request)).toEqual({error:'invalid'});
+  });
+
+  it('honors a phone suppression at intake and checks it again before delivery', async () => {
+    const db = database();
+    const phone = '+16615550194';
+    await db.smsSuppression.create({data:{phone}});
+    try {
+      expect(await submitOffice(manager, 'intake', form({phone, smsDecision:'yes', smsScriptLanguage:'en',
+        smsScriptVersion:consentVersion, smsRespondent:'María León'}))).toEqual({number:2143});
+      const {orderId} = await db.intakeRecord.findFirstOrThrow({where:{shopId:shop.shopId}});
+      expect(await db.trackerInvite.count({where:{orderId}})).toBe(0);
+      // Recreate the pending intent from before the opt-out, without scheduling a competing worker.
+      await db.trackerInvite.create({data:{orderId, expiresAt:new Date(Date.now()+60_000)}});
+      await sendTrackerInvite(db, orderId);
+      expect(await db.trackerInvite.findUniqueOrThrow({where:{orderId}})).toMatchObject({
+        sentAt:null, suppressedAt:expect.any(Date), tokenDigest:null,
+      });
+    } finally {
+      await db.smsSuppression.delete({where:{phone}});
+    }
+  });
 
   it('authorizes the manager, validates shop membership and records one approval per employee', async () => {
     const input = form({ department: shop.paint, email: 'NEW@example.test', language: 'es', canIntake: 'on' });

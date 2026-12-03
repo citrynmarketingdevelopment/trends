@@ -43,8 +43,10 @@ export async function submitOffice(session: string, kind: 'intake' | 'enroll', f
     const order = await tx.repairOrder.create({ data: {
       shopId, number:(last._max.number ?? 0) + 1, vehicle:input.vin, vin:input.vin,
     } });
-    await tx.intakeRecord.create({ data: { ...receipt, orderId:order.id, name:input.name, phone:input.phone,
+    const consent = 'consent' in input ? input.consent : undefined;
+    await tx.intakeRecord.create({ data: { ...receipt, ...consent, orderId:order.id, name:input.name, phone:input.phone,
       email:input.email, language:input.language, duplicateReason:open ? input.reason : null } });
+    if (consent?.smsGranted) await tx.$queryRaw`SELECT 1 FROM public.enqueue_tracker_invite(${order.id})`;
     return { number:order.number };
   }, { isolationLevel:'ReadCommitted' });
 }
