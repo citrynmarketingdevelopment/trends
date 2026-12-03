@@ -30,7 +30,7 @@ The agreed lifecycle distinguishes waiting for a route, production, release revi
 <a id="fr-04"></a>
 ### FR-04 · Individual accounts and shared work queues
 
-Worker signup requires a phone number and accepts an optional email. Management authorizes enrollment and assigns departments and capabilities. The employee can sign in to the same account using their verified phone or verified email. Any authorized member of the active department may update its stage. Once the car transfers, the previous department loses stage-write access. Managers can intervene using their separate authorized, audited override. Enforce these rules on the server. [Access rules](access-and-messaging.md) · [AT-04](acceptance-criteria.md#at-04)
+Worker signup requires a phone number and accepts an optional email. Management authorizes enrollment and assigns departments and capabilities. The approved phone number is the employee’s username. At first login the employee verifies that number by text and sets a password. Each new session uses the phone number and password. Any authorized member of the active department may update its stage. Once the car transfers, the previous department loses stage-write access. Managers can intervene using their separate authorized, audited override. Enforce these rules on the server. [Access rules](access-and-messaging.md) · [AT-04](acceptance-criteria.md#at-04)
 
 Use one employee identity across their rostered departments. R&I Disassembly and R&I Reassembly have separate queues. Office owns check-in, approvals and parts, and billing and delivery. Privileged grants, including final release authority for a QC team member, require explicit management authorization.
 

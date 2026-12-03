@@ -1,4 +1,13 @@
 {
+  "password": "Password",
+  "newPassword": "New password",
+  "savePassword": "Save password and sign in",
+  "activateAccount": "Set up my account",
+  "passwordLength": "Use 15 to 128 characters.",
+  "badPassword": "Check your phone number and password. After five attempts, try again in 15 minutes.",
+  "setupPrompt": "If your manager has approved this number for setup, you’ll receive a text.",
+  "setupExpired": "Setup expired. Request a new code.",
+  "trialAccess": "Demo staff access",
   "verifyContact": "Verify a sign-in method",
   "useStaffCode": "Sign in by text or email",
   "verifiedContact": "Sign-in method verified.",

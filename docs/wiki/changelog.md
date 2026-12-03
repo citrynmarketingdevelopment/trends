@@ -2,6 +2,10 @@
 
 This log records decisions about the specification. Release of the software and completion of the shop trial are tracked separately.
 
+## 2026-12-03 · Phone usernames and staff passwords
+
+- Manager-approved staff now verify their phone once by text, create a password and return with those credentials. English and Spanish staging tests cover activation and a second session without another text. Existing enrollees set their password through the same flow. [Phase 2 status](build-plan.md)
+
 ## 2026-12-03 · Staff sign-in codes
 
 - Added ownership verification and staff sign-in by Twilio Verify SMS and Postmark email. Local staging exercised both languages and both channels with simulated delivery, including expired codes and replay. Controlled live delivery and production onboarding remain open. [Walkthrough](local-development.md#test-staff-codes) · [Phase 2 plan](build-plan.md)

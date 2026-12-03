@@ -9,8 +9,9 @@ test('a Paint employee can read and confirm the destination at 320px in either l
   const data = await fixture();
   try {
     await page.goto('/');
+    await page.getByText('Demo staff access').click();
     await page.getByLabel('One-time staff code').fill(await issueTrialCode(data.ava));
-    await page.getByRole('button', { name: 'Sign in', exact: true }).tap();
+    await page.locator('details').getByRole('button', { name: 'Sign in', exact: true }).tap();
 
     for (const [destination, confirmation] of [
       ['Send to Detail?', 'Confirm handoff'],

@@ -4,10 +4,11 @@ import { database } from '../server/db';
 import { sessionStaff, trialEnabled } from '../server/session';
 import { currentSessionDigest } from '../server/web-session';
 import { changeLanguage, signIn, signOut, updateStage } from './actions';
+import { passwordLogin } from './staff-code/actions';
 
 export const dynamic = 'force-dynamic';
 const activeStates = ['QUEUED', 'IN_PROGRESS', 'ON_HOLD'] as const;
-const notices = ['applied', 'replayed', 'conflict', 'denied', 'invalid', 'badCode', 'clearanceRequired'] as const;
+const notices = ['applied', 'replayed', 'conflict', 'denied', 'invalid', 'badCode', 'badPassword', 'clearanceRequired'] as const;
 type Query = { notice?: string; receipt?: string };
 
 export default async function QueuePage({ searchParams }: { searchParams: Promise<Query> }) {
@@ -43,11 +44,16 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
     </header>
     <h1>{t(staff ? 'queue' : 'signIn')}</h1>
     {message && <p role="status" className="result" data-notice={notice}>{message}</p>}
-    <nav className="desk-nav"><a className="tr-button" href="/staff-code">{t(staff ? 'verifyContact' : 'useStaffCode')}</a></nav>
-    {!staff && trialEnabled() && <form className="shop-login" action={signIn}>
+    {!staff && <form className="shop-login" action={passwordLogin}>
+      <label className="tr-field">{t('phone')}<input className="tr-control" name="phone" type="tel" autoComplete="username" maxLength={32} required /></label>
+      <label className="tr-field">{t('password')}<input className="tr-control" name="password" type="password" autoComplete="current-password" required /></label>
+      <button className="tr-button tr-button--primary">{t('enter')}</button>
+      <a className="shop-link" href="/staff-code">{t('activateAccount')}</a>
+    </form>}
+    {!staff && trialEnabled() && <details><summary className="shop-link">{t('trialAccess')}</summary><form className="shop-login" action={signIn}>
       <label className="tr-field"><span className="tr-label">{t('code')}</span><input className="tr-control" type="password" name="code" autoComplete="one-time-code" required maxLength={24} /></label>
       <button className="tr-button tr-button--primary">{t('enter')}</button>
-    </form>}
+    </form></details>}
     {staff && <p className="staff-name">{staff.name}</p>}
     {staff && (staff.canIntake || staff.canEnroll) && <nav className="desk-nav">
       {staff.canIntake && <a className="tr-button" href="/desk/intake">{t('intake')}</a>}

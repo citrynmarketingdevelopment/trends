@@ -4,13 +4,15 @@ import es from '../../src/i18n/es.json' with { type: 'json' };
 import { database } from '../../src/server/db';
 import { issueTrialCode } from '../../src/server/session';
 import { fixture, removeFixture } from '../support/trial';
+import { setupOnPhone } from '../support/phone-setup';
 
 test.use({ ...devices['Pixel 7'], viewport: { width: 320, height: 700 } });
 
 async function signIn(page: Page, staffId: string) {
   await page.goto('/');
+  await page.getByText('Demo staff access').click();
   await page.getByLabel('One-time staff code').fill(await issueTrialCode(staffId));
-  await page.getByRole('button', { name: 'Sign in', exact: true }).tap();
+  await page.locator('details').getByRole('button', { name: 'Sign in', exact: true }).tap();
 }
 
 for (const locale of ['en', 'es'] as const) {
@@ -37,7 +39,7 @@ for (const locale of ['en', 'es'] as const) {
       expect(approval.actorId).toBe(managerId);
 
       const employee = await desk.newPage();
-      await signIn(employee, approval.staffId);
+      await setupOnPhone(employee, approval.phone, locale);
       await expect(employee.getByRole('link', { name: t.enroll })).toHaveCount(0);
       await employee.getByRole('link', { name: t.intake }).tap();
       await expect(employee.locator('html')).toHaveAttribute('lang', locale);

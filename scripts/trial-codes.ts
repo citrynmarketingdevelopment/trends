@@ -6,7 +6,7 @@ import { demoShop } from './trial-fixture';
 try {
   const ids = process.argv.slice(2);
   const people = await database().staff.findMany({ where: {
-    shopId: demoShop, enabled: true, ...(ids.length ? { id: { in: ids } } : {}),
+    shopId: demoShop, enabled: true, enrollment: null, ...(ids.length ? { id: { in: ids } } : {}),
   }, orderBy: { name: 'asc' } });
   for (const person of people) {
     console.log(person.name + ': ' + await issueTrialCode(person.id));

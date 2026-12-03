@@ -67,7 +67,7 @@ The table describes business operations and proposed HTTP interfaces under `/api
 | `GET /repair-orders/{orderId}/attachments/{attachmentId}/content`, `GET /customer/repair-orders/{orderId}/attachments/{attachmentId}/content` | Authorize staff by category and order. Authorize customers by active grant and current published photo ID. Apply the same guard to preview and original. |
 | `POST /repair-orders/{orderId}/consents`, `POST /repair-orders/{orderId}/invitations` | After check-in, authorized staff can log the customer's verbal choice and evidence. Queue the initial invitation once when first eligible. For an explicit reissue, respect current suppression and recovery status, invalidate the replaced invitation, and audit issuance. |
 | `GET /customer/repair-orders`, `POST /repair-orders/{orderId}/grant-revocations` | Return only explicitly granted repair orders to the signed-in customer. An authorized staff member can revoke a grant with a reason and stop future access to that order and its files. |
-| `POST /management/employees`, `PATCH /management/employees/{employeeId}/access`, `PATCH /management/shop-settings` | Require management authority for enrollment and access changes. Worker signup requires `phone` and accepts optional `email`. Assign departments and rights separately. Disabling an account revokes its sessions across both sign-in methods. A manager can also sign an active employee out of all devices without disabling the account. Audit configuration changes and record their effective time. |
+| `POST /management/employees`, `PATCH /management/employees/{employeeId}/access`, `PATCH /management/shop-settings` | Require management authority for enrollment and access changes. Worker signup requires `phone` and accepts optional `email`. Assign departments and rights separately. Disabling an account blocks its staff sessions. A manager can also sign an active employee out of all devices without disabling the account. Audit configuration changes and record their effective time. |
 | `PATCH /account/preferences`, `POST /account/sessions/revocations` | A signed-in employee or customer sets their interface language, or signs out of all their own devices. Language changes take effect on the next page and do not change consent or access. |
 | `GET /management/production` | Give authorized managers scoped order and queue counts, holds, four timing measures, failed reviews and readiness. Trace a displayed count back to its constituent orders. |
 
@@ -79,13 +79,15 @@ Customer APIs implement [FR-09](foundational-requirements.md#fr-09) and [FR-10](
 
 ### Contact fields and sign-in
 
-**Confirmed requirement.** Both intake and staff enrollment require a phone even when email is supplied. A missing email, a blank optional field, or an older record without email is valid. A previously verified phone-only account continues to work. A verified email can be used for ordinary sign-in by staff and customers. Account access and consent to repair texts remain separate.
+**Confirmed requirement.** Both intake and staff enrollment require a phone even when email is supplied. A missing email, a blank optional field, or an older record without email is valid. Approved staff verify the enrolled phone once to create their password. Existing staff without a password complete the same setup, including previously verified accounts. Customers may use verified phone or email codes. Account access and consent to repair texts remain separate.
 
 **Proposed contract.** Trim contact inputs. Treat an omitted, null, or whitespace-only optional email as absent. Validate a supplied email and normalize a valid phone for the shop's dialing region. Return a field-level validation error for a missing or invalid required phone. A new contact address on an order does not overwrite a verified login.
 
-| Operation under `/api/auth` | Inputs | Result |
+Staff use Server Actions for SMS setup, one-time proof consumption, password creation and phone/password sign-in. An old sign-in challenge cannot authorize password setup. Correcting a phone revokes sessions and clears the password and setup proof.
+
+| Customer operation under `/api/auth` | Inputs | Result |
 | --- | --- | --- |
-| `POST /sign-in/challenges` | One `channel` (`phone` or `email`) and one `identifier`. Resolve the requested staff or customer experience on the server. | Return the same acknowledgement for eligible and unknown identifiers. Challenge only a previously bound, verified destination appropriate for the account. Apply expiry and attempt limits. |
+| `POST /sign-in/challenges` | One `channel` (`phone` or `email`) and one `identifier`. Resolve the customer account on the server. | Return the same acknowledgement for eligible and unknown identifiers. Challenge only a previously bound, verified destination appropriate for the account. Apply expiry and attempt limits. |
 | `POST /sign-in/verifications` | Opaque challenge reference and proof for that channel | Consume valid proof once and establish the corresponding account session. Both channels resolve to the same stable principal and existing privileges. Failure leaves access unchanged. |
 | Add or replace a login identifier | Authenticated account or verified assisted recovery, plus proof of control of the new destination | Record verification before enabling the new login. Resolve collisions through support. A contact match grants neither a repair nor staff membership. |
 

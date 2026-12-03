@@ -18,8 +18,9 @@ test('two staff phones confirm the same handoff', async ({ browser, baseURL }, i
     const pages = await Promise.all(contexts.map(context => context.newPage()));
     await Promise.all(pages.map(async (page, i) => {
       await page.goto('/');
+      await page.getByText('Demo staff access').click();
       await page.getByLabel('One-time staff code').fill(await issueTrialCode(people[i]));
-      await page.getByRole('button',{name:'Sign in',exact:true}).click();
+      await page.locator('details').getByRole('button',{name:'Sign in',exact:true}).click();
     }));
     const sources = pages.slice(0,2);
     await Promise.all(sources.map(page => page.locator('[data-visit="' + data.first + '"] summary').tap()));

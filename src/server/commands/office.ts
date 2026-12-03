@@ -22,8 +22,9 @@ export async function submitOffice(session: string, kind: 'intake' | 'enroll', f
       if (prior) return prior.fingerprint === fingerprint ? { enrolled: prior.staff.name } : { error:'invalid' };
       const count = await tx.department.count({ where: { shopId, id: { in: input.departments } } });
       if (count !== input.departments.length) return { error:'departmentError' };
-      const matches = await tx.staffEnrollment.count({ where: { shopId, OR: [
-        { phone: input.phone }, ...(input.email ? [{ email: input.email }] : []),
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'staff-code:' + input.phone}, 0))`;
+      const matches = await tx.staffEnrollment.count({ where: { OR: [
+        { phone: input.phone }, ...(input.email ? [{ shopId, email: input.email }] : []),
       ] } });
       if (matches) return { error:'contactExists' };
       const staffId = randomUUID();

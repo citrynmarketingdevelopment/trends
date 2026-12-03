@@ -1,4 +1,13 @@
 {
+  "password": "Contraseña",
+  "newPassword": "Contraseña nueva",
+  "savePassword": "Guardar contraseña y entrar",
+  "activateAccount": "Activar mi cuenta",
+  "passwordLength": "Usa entre 15 y 128 caracteres.",
+  "badPassword": "Revisa tu teléfono y contraseña. Tras cinco intentos, vuelve a intentarlo en 15 minutos.",
+  "setupPrompt": "Si tu gerente aprobó este número para la activación, recibirás un mensaje.",
+  "setupExpired": "La activación caducó. Solicita otro código.",
+  "trialAccess": "Acceso de demostración",
   "verifyContact": "Verificar un método de acceso",
   "useStaffCode": "Entrar por mensaje o correo",
   "verifiedContact": "Método de acceso verificado.",

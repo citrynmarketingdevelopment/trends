@@ -30,7 +30,7 @@ export async function redeemTrialCode(code: string) {
     const hash = digest(code);
     const now = new Date();
     const claimed = await tx.trialCode.updateMany({
-      where: { digest: hash, usedAt: null, expiresAt: { gt: now }, staff: { enabled: true } },
+      where: { digest: hash, usedAt: null, expiresAt: { gt: now }, staff: { enabled: true, enrollment: null } },
       data: { usedAt: now },
     });
     if (!claimed.count) return null;

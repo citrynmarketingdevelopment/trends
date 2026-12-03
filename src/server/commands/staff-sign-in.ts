@@ -1,98 +1,124 @@
-import { randomBytes, randomInt, randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import type { Prisma } from '@prisma/client';
 import { database } from '../db';
-import { digest, sessionStaff } from '../session';
-import { checkPhone, emailDigest, matchesEmailCode, sendEmail, sendPhone, type Channel, type Locale } from '../sign-in-providers';
+import { digest } from '../session';
+import { checkPhone, sendPhone, type Locale } from '../sign-in-providers';
+import { dummyHash, hashPassword, matchesPassword, validPassword } from '../password';
 import { phoneNumber } from './office-input';
 
 const minute = 60_000;
-const maxAttempts = 5;
 
-function normalized(channel: Channel, value: string) {
-  if (channel === 'phone') return phoneNumber(value);
-  const email = value.trim().toLowerCase();
-  return email.length <= 254 && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email) ? email : null;
+async function accountForPhone(tx: Prisma.TransactionClient, phone: string) {
+  const accounts = await tx.staffEnrollment.findMany({ where: { phone }, take: 2,
+    select: { staffId: true, phoneVerifiedAt: true, staff: { select: { enabled: true } },
+      password: { select: { staffId: true } } } });
+  return accounts.length === 1 && accounts[0].staff.enabled ? accounts[0] : null;
 }
 
-// Enrollment contacts are immutable to the web role. Reject shared contacts even across shops.
-async function eligible(tx: Prisma.TransactionClient, channel: Channel, destination: string, bindingSession: string | null) {
-  const records = await tx.staffEnrollment.findMany({ where: { [channel]: destination }, take: 2,
-    include: { staff: { select: { enabled: true } } } });
-  if (records.length !== 1 || !records[0].staff.enabled) return null;
-  const account = records[0];
-  if (bindingSession) {
-    const actor = await sessionStaff(tx, bindingSession);
-    return actor?.id === account.staffId ? account : null;
-  }
-  return (channel === 'email' ? account.emailVerifiedAt : account.phoneVerifiedAt) ? account : null;
+async function lockAccount(tx: Prisma.TransactionClient, staffId: string) {
+  await tx.$queryRaw`SELECT s.id FROM "Staff" s JOIN "StaffEnrollment" e ON e."staffId"=s.id
+    WHERE s.id=${staffId} FOR SHARE OF s FOR UPDATE OF e`;
 }
 
-export async function requestStaffCode(channel: Channel, identifier: string, locale: Locale, bindingSession: string | null) {
-  // Ineligible and throttled requests receive an indistinguishable opaque handle.
+async function createSession(tx: Prisma.TransactionClient, staffId: string) {
+  const token = randomBytes(32).toString('base64url');
+  await tx.staffSession.create({ data: { staffId, digest: digest(token) } });
+  return token;
+}
+
+export async function requestSetupCode(identifier: string, locale: Locale) {
   const id = randomUUID();
-  const destination = normalized(channel, identifier);
-  if (!destination) return id;
+  const phone = phoneNumber(identifier);
+  if (!phone) return id;
   const db = database();
-  const code = channel === 'email' ? randomInt(1_000_000).toString().padStart(6, '0') : null;
   const reserved = await db.$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'staff-code:' + destination}, 0))`;
-    const account = await eligible(tx, channel, destination, bindingSession);
-    if (!account) return false;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'staff-code:' + phone}, 0))`;
+    const account = await accountForPhone(tx, phone);
+    if (!account || account.password) return false;
     const now = Date.now();
-    const scope = { staffId: account.staffId, channel };
+    const scope = { staffId: account.staffId, channel: 'phone' };
     const recent = await tx.staffSignInChallenge.findMany({ where: { ...scope, createdAt: { gt: new Date(now - 10 * minute) } },
-      select: { createdAt:true }, orderBy: { createdAt:'desc' }, take: 5 });
+      select: { createdAt: true }, orderBy: { createdAt: 'desc' }, take: 5 });
     if (recent.length >= 5 || (recent[0] && recent[0].createdAt.getTime() > now - minute)) return false;
-    await tx.staffSignInChallenge.updateMany({ where: { ...scope, usedAt:null }, data: { usedAt: new Date(now) } });
-    await tx.staffSignInChallenge.create({ data: { id, ...scope, destination, bindingSession,
-      emailDigest: code && emailDigest(id, code), expiresAt: new Date(now + 10 * minute) } });
+    await tx.staffSignInChallenge.updateMany({ where: { ...scope, OR: [{ usedAt: null }, { setupDigest: { not: null } }] },
+      data: { usedAt: new Date(now), setupDigest: null } });
+    await tx.staffSignInChallenge.create({ data: { ...scope, id, destination: phone, passwordSetup: true,
+      expiresAt: new Date(now + 10 * minute) } });
     return true;
   });
   if (reserved) {
     try {
-      const providerId = code ? await sendEmail(destination, code, locale) : await sendPhone(destination, locale);
-      await db.staffSignInChallenge.updateMany({ where: { id, usedAt:null }, data: { providerId } });
+      const providerId = await sendPhone(phone, locale);
+      await db.staffSignInChallenge.updateMany({ where: { id, usedAt: null }, data: { providerId } });
     } catch {
       await db.staffSignInChallenge.update({ where: { id }, data: { usedAt: new Date() } });
-      console.warn('Staff code delivery failed for channel', channel);
+      console.warn('Staff setup text delivery failed');
     }
   }
   return id;
 }
 
-export async function redeemStaffCode(id: string, code: string, session: string): Promise<{ token?: string } | null> {
+export async function verifySetupCode(id: string, code: string) {
   if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id) || !/^\d{6}$/.test(code)) return null;
   const db = database();
-  const available = { id, usedAt:null, expiresAt:{ gt:new Date() }, providerId:{ not:null },
-    OR:[{ bindingSession:null }, { bindingSession:session }] };
-  const attempt = await db.staffSignInChallenge.updateMany({ where:{ ...available, attempts:{ lt:maxAttempts } },
-    data:{ attempts:{ increment:1 } } });
+  const available = { id, passwordSetup: true, channel: 'phone', usedAt: null, providerId: { not: null } };
+  const attempt = await db.staffSignInChallenge.updateMany({ where: { ...available, attempts: { lt: 5 }, expiresAt: { gt: new Date() } },
+    data: { attempts: { increment: 1 } } });
   if (!attempt.count) return null;
-  const challenge = await db.staffSignInChallenge.findUniqueOrThrow({ where:{ id } });
-  const channel = challenge.channel as Channel;
-  let valid: boolean;
-  try {
-    valid = channel === 'phone' ? await checkPhone(challenge.providerId!, code)
-      : matchesEmailCode(id, code, challenge.emailDigest!);
-  } catch { return null; }
-  if (!valid) return null;
+  const challenge = await db.staffSignInChallenge.findUniqueOrThrow({ where: { id } });
+  try { if (!await checkPhone(challenge.providerId!, code)) return null; } catch { return null; }
   return db.$transaction(async tx => {
-    const { staffId, bindingSession, destination } = challenge;
-    // Coordinate with account disable, contact correction and session revocation during redemption.
-    await tx.$queryRaw`SELECT s.id FROM "Staff" s JOIN "StaffEnrollment" e ON e."staffId"=s.id
-      WHERE s.id=${staffId} FOR SHARE OF s FOR UPDATE OF e`;
-    if (bindingSession) await tx.$queryRaw`SELECT digest FROM "StaffSession" WHERE digest=${bindingSession} FOR SHARE`;
-    const account = await eligible(tx, channel, destination, bindingSession);
-    if (account?.staffId !== staffId) return null;
-    const usedAt = new Date();
-    const claimed = await tx.staffSignInChallenge.updateMany({ where:{ ...available, expiresAt:{ gt:usedAt } }, data:{ usedAt } });
+    await lockAccount(tx, challenge.staffId);
+    const account = await accountForPhone(tx, challenge.destination);
+    if (!account || account.password || account.staffId !== challenge.staffId) return null;
+    const proof = randomBytes(32).toString('base64url');
+    const now = new Date();
+    const claimed = await tx.staffSignInChallenge.updateMany({ where: { ...available, expiresAt: { gt: now } },
+      data: { usedAt: now, setupDigest: digest(proof) } });
     if (!claimed.count) return null;
-    if (bindingSession) {
-      await tx.staffEnrollment.update({ where:{ staffId }, data: channel === 'phone' ? { phoneVerifiedAt:usedAt } : { emailVerifiedAt:usedAt } });
-      return {};
-    }
-    const token = randomBytes(32).toString('base64url');
-    await tx.staffSession.create({ data:{ staffId, digest:digest(token) } });
-    return { token };
+    await tx.staffEnrollment.update({ where: { staffId: account.staffId }, data: { phoneVerifiedAt: now } });
+    return proof;
+  });
+}
+
+export async function finishPasswordSetup(proof: string, password: string) {
+  if (!/^[\w-]{43}$/.test(proof) || !validPassword(password)) return null;
+  const db = database();
+  const setupDigest = digest(proof);
+  const challenge = await db.staffSignInChallenge.findFirst({ where: { setupDigest, passwordSetup: true, expiresAt: { gt: new Date() } } });
+  if (!challenge) return null;
+  const hash = await hashPassword(password);
+  return db.$transaction(async tx => {
+    await lockAccount(tx, challenge.staffId);
+    const account = await accountForPhone(tx, challenge.destination);
+    if (!account?.phoneVerifiedAt || account.password || account.staffId !== challenge.staffId) return null;
+    const claimed = await tx.staffSignInChallenge.updateMany({ where: { id: challenge.id, setupDigest, expiresAt: { gt: new Date() } },
+      data: { setupDigest: null } });
+    if (!claimed.count) return null;
+    await tx.staffPassword.create({ data: { staffId: account.staffId, hash } });
+    return createSession(tx, account.staffId);
+  });
+}
+
+export async function signInWithPassword(identifier: string, password: string) {
+  const phone = phoneNumber(identifier);
+  if (!phone || !validPassword(password)) return null;
+  const db = database();
+  const account = await accountForPhone(db, phone);
+  // Reserve guesses in PostgreSQL so parallel requests share the same five-attempt window.
+  const rows = account?.password && account.phoneVerifiedAt ? await db.$queryRaw<{ hash: string }[]>`
+    UPDATE "StaffPassword" SET
+      failures = CASE WHEN "windowStart" <= now()-interval '15 minutes' THEN 1 ELSE failures+1 END,
+      "windowStart" = CASE WHEN failures=0 OR "windowStart" <= now()-interval '15 minutes' THEN now() ELSE "windowStart" END
+    WHERE "staffId"=${account.staffId} AND (failures < 5 OR "windowStart" <= now()-interval '15 minutes')
+    RETURNING hash` : [];
+  const valid = await matchesPassword(password, rows[0]?.hash ?? dummyHash);
+  if (!account || !rows.length || !valid) return null;
+  return db.$transaction(async tx => {
+    await lockAccount(tx, account.staffId);
+    const current = await accountForPhone(tx, phone);
+    if (current?.staffId !== account.staffId || !current.phoneVerifiedAt) return null;
+    const reset = await tx.staffPassword.updateMany({ where: { staffId: account.staffId, hash: rows[0].hash }, data: { failures: 0, windowStart: new Date() } });
+    return reset.count ? createSession(tx, account.staffId) : null;
   });
 }

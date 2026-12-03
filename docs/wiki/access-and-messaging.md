@@ -4,7 +4,7 @@ This page specifies who can see a repair, who can change it, and which events ca
 
 ## Confirmed access rules
 
-Management authorizes individual employee enrollment, assigns department memberships, and grants capabilities. Enrollment requires a phone and accepts an optional email. Customers and employees can sign in with either verified identifier on their own account. Staff use their own personal phones and stay signed in with no expiration. Managers can sign an employee out of all devices and must disable the account on the employee's last day. Any shared device still requires individual sessions and a visible sign-out action. Recheck the current account, shop scope, and relevant capability on each staff action. Stage changes also require current department ownership. The audit entry identifies the employee who acted.
+Management authorizes individual employee enrollment, assigns department memberships, and grants capabilities. Enrollment requires a phone and accepts an optional email. Employees verify their approved phone once, set a password and sign in with that phone and password. Customers can sign in with either verified identifier. Staff use their own personal phones and stay signed in with no expiration. Managers can sign an employee out of all devices and must disable the account on the employee's last day. Any shared device still requires individual sessions and a visible sign-out action. Recheck the current account, shop scope, and relevant capability on each staff action. Stage changes also require current department ownership. The audit entry identifies the employee who acted.
 
 | Actor or capability | May read | May act |
 | --- | --- | --- |

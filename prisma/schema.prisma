@@ -163,6 +163,7 @@ model AssignmentNotice {
 }
 
 model StaffEnrollment {
+  password StaffPassword?
   challenges StaffSignInChallenge[]
   phoneVerifiedAt DateTime? @db.Timestamptz(3)
   emailVerifiedAt DateTime? @db.Timestamptz(3)
@@ -183,6 +184,8 @@ model StaffEnrollment {
 }
 
 model StaffSignInChallenge {
+  passwordSetup Boolean @default(false)
+  setupDigest String? @unique
   id              String @id @db.Uuid
   staffId         String
   channel         String
@@ -196,6 +199,14 @@ model StaffSignInChallenge {
   usedAt          DateTime? @db.Timestamptz(3)
   enrollment      StaffEnrollment @relation(fields: [staffId], references: [staffId], onDelete: Cascade)
   @@index([staffId, channel, createdAt])
+}
+
+model StaffPassword {
+  staffId String @id
+  hash String
+  failures Int @default(0)
+  windowStart DateTime @default(now()) @db.Timestamptz(3)
+  enrollment StaffEnrollment @relation(fields: [staffId], references: [staffId], onDelete: Cascade)
 }
 
 model IntakeRecord {
