@@ -27,6 +27,8 @@
 
 **Proposed implementation.** A completion command names the order, occurrence, expected order version, and a retry key. The server checks current authorization and changes the stage, route position, audit history, and pending notifications in one transaction. A retry of the same accepted command yields the recorded outcome. A competing or stale command cannot complete the next occurrence. This holds when the same department appears twice on a route. See [data and API contracts](data-and-api.md).
 
+An employee can start a queued visit or confirm an in-progress handoff through the department assignment text. Apply this table to both app and SMS commands, including when they arrive together. A held visit must be resumed and Office must record its approvals/parts check in the app. Each new queue entry alerts eligible members of the receiving department. The last handoff opens final release review. [Staff texting procedure](access-and-messaging.md#department-texts-and-photo-replies)
+
 **Proposed implementation for configurable statuses.** Let management define shop labels against the lifecycle or stage state they describe. For example, *Waiting for parts* can be an internal status mapped to `ON_HOLD` and entered through the normal hold action. Off-site vendor work, such as alignment, glass or calibration, is rare. Record it the same way, as a hold labeled *At vendor* on the department that sent the car. The hold pauses that department's overdue clock. Keep a stable underlying state for permissions, timers, and transitions. Giving a status a customer-friendly name does not publish it or grant release authority.
 
 ## Presets, route revisions, and rework

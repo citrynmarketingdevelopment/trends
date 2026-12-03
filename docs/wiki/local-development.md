@@ -1,0 +1,68 @@
+# Local development and staging
+
+Use Node 24 and pnpm 10.33.2. Run commands from the repository root. The checked-in settings example contains development credentials for a disposable database. The application reads `.env` and Git ignores the populated file.
+
+## First setup
+
+1. Copy `.env.example` to `.env` (`Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` in a POSIX shell). `DATABASE_URL` is the web connection. `DIRECT_DATABASE_URL` is the direct migration/Graphile connection. Keep the URLs consistent with the Docker user, password, port and database. `APP_ORIGIN` is the exact browser origin.
+2. Start PostgreSQL and install the locked dependencies.
+
+```sh
+docker compose up -d --wait db
+pnpm install --frozen-lockfile
+pnpm db:generate
+pnpm db:migrate
+pnpm db:seed
+pnpm trial:codes
+```
+
+3. Start the application with `pnpm dev` in one terminal and `pnpm worker` in another. Open the origin in your settings. In two independent browser profiles, sign in as Ava and Sam with the terminal-issued codes. Both work Paint. Sam and Luz receive Detail assignments. Luz opens the Spanish queue. Codes expire in 30 minutes and are consumed on first use. `pnpm trial:codes` issues fresh ones. Seeding again preserves completed work.
+4. Open RO-2142 on both Paint screens and expand **Hand off** before confirming on either. One confirmation sends the vehicle to Detail. The other sees the current queue and a conflict. A worker publishes one in-app notice per eligible recipient. Signing out revokes the database session.
+
+## Run tests
+
+```sh
+pnpm check
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+`pnpm check` runs the production build, typecheck, Vitest unit suite and PostgreSQL integration suite. Use an idle build directory and a migrated local or staging database. For a focused change, run `pnpm test` for unit rules or `pnpm test:integration` for database behavior. The latter includes two shops with RO-2142 and verifies that trial code issuance and redemption are disabled when the environment is production, missing or unrecognized.
+
+Playwright needs the app at `APP_ORIGIN` and the worker running. To reproduce CI, start the app built by `pnpm check` with `pnpm start` on that origin before running `pnpm test:e2e`. The tests create synthetic shops and remove their own records. The browser race writes `test-results/<test-name>/handoff-proof.json` with the observed phone outcomes, winning employee, version, visit states, event count and actual recipients. CI includes the tested Git revision and retains that JSON for 14 days.
+
+The GitHub Actions workflow repeats setup, validates the server Compose and Caddy configuration, and runs all three test suites against a clean database when the repository is pushed. [Verification workflow](../../.github/workflows/verify.yml)
+
+Run `pnpm audit --audit-level high` with registry access to reproduce the CI dependency check. It includes development tools used to build and migrate the app. Prisma 7.10.1 pins `effect` 3.20.0. The project overrides that one dependency to 3.22.1. Review the override at the next Prisma upgrade. [Maintainer advisory](https://github.com/Effect-TS/effect/security/advisories/GHSA-7589-6fvf-x4pw)
+
+## Rehearse the release locally
+
+Use a separate `.env` and database for the staging checkout. Set `APP_ENV=staging`, point both database URLs at the isolated database, and use `APP_ORIGIN=http://127.0.0.1:3218`. For Docker, give this checkout a separate Compose project name and an available `POSTGRES_PORT`. The verified Windows staging instance uses native PostgreSQL 16 on port 55432. A developer running Docker alongside it can choose 55433 and adjust both URLs.
+
+Run the setup commands, then `pnpm build`, `pnpm start --hostname 127.0.0.1 --port 3218` and `pnpm worker`. Check `/api/health` and run `pnpm test:e2e` against that origin. Keep trial codes in an operator’s terminal or a user-private local file. They are enabled only in local and staging environments.
+
+**Windows exFAT checkout.** Next.js needs filesystem links for its build. Keep editing the original checkout. After saving changes, run the following in PowerShell to create a new source snapshot under the user’s temporary directory on NTFS. It copies uncommitted source and local settings and leaves database files in place.
+
+```powershell
+$stagePath = & ./scripts/prepare-windows-staging.ps1
+Set-Location -LiteralPath $stagePath
+pnpm install --frozen-lockfile
+pnpm db:generate
+```
+
+Run the build, migration, worker and tests from that snapshot. The original checkout records its location in `.runtime/staging-path.txt`. Use a new snapshot for a new release.
+
+**Restart this milestone after a Windows reboot.** From the original checkout, start the existing staging cluster with the commands below. Then open two terminals in the recorded staging directory and run `pnpm start --hostname 127.0.0.1 --port 3218` and `pnpm worker`. From that directory, `pnpm trial:codes` issues fresh codes for the seeded staff.
+
+```powershell
+$pgBin = 'C:/Program Files/PostgreSQL/16/bin'
+& "$pgBin/pg_isready.exe" -h 127.0.0.1 -p 55432
+if ($LASTEXITCODE -ne 0) {
+    & "$pgBin/pg_ctl.exe" -D .runtime/postgres -l .runtime/postgres.log -o '-p 55432 -h 127.0.0.1' -w start
+}
+Get-Content .runtime/staging-path.txt
+```
+
+## Server deployment in Phase 7
+
+Set `APP_ENV=production`, `APP_ORIGIN=https://app.trendsautocollision.com` and `APP_HOST=app.trendsautocollision.com` in the server-only settings. Point the database URLs to the appropriate pooled and direct Managed PostgreSQL endpoints with CA-verified TLS. Keep provider credentials there when their phases are implemented. Set `APP_IMAGE` to a release-specific tag. Build once with `docker compose -f compose.server.yaml build web`, then run `docker compose -f compose.server.yaml up -d --no-build`. The migration job completes before the web and worker start. Caddy exposes the web service over HTTPS and stores certificates in its named volume. Inspect service status and the health endpoint before opening access. [Production gates](build-plan.md#environments-and-launch-gates) · [Deployment and recovery](production-operations.md)

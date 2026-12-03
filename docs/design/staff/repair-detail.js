@@ -1,16 +1,18 @@
 let detail = null;
 function commandLabel(key) { return t("cmd." + key); }
-function openRepair(id, index, origin, intent = "") {
+function openRepair(id, index, origin, quick = "") {
   const order = findOrder(id);
   if (!actor || !order) return;
   const visit = index === undefined ? activeVisit(order) : order.route[Number(index)];
-  detail = { id, index: visit ? order.route.indexOf(visit) : -1, version: order.version, origin, intent };
+  if (quick && !permittedCommands(order, visit).includes(quick)) return;
+  detail = { id, index: visit ? order.route.indexOf(visit) : -1, version: order.version, origin, quick, intent: quick };
+  if (quick === "start" || quick === "resume") { applyCommand(quick); return; }
   renderRepair();
   const dialog = $("#order-dialog");
   $("#detail-status").textContent = "";
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
-  (intent ? $("#command-form select, #command-form textarea, #command-form button") : $("#detail-title"))?.focus();
+  $("#detail-title").focus();
 }
 function permittedCommands(order, visit) {
   if (visit) {
@@ -31,11 +33,9 @@ function textArea(name, label, hintId = "") {
 }
 function commandForm(order, visit) {
   const action = detail.intent;
-  const next = order.route[detail.index + 1];
-  const nextName = next ? deptName(next.dept) : t("release.queue");
   const openTasks = visit?.tasks.filter(task => !task.done).length || 0;
   const prompts = {
-    complete: t("prompt.complete", { id: order.id, next: nextName }) + (openTasks ? tn("prompt.openTasks", openTasks) : ""),
+    complete: openTasks ? tn("prompt.openTasks", openTasks) : "",
     hold: t("prompt.hold"), attach: t("prompt.attach"), pass: t("prompt.pass"), minor: t("prompt.minor"), fail: t("prompt.fail"),
     rework: t("prompt.rework"), correction: t("prompt.correction"), withdraw: t("prompt.withdraw"),
     pickup: (jobTypes[order.jobType] ? jobTypeText(order.jobType, "delivery") : t("prompt.pickupDefault")) + t("prompt.pickup")
@@ -48,7 +48,8 @@ function commandForm(order, visit) {
   if (["hold","fail","rework","withdraw","correction"].includes(action)) fields += textArea("reason", t("f.reason"));
   if (action === "minor") fields += textArea("note", t("f.fixNote"), "fix-hint") + '<p class="tr-hint" id="fix-hint">' + escapeText(t("f.fixHint")) + '</p>';
   if (action === "complete" && visit.dept === "office") fields += '<label class="task-row"><input name="officeClear" type="checkbox" required><span>' + escapeText(t("f.officeClear")) + '</span></label>';
-  return '<form id="command-form" class="command-form"><h3>' + escapeText(commandLabel(action)) + '</h3><p>' + escapeText(prompts[action]) + '</p>' + fields +
+  const heading = action === "complete" ? t("prompt.complete", { next: destinationName(order, visit) }) : commandLabel(action);
+  return '<form id="command-form" class="command-form"><h3>' + escapeText(heading) + '</h3>' + (prompts[action] ? '<p>' + escapeText(prompts[action]) + '</p>' : '') + fields +
     '<div class="detail-actions"><button type="submit" class="tr-button tr-button--primary">' + escapeText(action === "complete" ? t("cmd.confirmHandoff") : commandLabel(action)) + '</button><button type="button" class="text-button" data-act="cancel">' + escapeText(t("cmd.cancel")) + '</button></div></form>';
 }
 function routeStopLabel(visit) {
@@ -68,24 +69,36 @@ function renderRepair() {
     allowed.map((key,i) => '<button type="button" data-act="' + key + '" class="tr-button' + (i === 0 ? ' tr-button--primary' : '') + '">' + escapeText(commandLabel(key)) + '</button>').join('');
   const photo = samplePhotos[visit?.photo];
   const times = visit ? visitTimes(visit) : null;
-  const permissionHint = visit && !isEditable ? (visit.state === "done" ? t("d.readOnlyDone") : t("d.onlyDept", { dept: deptName(visit.dept) })) : '';
+  const permissionHint = visit && !isEditable && visit.state !== "done" ? t("d.onlyDept", { dept: deptName(visit.dept) }) : '';
   const last = order.events.at(-1);
   const minorFlag = order.life === "ready" && order.review === "passedMinor";
-  $("#order-detail").innerHTML = '<header class="drawer-top"><span class="meta">' + escapeText(t("d.ro", { id: order.id })) + '</span><button class="icon-button" type="button" data-act="close" aria-label="' + escapeText(t("d.close")) + '">' + icon("close") + '</button></header>' +
-    '<div class="drawer-body"><div class="drawer-identity"><h2 id="detail-title" tabindex="-1">' + escapeText(vehicleLabel(order)) + '</h2><span class="meta">VIN ' + escapeText(order.vin) + '</span></div>' +
-    '<div class="state-pair"><div><small>' + escapeText(t("d.orderStatus")) + '</small>' + stageTag(order.life,lifeName(order.life)) + '</div><div><small>' + escapeText(visit?.state === 'done' ? t("d.completedVisit") : t("d.deptStage")) + '</small>' +
-      (visit ? stageTag(visit.state,deptName(visit.dept) + ' · ' + (laneKeys.includes(visit.state) ? laneName(visit.state) : routeStopLabel(visit))) : '<strong>' + escapeText(t("d.noActive")) + '</strong>') + '</div></div>' +
+  const panel = $("#order-detail");
+  const header = '<header class="drawer-top"><span class="meta">' + escapeText(t("d.ro", { id: order.id })) + '</span><button class="icon-button" type="button" data-act="close" aria-label="' + escapeText(t("d.close")) + '">' + icon("close") + '</button></header>' +
+    '<div class="drawer-body"><div class="drawer-identity"><h2 id="detail-title" tabindex="-1">' + escapeText(vehicleLabel(order)) + '</h2>' +
+    (visit ? stageTag(visit.state, deptName(visit.dept) + ' · ' + routeStopLabel(visit)) : stageTag(order.life, lifeName(order.life))) + '</div>';
+  const actions = actionMarkup ? '<div class="detail-actions action-area">' + actionMarkup + '</div>' : '';
+  if (detail.quick) {
+    panel.innerHTML = header + actions + '</div>';
+    return;
+  }
+  const visitKey = order.id + "/" + detail.index;
+  const openFolds = $("#order-dialog").open && panel.dataset.visitKey === visitKey ?
+    Array.from(panel.querySelectorAll("details[open][id]"), fold => fold.id) : [];
+  panel.dataset.visitKey = visitKey;
+  panel.innerHTML = header +
     (hold ? '<p class="detail-flag">' + icon("hold") + escapeText(hold.reason) + '</p>' : '') +
     (order.review === 'failed' && order.life === 'review' ? '<p class="detail-flag">' + icon("hold") + escapeText(t("d.failed")) + '</p>' : '') +
     (minorFlag ? '<p class="detail-flag note">' + icon("check") + '<span>' + escapeText(t("d.minorFlag", { note: order.minorNote })) + '<small>' + escapeText(t("d.internal")) + '</small></span></p>' : '') +
     (permissionHint ? '<p class="permission-hint">' + escapeText(permissionHint) + '</p>' : '') +
-    (visit?.dept === 'qc' && isEditable ? '<p class="tr-hint">' + escapeText(t("d.qcHint")) + '</p>' : '') +
-    (visit?.dept === 'office' && isEditable ? '<p class="tr-hint">' + escapeText(jobTypes[order.jobType] ? jobTypeText(order.jobType, "approval") : t("d.officeHint")) + '</p>' : '') +
-    (actionMarkup ? '<div class="detail-actions action-area">' + actionMarkup + '</div>' : '') +
-    (visit ? '<section class="drawer-section"><div class="task-title"><h3>' + escapeText(jobTitle(visit)) + '</h3><span class="meta">' + escapeText(t("d.tasks", { done: visit.tasks.filter(task => task.done).length, total: visit.tasks.length })) + '</span></div><div class="task-list">' +
+    (visit && detail.intent !== "complete" ? '<p class="next-stop">' + icon("arrow") + escapeText(visit.state === 'done' ? t("d.handedTo") : t("d.nextDest")) + ' <strong>' + escapeText(nextName) + '</strong></p>' : '') +
+    actions +
+    (visit ? '<details class="drawer-fold" id="repair-tasks"><summary>' + escapeText(t("d.checklist")) + ' <span class="meta">' + visit.tasks.filter(task => task.done).length + '/' + visit.tasks.length + '</span></summary><h3>' + escapeText(jobTitle(visit)) + '</h3>' +
+      (visit.dept === 'qc' && isEditable ? '<p class="tr-hint">' + escapeText(t("d.qcHint")) + '</p>' : '') +
+      (visit.dept === 'office' && isEditable ? '<p class="tr-hint">' + escapeText(jobTypes[order.jobType] ? jobTypeText(order.jobType, "approval") : t("d.officeHint")) + '</p>' : '') +
+      '<div class="task-list">' +
       visit.tasks.map((task,i) => '<label class="task-row"><input type="checkbox" data-task="' + i + '"' + (task.done ? ' checked' : '') + (isEditable ? '' : ' disabled') + '><span>' + escapeText(taskTitle(task)) + '</span></label>').join('') +
-      '</div>' + (isEditable ? '<details class="add-task"><summary>' + escapeText(t("d.addTask")) + '</summary><form id="add-task-form"><label class="tr-field"><span class="tr-label">' + escapeText(t("d.taskDesc")) + '</span><input class="tr-control" name="title" maxlength="100" required></label><button class="tr-button" type="submit">' + escapeText(t("d.addTaskBtn")) + '</button></form></details>' : '') +
-      '<p class="next-stop">' + icon("arrow") + escapeText(visit.state === 'done' ? t("d.handedTo") : t("d.nextDest")) + ' <strong>' + escapeText(nextName) + '</strong></p></section>' : '') +
+      '</div>' + (isEditable ? '<details class="add-task"><summary>' + escapeText(t("d.addTask")) + '</summary><form id="add-task-form"><label class="tr-field"><span class="tr-label">' + escapeText(t("d.taskDesc")) + '</span><input class="tr-control" name="title" maxlength="100" required></label><button class="tr-button" type="submit">' + escapeText(t("d.addTaskBtn")) + '</button></form></details>' : '') + '</details>' : '') +
+    '<details class="drawer-fold" id="repair-info"><summary>' + escapeText(t("d.more")) + '</summary><p class="meta">VIN ' + escapeText(order.vin) + ' · ' + escapeText(lifeName(order.life)) + '</p>' +
     '<section class="drawer-section"><div class="task-title"><h3>' + escapeText(t("d.workflow")) + '</h3><span class="meta">' + escapeText(t("d.revision", { n: order.revisions.length - 1 })) + '</span></div>' +
     (order.route.length ? '<ol class="route-stops">' + order.route.map(v => '<li><span>' + escapeText(activityLabel(v.dept)) + '</span>' +
       stageTag(v.state, routeStopLabel(v)) + '</li>').join('') + '</ol>' : '<p class="soft">' + escapeText(t("d.awaitingWorkflow")) + '</p>') + '</section>' +
@@ -99,7 +112,8 @@ function renderRepair() {
       '<br>' + escapeText(order.language ? t("d.textLang", { lang: t("langName." + order.language) }) : t("d.textLangDefault")) +
       (order.jobType === "dealership" ? '<br>' + escapeText(t("d.dealer")) : '') + '</p></details>' : '') +
     '<details class="drawer-fold"><summary>' + escapeText(t("d.history")) + '</summary><ol class="history">' + [...order.events].reverse().map(ev => '<li><strong>' + escapeText(say(ev.text)) + '</strong><span>' + escapeText(ev.who) + ' · ' + fmtDay(ev.time) + ' · ' + fmtClock(ev.time) + '</span></li>').join('') + '</ol></details>' +
-    '<p class="last-update">' + escapeText(t("d.lastUpdate", { name: last.who, time: fmtClock(last.time) })) + '</p></div>';
+    '<p class="last-update">' + escapeText(t("d.lastUpdate", { name: last.who, time: fmtClock(last.time) })) + '</p></details></div>';
+  for (const id of openFolds) { const fold = document.getElementById(id); if (fold) fold.open = true; }
 }
 function recordDetailChange(order, message, focusSelector) {
   detail.version = order.version; detail.intent = "";
@@ -188,6 +202,14 @@ function applyCommand(key, form) {
     }
   }
   if (key !== "attach") addEvent(order,message,who,now);
+  if (detail.quick) {
+    redraw();
+    const dialog = $("#order-dialog");
+    if (dialog.open) dialog.close();
+    else { restoreRepairFocus(detail); detail = null; }
+    announce(key === "complete" ? msg("board.sent", { id: order.id, next: { dept: visit.sentTo } }) : message);
+    return;
+  }
   recordDetailChange(order,message);
 }
 function openIntent(key) {
@@ -204,20 +226,25 @@ function laneCommand(visit, target) {
   if (target === "done" && visit.state === "progress") return "complete";
   return "";
 }
+function restoreRepairFocus(prior) {
+  if (!prior || !actor || screen === "login") return;
+  const selector = "#" + screen + '-screen [data-order="' + prior.id + '"]';
+  const original = prior.origin?.isConnected ? prior.origin : document.querySelector(selector + '[data-visit="' + prior.index + '"]') || document.querySelector(selector);
+  const fallback = (screen === "board" && $("#board-content [data-order]")) || $("#" + screen + "-screen h1");
+  (original || fallback)?.focus();
+}
 function initializeRepairDetail() {
   const dialog = $("#order-dialog"), board = $("#board-content");
   dialog.addEventListener("close", () => {
-    const prior = detail; detail = null;
-    if (!prior || !actor || screen === "login") return;
-    const selector = "#" + screen + '-screen [data-order="' + prior.id + '"]';
-    const original = prior.origin?.isConnected ? prior.origin : document.querySelector(selector + '[data-visit="' + prior.index + '"]') || document.querySelector(selector);
-    (original || $("#" + screen + "-screen h1"))?.focus({preventScroll:true});
+    if (dialog.open) return;
+    restoreRepairFocus(detail); detail = null;
   });
   dialog.addEventListener("click",e => {
     const button = e.target.closest("[data-act]");
     if (!button) return;
     if (button.dataset.act === "close") { dialog.close(); return; }
     if (button.dataset.act === "cancel") {
+      if (detail.quick) { dialog.close(); return; }
       const former = detail.intent; detail.intent = ""; renderRepair();
       dialog.querySelector('[data-act="' + former + '"]')?.focus(); return;
     }

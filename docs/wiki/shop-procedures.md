@@ -35,11 +35,12 @@ With preset publishing permission, open the preset catalog, give the route a rec
 
 In **Office / Approvals and Parts**, confirm payer-specific approval and the arrival and condition of needed parts. Place the visit on hold while blocked. In **Quality Control**, compare the work with the order, inspect the finish and functions, verify scans, calibrations and alignment, and road-test as appropriate. Document a finding and have a manager route corrections to the responsible department for a fresh QC visit. Whether QC can send the car back without a manager is pending under [OP-14](open-questions.md).
 
-Department staff receive in-app assignment notices and eligible staff texts according to their preferences. Use the current queue to confirm where the vehicle belongs if a notice arrives late.
+When a car enters your department, the assignment text shows the vehicle, RO and a staff link. Open it to sign in, or reply with the work keyword and visit reference shown in the text. When you finish, reply with the handoff keyword. Check the vehicle and destination in the reply before sending the confirmation. If the car has moved or needs an Office check, use the current queue. [English and Spanish examples](access-and-messaging.md#department-texts-and-photo-replies)
 
 ## Add a repair photo or jacket photo
 
 - **Repair photo.** Open the gallery on the specific repair order. While your department owns the active stage, take or select a photo and confirm the upload. The record identifies the order, employee, department, stage, and upload time. Ordinary repair photos are internal until an authorized publisher explicitly approves one for the customer.
+- **Text a repair photo.** Use the same staff text conversation. Attach the picture and caption it with the photo keyword and visit reference. If you send the picture alone, answer the prompt to identify its repair. Wait for the confirmation naming the RO. The gallery receives a compressed, staff-only copy.
 - **Jacket photo.** A worker with document access can choose **Add jacket photo** from the same gallery at check-in or later. Photograph the existing physical paperwork with the app's camera rather than choosing a picture from your phone's photo library, so the paperwork is not kept on your personal phone. The app applies restricted jacket access and records the stage or intake context automatically. Jacket photos stay private, and intake can proceed without an upload.
 - **Photos only.** The gallery accepts photos, not videos. There is no limit on how many photos an order can have.
 - **Return visit.** Use the gallery for the current repair order. Earlier visits under the same VIN retain their own images, notes, review records, and customer access.

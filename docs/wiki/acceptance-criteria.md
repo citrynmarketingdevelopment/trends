@@ -40,6 +40,10 @@ Compare the configured queues to the [12-department roster](shop-departments-and
 
 **Concurrent completion and replay.** Send two completions concurrently for the same in-progress occurrence from different eligible workers with the same observed order version. Repeat the accepted request after simulating a lost response. Expect exactly one completion, one next-queue entry, one handoff audit event, and one logical notification event per applicable rule. Verify the stale command cannot act on the new stage. Repeat with two adjacent occurrences of the same department. [FR-05](foundational-requirements.md#fr-05)
 
+Match the audit actor to the employee whose phone received confirmation. Compare the published in-app recipients by employee ID with the eligible members of the receiving department.
+
+Race an app handoff against a staff SMS confirmation. Replay the accepted inbound message, then deliver a delayed confirmation after a second visit to the same department. Expect one transition and one assignment per eligible recipient for the original queue entry. The later visit keeps its own reference.
+
 ### AT-06
 
 **Release authority, rework, and pickup.** Finish the last visit on a route without QC. No ready notice is due. Verify a worker without release permission cannot pass the order. Record a failed paper inspection with a reason. The order awaits management reroute and no ready notice is queued. Complete a newly routed rework visit. The same employee who completed it can record a separate pass if authorized. Expect two attributable actions, current readiness, and one eligible ready notification. Repeat with a QC stage and verify its completion alone does not grant readiness. In a pre-pickup correction, withdraw readiness, verify pickup is blocked and the front desk is alerted, then require a fresh review. [FR-06](foundational-requirements.md#fr-06)
@@ -53,6 +57,8 @@ Test QC → Detail → final release. Have QC flag a defect, route a reasoned co
 **Per-order photos and repair history.** Add an optional jacket photo at intake and progress photos during production. Check the order, uploader, department, stage or intake context, and upload time. Verify authorized document staff can open the jacket in the order gallery and ordinary production staff can read the ordinary gallery. Customers see only media explicitly published for their granted order. Open a later order for the same VIN and verify photos, history, and permissions remain attached to the original visit. [FR-07](foundational-requirements.md#fr-07)
 
 Upload a video and a non-image file and verify both are rejected with a field-level message. Add 200 photos to one order from a phone and verify the gallery pages through them without a count limit.
+
+Send a large, rotated phone photo by MMS with the visit reference. Verify a correctly oriented, compressed gallery image, stripped GPS data, a thumbnail and the correct employee, order and visit. Replay a two-photo message and restart the worker mid-import. Expect one attachment per valid item, visible internally until explicitly published. Send a video and an unreadable image, then revoke the employee’s access before a pending image finishes. Failed items stay private and the stage stays put. [MMS contract](data-and-api.md#staff-sms-and-mms)
 
 ### AT-08
 
@@ -72,6 +78,10 @@ Let the stage cross its threshold and run the overdue check twice. Expect one lo
 
 **Customer texts, staff alerts, and callbacks.** Check permitted invitations, public milestones, approved-ready texts, and configured department and manager alerts. Simulate duplicate inbound callbacks. Verify one actionable callback item for an ordinary reply, an unambiguous repair association where supported, and staff confirmation before association for a shared number. Staff record follow-up by phone. Send an opt-out with another notification pending. Verify suppression applies before the next customer progress send and staff can continue repair work. The MVP trial can be completed without composing a two-way SMS conversation in the app. [FR-11](foundational-requirements.md#fr-11) · [Access and messaging](access-and-messaging.md)
 
+1. Queue a vehicle for a department with two eligible employees, one opted-out member and a former member. Expect an individual assignment text for each of the first two, zero texts for the others, and the vehicle in the department queue. Follow a staff link while signed out and verify sign-in and current authorization before opening the order.
+2. Start and hand off a test order by keyword in English, then repeat in Spanish. Verify the confirmation names the vehicle and destination, the individual actor appears in history and the next team receives its alert. Try a held visit, Office approvals without confirmation and the last stage. The hold and Office check require the app. The last stage enters release review and produces no ready notice.
+3. Put two vehicles in the same employee’s text thread. Send a bare keyword, an uncaptioned picture, an expired reference and a confirmation after removal from the department. Expect no automatic transition or gallery association. Explicitly identify the outstanding photo and its still-authorized visit to attach it once. Customer messages, shared numbers, subscription keywords and delivery callbacks carry no staff authority.
+
 ### AT-12
 
 **Management visibility and audit.** From a manager account, find cars awaiting workflow, active department work, recorded actors, holds, overdue work, release failures, and vehicles ready for pickup. Compare counts to the test orders. Perform a reasoned override and follow both the previous and revised path. Verify audit entries identify the actor, time, change, and reason for overrides, and preserve the original photo, review, and visit records. [FR-12](foundational-requirements.md#fr-12)
@@ -82,6 +92,8 @@ In the proposed status configuration, map the shop label *Waiting for parts* to 
 
 **Server-enforced privacy.** As another customer, request A's repair details and attachment access directly. As ordinary production staff, request its restricted jacket and front-desk callback item. Verify protected content and previews stay inaccessible. Authorized staff can access permitted production records on mobile. Verify invalid inbound-provider signatures cannot create callback work, consent records, or notifications. Disable an employee account and verify that a session opened earlier can no longer authorize actions. [FR-13](foundational-requirements.md#fr-13)
 
+In a disposable database, give two synthetic shops the same visible RO number and department names. Check that a Paint employee can hand off their own vehicle and that the other repair retains its version, visit, history and recipients. With an otherwise valid trial code, verify production, missing and unrecognized environment settings reject issuance and redemption without creating a session.
+
 ### AT-14
 
 **Recovery, deployment, and background jobs.** Simulate a worker restart after a committed handoff and a provider timeout with an uncertain send outcome. Recover the queued work, verify the order did not advance again, and verify ambiguous sends are reconciled before retry. Repeat a delivery callback and confirm the notification history remains consistent. In an isolated environment, restore a database backup and associated private media, verify a known order, attachment, permission, audit event, and queue entry, and measure the recovery point and recovery time. Rehearse the deployment rollback or forward recovery procedure and verify restored queues cannot resend historical texts during the drill. Record evidence against approved recovery targets or identify the targets still pending approval. [FR-14](foundational-requirements.md#fr-14) · [Production operations](production-operations.md)
@@ -89,6 +101,8 @@ In the proposed status configuration, map the shop label *Waiting for parts* to 
 ### AT-15
 
 **Visual continuity and independent hosting.** Open the staff and customer layouts with the marketing host unavailable. Verify the local vertical mark, Barlow Condensed headings, Manrope controls, DM Mono metadata, Midnight canvas, Carbon panels with 4px corners, Warm Bone text, and Racing Red primary actions. In the walkthrough choose Pickup recorded, reload, then use Back and Forward. The selector, event count, staff state and published customer view must agree at every step. Follow keyboard focus and use each contact form at 320px, tablet and desktop widths, 200% zoom, reduced motion, and forced colors. Check written status labels and the tracker’s current-step announcement. Verify the forms work with phone only for intake/enrollment and with exactly one selected identifier for sign-in. Compare against the [visual reference](../design/style-guide.html). [FR-15](foundational-requirements.md#fr-15)
+
+On a phone, open the active department queue and hand off an in-progress car. The first tap names the vehicle and next destination. Cancel and verify the car stays put. Confirm and verify the queue updates, the acknowledgement identifies the RO and destination, and focus returns to the queue. Start a queued car in one tap. Check the same actions in Spanish, a read-only department and a held visit. Checklists, history and photos must remain reachable from the vehicle.
 
 ### AT-16
 

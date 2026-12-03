@@ -2,6 +2,17 @@
 
 This log records decisions about the specification. Release of the software and completion of the shop trial are tracked separately.
 
+## 2026-12-02 · First persistent handoff
+
+- Locked the command layer, job runner, private photo store, sign-in providers, server stack, translations and test tools. Postmark handles email codes. The build plan assigns requirements, tests, finish lines and approvals to seven phases. [Decisions](architecture-decisions.md) · [Build plan](build-plan.md)
+- Verified the Next.js production build on isolated local staging with PostgreSQL 16. Two staff sessions submitted the same Paint handoff. The database recorded one completion and queued Detail once. Graphile Worker published two individual in-app notices. [Run the demo](local-development.md) · [Database and browser evidence](build-plan.md#evidence-for-the-first-milestone)
+
+## 2026-12-02 · Mobile handoffs, department texting and build readiness
+
+- The staff prototype opens on a compact vehicle queue. Staff can start or resume from the row, confirm a handoff by destination and open checklists and repair details as needed. Intake puts its three required fields first. [Staff workspace](../design/staff-workspace.html)
+- Added department SMS handoffs and incoming compressed repair photos to the first-release specification. The proposed keywords, sender settings and Spanish drafts need shop approval. Ordinary customer replies still go to the desk. [Staff texting](access-and-messaging.md#department-texts-and-photo-replies) · [Acceptance scenarios](acceptance-criteria.md#at-11)
+- Assessed readiness to start implementation at 7/10 and recommended isolated infrastructure prep followed by a persisted two-department handoff. [Build-readiness audit](build-readiness.md)
+
 ## 2026-12-01 · Mockups for the owner's answers
 
 - The [staff workspace](../design/staff-workspace.html) now runs in English or Spanish. Choose the language at sign-in or in the new account panel. Interface text, department names, task checklists and system history translate. Staff-entered text stays as written.

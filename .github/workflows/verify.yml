@@ -1,0 +1,50 @@
+name: Verify application
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  handoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APP_ENV: staging
+      APP_ORIGIN: http://127.0.0.1:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: |
+          npm install --global pnpm@10.33.2
+          pnpm install --frozen-lockfile
+      - name: Check for high and critical dependency advisories
+        run: pnpm audit --audit-level high
+      - name: Start a clean PostgreSQL database
+        run: |
+          cp .env.example .env
+          docker compose up -d --wait db
+          APP_HOST=localhost docker compose -f compose.server.yaml config --quiet
+          docker run --rm -e APP_HOST=localhost -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+          pnpm db:generate
+          pnpm db:migrate
+          pnpm db:seed
+      - name: Run the same build and database checks as local development
+        run: pnpm check
+      - name: Exercise the built app with the worker running
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm start --hostname 127.0.0.1 &
+          pnpm worker &
+          curl --fail --silent --show-error --retry-connrefused --retry 20 --retry-delay 1 "$APP_ORIGIN/api/health"
+          pnpm test:e2e
+      - name: Keep the synthetic handoff receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: handoff-proof
+          path: test-results/*/handoff-proof.json
+          if-no-files-found: error
+          retention-days: 14

@@ -4,3 +4,8 @@ node_modules/
 .env
 .env.*
 !.env.example
+.runtime/
+src/generated/prisma/
+test-results/
+playwright-report/
+coverage/

@@ -1,0 +1,11 @@
+{
+  "queue": "Department queue", "signIn": "Staff sign-in", "code": "One-time staff code", "enter": "Sign in",
+  "closed": "Staff sign-in is being set up.", "signOut": "Sign out", "language": "Español",
+  "empty": "No active vehicles.", "queued": "Queued", "progress": "In progress", "hold": "On hold",
+  "start": "Start work", "handoff": "Hand off", "confirm": "Confirm handoff", "destination": "Send to {department}?",
+  "release": "Final release review", "clearParts": "I checked approvals and parts.", "arrival": "New arrival",
+  "applied": "Update saved.", "sent": "RO-{number} sent to {destination}.", "replayed": "This update was already saved.",
+  "conflict": "The vehicle has changed. Check the current queue.", "denied": "You can’t update this visit.",
+  "invalid": "Check the vehicle and try again.", "badCode": "That code is invalid or has expired.",
+  "clearanceRequired": "Confirm approvals and parts before handing off."
+}

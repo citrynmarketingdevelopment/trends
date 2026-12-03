@@ -53,6 +53,8 @@ Every vehicle requires an authorized final release review using the shop’s exi
 
 Store customer association, route history, notes, gallery, optional jacket images, and audit events against the repair order. Record uploader, department or intake context, stage occurrence when applicable, and time. Staff can photograph the physical check-in paperwork into the same gallery during intake or later. Existing paper procedures still apply. Production staff can read ordinary repair histories and galleries across jobs. Restrict jacket images to authorized document staff and permit customers to see only specifically published repair photos. Attachments are photographs only. Video is not accepted. The product sets no limit on the number of photos for an order. [Gallery procedure](shop-procedures.md) · [AT-07](acceptance-criteria.md#at-07)
 
+An authorized employee can text an ordinary repair photo for the vehicle in their department. Compress it before adding it once to that visit’s private gallery. Preserve the employee, department, stage and receipt time. The app’s restricted camera flow handles jacket paperwork. [Staff photo replies](access-and-messaging.md#department-texts-and-photo-replies)
+
 <a id="fr-08"></a>
 ### FR-08 · Independent clocks and red flags
 
@@ -73,7 +75,9 @@ Define public milestones and labels independently of the shop’s department nam
 <a id="fr-11"></a>
 ### FR-11 · Automated texts and accountable reply handling
 
-Trends operates the Twilio sender. Staff record verbal opt-in before an automated repair invitation or milestone text. Honor opt-outs and staff notification preferences. Department assignments and management exceptions have in-app and eligible SMS notifications. Core inbound handling records ordinary replies in a monitored front-desk callback queue. Staff confirm ambiguous repair matches and follow up by phone. Expanded in-app SMS conversations are future scope. [Messaging procedures](access-and-messaging.md) · [AT-11](acceptance-criteria.md#at-11)
+Trends operates the Twilio sender. When a vehicle enters a department queue, notify each eligible member. The staff text identifies the vehicle and offers two ways to act. The employee can sign in to the queue or reply with keywords to start work and hand it to the next destination. Both paths enforce current membership, the same stage and release rules, individual attribution and one handoff per occurrence. An employee can reply with a repair photo under FR-07. Honor staff opt-in, preferences and opt-outs. Management exceptions also have in-app and eligible SMS alerts. [Department texts and photo replies](access-and-messaging.md#department-texts-and-photo-replies) · [AT-05](acceptance-criteria.md#at-05)
+
+Staff record verbal opt-in for customer repair texts. Ordinary customer replies go to a monitored front-desk callback queue for matching and phone follow-up. The threaded customer-service inbox remains a later phase. [Messaging procedures](access-and-messaging.md) · [AT-11](acceptance-criteria.md#at-11)
 
 ## Management and operations
 

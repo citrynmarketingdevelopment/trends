@@ -1,6 +1,6 @@
 # Architecture decision log
 
-This log identifies binding product and stack decisions, proposed ways to implement them, and vendor selections that remain open. The [foundation](foundational-requirements.md) defines the observable outcomes. The [data and API reference](data-and-api.md) specifies the proposed interfaces.
+This log records binding product and stack decisions and designs still being evaluated. The [foundation](foundational-requirements.md) defines the outcomes. The [build plan](build-plan.md) gives their implementation order and acceptance gates.
 
 ## Confirmed requirements and technology choices
 
@@ -11,7 +11,7 @@ This log identifies binding product and stack decisions, proposed ways to implem
 | AD-03 | Assign an active stage to a department and attribute actions to individuals. | Any authorized team member can act. The original stage and the particular occurrence must still match when the server accepts a transition. |
 | AD-04 | Require release authority and a separate review on every route. | Bakersfield has a Quality Control department. A route may include or skip its stage. Pickup readiness requires a passing release review after production. **Revised 2026-12-01:** the reviewer can fix a small issue and record a pass with a minor correction, without department rework ([FR-06](foundational-requirements.md#fr-06)). |
 | AD-05 | Publish customer milestones independently of internal stages. | Private work and blocker information can evolve without accidentally sending a customer update. Only explicitly shared media become customer-visible. |
-| AD-06 | Launch automated SMS and the monitored callback queue first. | Customers’ replies have a front-desk owner from day one. The expanded two-way inbox is a separate phase. |
+| AD-06 | Launch automated SMS and the monitored customer callback queue. **Revised 2026-12-02.** Department assignment texts support staff sign-in links, keyword handoffs and incoming repair photos. | Staff can work their own queue from a phone. Customer replies have a front-desk owner. A threaded customer-service inbox is a later phase. [Staff texting](access-and-messaging.md#department-texts-and-photo-replies) |
 | AD-07 | Measure shop hours, holds, elapsed time, and overdue time separately. | Managers can distinguish customer waiting time from the time charged to a department threshold. |
 | AD-16 | Adopt the approved `trends-frontend` identity on the separately hosted platform. | The marketing shell supplies the mark and type. The finished website supplies the Midnight canvas, Carbon working surfaces, Champagne detailing and Racing Red actions. Assets ship with the private project. [Brand and style](brand-and-style.md) |
 | AD-17 | Require phone and allow optional email for customer intake and manager-authorized worker signup. Support sign-in with either verified identifier for both audiences. | A person keeps one account when adding a sign-in method. Contact collection does not authorize a repair, assign a role, or grant messaging permission. [Account access](access-and-messaging.md) |
@@ -30,13 +30,17 @@ The [December 1 management update](shop-departments-and-staff.md) establishes th
 | AD-10 | Serve customer-specific response shapes and authorize private photo downloads after checking the repair grant or staff capability. | A shared gallery and shared phone numbers must preserve order and document boundaries. | Test a second repair for the same VIN and an unauthorized jacket download. |
 | AD-11 | Keep application events, interpreted delivery outcomes, and inbound follow-up tasks distinct. | A delivery callback cannot advance production. A retry of an inbound webhook cannot create duplicate callback work. | Deliver duplicate and out-of-order callbacks, including an opt-out. |
 
-## Pending architecture decisions
+## Build decisions locked on 2026-12-02
 
-| ID | Decision and owner | Evidence needed |
+This build adopts the stack in one pass. AD-12 through AD-15 replace the previous candidate list. Engineering selected Postmark from the two approved email options. The evidence column tracks implementation and rollout.
+
+| ID | Locked choice | Evidence engineering must deliver |
 | --- | --- | --- |
-| AD-12 | **Provider settled by AD-18 (DigitalOcean).** Engineering documents the deployment topology: a separate staging Droplet and database, container build and rollout, secret storage, firewall and TLS. | Isolated environments, secret management, monitoring, rollout and recovery path. |
-| AD-13 | Engineering selects the authentication/session implementation and email challenge delivery service. Sessions must be stored in the database and revocable to meet AD-20. Candidates: Twilio Verify for phone codes, and an HTTPS email API such as Postmark or Resend, because DigitalOcean restricts outbound SMTP from Droplets. | Demonstrate ordinary sign-in by either verified phone or verified email, phone-only enrollment, desk-assisted claims, persistent staff sessions, revocation across channels and devices, and shared-identifier handling. |
-| AD-14 | Engineering selects private media storage and protection services. Candidate: a private DigitalOcean Spaces bucket with no CDN. Confirm versioning, or replicate objects to a second location, so photos can be restored. | Private upload and read controls, safe image processing of phone photos, backup, restoration, and retention by category. |
-| AD-15 | Engineering selects background job execution and scheduling. Candidate: a worker process on the Droplet with a PostgreSQL-backed queue that can enqueue inside the same transaction as the business change (AD-09). | Durable retries, duplicate suppression, visibility into stuck work, and reconciliation of uncertain provider outcomes. |
+| AD-12 | Docker Compose runs the web app, migration job and worker. Caddy terminates HTTPS on the DigitalOcean server. Use isolated local staging for the first handoff milestone. Production uses the private Managed PostgreSQL connection under AD-18. | Health check, reviewed migrations, TLS, rollout and rollback rehearsal. |
+| AD-13 | Twilio Verify delivers phone challenges. Postmark delivers application-issued, expiring email codes over HTTPS. Store revocable sessions in PostgreSQL. | Both verified identifiers resolve to one account. Exercise one-time use, throttling, reassignment, device revocation and desk-assisted recovery. |
+| AD-14 | Store original eligible photos and derived images in private DigitalOcean Spaces. Authorize each read and record the publication decision on the order. | Demonstrate private upload, compressed MMS import, jacket isolation and restoration of objects with their database records. Determine backup retention with OP-07/08. |
+| AD-15 | Run graphile-worker against a direct PostgreSQL connection. Add a keyed job within the business transaction. Use unique per-event recipient records for delivery. | Competing handoffs, worker restart, replay, suppression and reconciliation of uncertain external sends. |
+| AD-21 | Next.js App Router Server Actions call shared TypeScript commands. The server derives the actor from the session or verified staff conversation. Worker and webhook adapters use the same business rules. | One stage occurrence, receipt, audit event and assignment set across racing callers. |
+| AD-22 | Use next-intl for English/Spanish catalogs, Vitest for unit and PostgreSQL integration tests, and Playwright for browser acceptance. | Catalog keys and arguments agree, real database writes serialize, and two independent staff sessions confirm the same visit. |
 
 When adopting or replacing a design, record the date, decision owner, outcome, rationale, affected requirement IDs, and any replacement decision here. Preserve the prior decision and add the change to the [changelog](changelog.md). Service names suggested in the supplied HTML remain proposals unless adopted here.

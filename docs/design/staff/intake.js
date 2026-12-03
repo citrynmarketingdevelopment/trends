@@ -56,6 +56,8 @@ function clearIntakeError(input) {
 }
 function showIntakeError(input, message) {
   clearIntakeError(input);
+  const fold = input.closest("details");
+  if (fold) fold.open = true;
   const error = document.createElement("span");
   error.className = "tr-error"; error.id = input.id + "-error"; error.textContent = message;
   input.closest("label").append(error);
@@ -63,6 +65,7 @@ function showIntakeError(input, message) {
 }
 function resetDraftForm() {
   $("#intake-form").reset(); editKey = null;
+  $("#intake-options").open = false;
   for (const input of $("#intake-form").querySelectorAll("[aria-invalid]")) clearIntakeError(input);
   $("#cancel-draft").hidden = true;
   showVinMatches(); syncIntakeActions();
@@ -151,6 +154,7 @@ function checkInBatch() {
 }
 function editDraft(d) {
   resetDraftForm(); editKey = d.key; populateDraft(d); $("#car-vin").focus();
+  $("#intake-options").open = Boolean(d.email || d.language || d.jobType || d.preset || d.consent);
 }
 function buildIntakeOptions() {
   const f = $("#intake-form").elements, preset = f.preset.value, jobType = f.jobType.value;

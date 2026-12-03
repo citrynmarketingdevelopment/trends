@@ -4,6 +4,8 @@ This register distinguishes requested expansion from other capabilities Trends m
 
 ## Agreed later phase
 
+Department keyword replies and employee photo messages are in the [first-release staff workflow](access-and-messaging.md#department-texts-and-photo-replies). The later inbox below serves conversations between the desk and customers.
+
 | Capability | Intended outcome | First-release interface to preserve |
 | --- | --- | --- |
 | Full two-way front-desk SMS inbox | Staff can read conversation threads and send SMS replies from the application. Determine conversation ownership, review permissions, and shared-number handling before enabling outbound staff replies. | Inbound events, opt-outs, safe association to a repair, monitored callback tasks, and callback outcomes already belong in [core messaging](access-and-messaging.md). Existing consent and repair grants still apply. |

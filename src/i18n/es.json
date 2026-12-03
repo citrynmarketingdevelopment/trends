@@ -1,0 +1,11 @@
+{
+  "queue": "Cola del departamento", "signIn": "Acceso del personal", "code": "Código de acceso de un solo uso", "enter": "Entrar",
+  "closed": "Se está configurando el acceso del personal.", "signOut": "Salir", "language": "English",
+  "empty": "No hay vehículos activos.", "queued": "En cola", "progress": "En proceso", "hold": "En espera",
+  "start": "Iniciar trabajo", "handoff": "Pasar", "confirm": "Confirmar traspaso", "destination": "¿Pasar a {department}?",
+  "release": "Revisión final", "clearParts": "Revisé las autorizaciones y las piezas.", "arrival": "Nueva llegada",
+  "applied": "Cambio guardado.", "sent": "RO-{number} pasó a {destination}.", "replayed": "Este cambio ya se guardó.",
+  "conflict": "El vehículo cambió. Revisa la cola actual.", "denied": "No puedes actualizar esta etapa.",
+  "invalid": "Revisa el vehículo e inténtalo de nuevo.", "badCode": "El código no es válido o ya caducó.",
+  "clearanceRequired": "Confirma las autorizaciones y las piezas antes de pasar el vehículo."
+}

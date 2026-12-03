@@ -12,6 +12,8 @@ const glyphs = {
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   search: '<circle cx="10" cy="10" r="6.5"/><path d="m15 15 5.5 5.5"/>',
   sort: '<path d="M4 6h16M4 12h11M4 18h6"/>',
+  filter: '<path d="M3 7h9m4 0h5M3 17h4m4 0h10"/><circle cx="14" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
   pin: '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/>',
   book: '<path d="M3 4h6a4 4 0 0 1 3 2 4 4 0 0 1 3-2h6v15h-6a4 4 0 0 0-3 2 4 4 0 0 0-3-2H3ZM12 6v15"/>',
   user: '<circle cx="12" cy="8" r="3.6"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',
@@ -46,7 +48,8 @@ function activityTaskList(key) {
   return activityTaskTitles(key).map(task => '<li>' + escapeText(task) + '</li>').join("");
 }
 let actor = location.hash === "#login" ? null : staffAccounts[0];
-let screen = "", department = "paint", boardLayout = "board", mobileLane = "all";
+let screen = "", department = "paint", boardLayout = "list", stageFilter = "active";
+const compactBoard = window.matchMedia("(max-width: 52rem)");
 let dragged = null, currentSession = null, loginNotice = "";
 function mayUpdate(visit) { return Boolean(visit && actor?.departments.includes(visit.dept) && ["queued", "progress", "hold"].includes(visit.state)); }
 function stageTag(state, label) {
@@ -78,34 +81,31 @@ function renderNavigation() {
     '<span><strong>' + escapeText(actor.name) + '</strong><small>' + escapeText(t(actor.role)) + '</small></span></button>' +
     '<a class="icon-button" href="#login" title="' + escapeText(t("signOutSwitch")) + '" aria-label="' + escapeText(t("signOutSwitch")) + '">' + icon("exit") + '</a>';
   $("#context-page").textContent = { board: t("tab.board"), intake: t("tab.intake"), overview: t("tab.overview") }[screen] || "";
-  $("#mobile-person").textContent = actor.name;
   $("#mobile-account").setAttribute("aria-label", t("openAccount", { name: actor.name }));
+  for (const brand of document.querySelectorAll(".rail-brand, .mobile-brand")) brand.href = "#board/" + department;
   for (const link of document.querySelectorAll(".intake-link")) link.hidden = !actor.intake;
 }
 
-function renderCard({ order, visit }) {
-  const completed = visit.tasks.filter(task => task.done).length;
-  const photo = samplePhotos[visit.photo];
-  const hold = visit.state === "hold" ? visit.holds.at(-1) : null;
+function renderQueueItem({ order, visit }, board) {
+  const vehicle = vehicleLabel(order);
   const index = order.route.indexOf(visit);
-  const descriptionId = "card-summary-" + order.id + "-" + index;
-  const elapsed = visitTimes(visit);
-  const time = visit.state === "done" ? fmtClock(visit.ended) : timeSpan(elapsed.elapsed);
-  const editable = mayUpdate(visit);
-  const overdue = elapsed.overdue > 0 && visit.state !== "done" ? t("card.overdue", { time: timeSpan(elapsed.overdue) }) : "";
-  const taskSummary = t("card.tasks", { done: completed, total: visit.tasks.length });
-  const description = [jobTitle(visit), hold?.reason, overdue, taskSummary, t("card.lastBy", { name: visit.lastBy })].filter(Boolean).join(". ");
-  const label = t("card.open", { id: order.id, vehicle: vehicleLabel(order), lane: laneName(visit.state) }) + (visit.state === "done" ? t("card.at", { time }) : "");
-  return '<button type="button" class="repair-card" data-order="' + order.id + '" data-visit="' + index + '" draggable="' + editable + '" aria-haspopup="dialog" aria-describedby="' + descriptionId + '" aria-label="' + escapeText(label) + '">' +
-    '<span class="sr-only" id="' + descriptionId + '">' + escapeText(description) + '</span>' +
-    '<span class="card-ref"><span>RO-' + order.id + '</span>' + (editable ? icon("grip") : icon("arrowUp")) + '</span>' +
-    '<strong class="card-title">' + escapeText(vehicleLabel(order)) + '</strong><span class="card-job">' + escapeText(jobTitle(visit)) + '</span>' +
-    (photo ? '<img class="card-photo" src="' + photo.url + '" alt="' + escapeText(localized(photo, "alt")) + '" width="320" height="130">' : '') +
-    (hold ? '<span class="card-flag hold">' + icon("hold") + escapeText(hold.reason) + '</span>' : '') +
-    (overdue ? '<span class="card-flag hold">' + icon("clock") + escapeText(overdue) + '</span>' : '') +
-    (visit.state === "done" ? '<span class="card-flag handoff">' + icon("arrow") + escapeText(destinationName(order,visit)) + '</span>' : '') +
-    '<span class="card-foot"><span aria-label="' + escapeText(taskSummary) + '">' + icon("task") + completed + '/' + visit.tasks.length + '</span>' +
-    '<span title="' + escapeText(visit.state === "done" ? t("card.handoffTime") : t("card.elapsed")) + '">' + icon("clock") + time + '</span><span class="card-avatar" title="' + escapeText(t("card.lastBy", { name: visit.lastBy })) + '">' + avatar(visit.lastBy) + '</span></span></button>';
+  const target = ' data-order="' + order.id + '" data-visit="' + index + '"';
+  const lane = laneName(visit.state);
+  const quick = permittedCommands(order, visit)[0];
+  const note = visit.state === "done" ? destinationName(order, visit) : visit.state === "hold" ? visit.holds.at(-1)?.reason : "";
+  const label = t("card.open", { id: order.id, vehicle, lane });
+  const open = '<button type="button"' + target + ' class="' + (board ? "repair-card" : "queue-repair") + '" aria-haspopup="dialog" aria-label="' + escapeText(label) + '"' +
+    (board && quick ? ' draggable="true"' : '') + '><strong class="card-title">' + escapeText(vehicle) + '</strong>' +
+    '<span class="queue-meta"><span class="meta">RO-' + order.id + '</span>' + (board ? '' : stageTag(visit.state, lane)) + '</span>' +
+    (note ? '<span class="queue-note">' + (visit.state === "done" ? icon("arrow") : '') + escapeText(note) + '</span>' : '') + '</button>';
+  if (board) return open;
+  if (!quick) return '<li class="queue-row">' + open + '</li>';
+  const action = t("quick." + quick);
+  const handoff = quick === "complete";
+  const button = '<button type="button" class="tr-button queue-action' + (handoff ? ' tr-button--primary' : '') + '"' + target +
+    ' data-quick="' + quick + '" aria-label="' + escapeText(t("board.quick", { action, vehicle, id: order.id })) + '"' +
+    (handoff ? ' aria-haspopup="dialog"' : '') + '>' + escapeText(action) + (handoff ? icon("arrow") : '') + '</button>';
+  return '<li class="queue-row">' + open + button + '</li>';
 }
 function orderTable(entries, emptyText) {
   if (!entries.length) return '<p class="empty-result">' + escapeText(emptyText) + '</p>';
@@ -123,28 +123,37 @@ function orderTable(entries, emptyText) {
 }
 function renderBoard() {
   const entries = orders.flatMap(o => departmentVisits(o, department));
-  const active = entries.filter(e => e.visit.state !== "done").length;
   $("#board-title").textContent = t("board.title", { dept: deptName(department) });
   $("#board-crew").textContent = departments[department].members.join(", ");
   $("#board-duties").innerHTML = Object.keys(shopActivities).filter(key => shopActivities[key].team === department).map(key =>
     '<div><h3>' + escapeText(activityLabel(key)) + '</h3><ul>' + activityTaskList(key) + '</ul></div>').join("");
-  $("#board-summary").textContent = t("board.summary", { active, done: entries.length - active }) + (actor.departments.includes(department) ? "" : t("board.readOnly"));
   $("#mobile-dept").value = department;
   for (const button of document.querySelectorAll("[data-layout]")) button.setAttribute("aria-pressed", String(button.dataset.layout === boardLayout));
-  $(".lane-picker").hidden = boardLayout !== "board";
-  $("#lane-filter").value = mobileLane;
+  $("#lane-filter").value = stageFilter;
   const sort = $("#board-sort").value;
-  const filtered = entries.filter(({ order }) => orderMatches(order, $("#board-search").value));
-  filtered.sort((a, b) => sort === "vehicle" ? vehicleLabel(a.order).localeCompare(vehicleLabel(b.order)) : (sort === "newest" ? -1 : 1) * ((a.visit.ended ?? a.visit.entered) - (b.visit.ended ?? b.visit.entered)));
-  if (boardLayout === "list") {
-    $("#board-content").innerHTML = orderTable(filtered, t("empty.view"));
+  const query = $("#board-search").value.trim();
+  const lanes = laneKeys.filter(key => stageFilter === "all" || key === stageFilter || (stageFilter === "active" && key !== "done"));
+  const filtered = entries.filter(({ order, visit }) => lanes.includes(visit.state) && orderMatches(order, query));
+  const priority = { progress: 0, queued: 1, hold: 2, done: 3 };
+  filtered.sort((a, b) => {
+    if (sort === "vehicle") return vehicleLabel(a.order).localeCompare(vehicleLabel(b.order), lang);
+    if (sort === "work" && a.visit.state !== b.visit.state) return priority[a.visit.state] - priority[b.visit.state];
+    return (sort === "newest" ? -1 : 1) * ((a.visit.ended ?? a.visit.entered) - (b.visit.ended ?? b.visit.entered));
+  });
+  $("#board-summary").textContent = tn("board.count", new Set(filtered.map(entry => entry.order.id)).size) + (actor.departments.includes(department) ? "" : t("board.readOnly"));
+  const filterCount = Number(Boolean(query)) + Number(stageFilter !== "active");
+  $("#filter-label").textContent = filterCount ? t("board.filtered", { n: filterCount }) : t("board.filters");
+  if (compactBoard.matches || boardLayout === "list") {
+    $("#board-content").innerHTML = filtered.length ? '<ul class="vehicle-queue">' + filtered.map(entry => renderQueueItem(entry, false)).join("") + '</ul>' :
+      '<div class="empty-result"><p>' + escapeText(t(filterCount ? "empty.view" : "empty.lane")) + '</p>' +
+      (filterCount ? '<button type="button" class="text-button" id="clear-filters">' + escapeText(t("board.clear")) + '</button>' : '') + '</div>';
     return;
   }
   $("#board-content").innerHTML = '<div class="kanban">' +
-    laneKeys.map(key => {
+    lanes.map(key => {
       const cards = filtered.filter(e => e.visit.state === key);
-      return '<section class="lane" data-lane="' + key + '" data-mobile-visible="' + (mobileLane === "all" || key === mobileLane) + '" aria-label="' + escapeText(laneName(key)) + '"><header class="lane-head"><i class="lane-dot ' + key + '" aria-hidden="true"></i><h2>' + escapeText(laneName(key)) + '</h2><span class="count">' + cards.length + '</span></header><div class="lane-cards">' +
-        (cards.length ? cards.map(renderCard).join("") : '<p class="lane-empty">' + escapeText($("#board-search").value ? t("empty.noMatches") : t("empty.lane")) + '</p>') + '</div></section>';
+      return '<section class="lane" data-lane="' + key + '" aria-label="' + escapeText(laneName(key)) + '"><header class="lane-head"><i class="lane-dot ' + key + '" aria-hidden="true"></i><h2>' + escapeText(laneName(key)) + '</h2><span class="count">' + cards.length + '</span></header><div class="lane-cards">' +
+        (cards.length ? cards.map(entry => renderQueueItem(entry, true)).join("") : '<p class="lane-empty">' + escapeText(query ? t("empty.noMatches") : t("empty.lane")) + '</p>') + '</div></section>';
     }).join("") + '</div>';
 }
 
@@ -219,7 +228,7 @@ function signOutEverywhere(person) {
 
 function buildStaticOptions() {
   $("#mobile-dept").innerHTML = Object.keys(departments).map(key => '<option value="' + key + '">' + escapeText(deptName(key)) + '</option>').join("");
-  $("#lane-filter").innerHTML = '<option value="all">' + escapeText(t("lanes.all")) + '</option>' + laneKeys.map(key => '<option value="' + key + '">' + escapeText(laneName(key)) + '</option>').join("");
+  $("#lane-filter").innerHTML = '<option value="active">' + escapeText(t("board.active")) + '</option><option value="all">' + escapeText(t("lanes.all")) + '</option>' + laneKeys.map(key => '<option value="' + key + '">' + escapeText(laneName(key)) + '</option>').join("");
   const chosen = $("#login-person").value;
   const accountOption = p => '<option value="' + p.id + '">' + escapeText(p.name) + ' · ' + escapeText(p.role === "role.preview" ? p.departments.map(deptName).join(", ") : t(p.role)) + '</option>';
   $("#login-person").innerHTML = '<optgroup label="' + escapeText(t("login.groupDemo")) + '">' + staffAccounts.filter(p => p.intake).map(accountOption).join("") +
@@ -264,7 +273,7 @@ function route(firstLoad = false) {
   }
   screen = actor ? path || "board" : "login";
   if (path === "board" && Object.hasOwn(departments, dept) && department !== dept) {
-    department = dept; mobileLane = "all"; $("#board-search").value = "";
+    department = dept; stageFilter = boardLayout === "board" && !compactBoard.matches ? "all" : "active"; $("#board-search").value = "";
   }
   if (!["login","board","intake","overview"].includes(screen) || (screen === "overview" && !actor?.manage) || (screen === "intake" && !actor?.intake)) {
     screen = actor ? "board" : "login";
@@ -332,6 +341,8 @@ function submitLogin(event) {
   // An employee's saved language follows them to any phone. A first sign-in keeps the language chosen here.
   if (person.lang && person.lang !== lang) setLanguage(person.lang);
   person.lang = lang;
+  boardLayout = "list"; stageFilter = "active"; $("#board-sort").value = "work";
+  $("#queue-options").hidden = true; $("#queue-filter-button").setAttribute("aria-expanded", "false");
   $("#board-search").value = ""; $("#overview-search").value = ""; $("#overview-filter").value = "open";
   department = person.departments.includes("paint") ? "paint" : person.departments[0] || "paint";
   location.hash = person.id === "alex" ? "intake" : "board/" + department;
@@ -368,14 +379,28 @@ $("#login-person").addEventListener("change", prepareLogin);
 $("#login-form").addEventListener("change", e => { if (e.target.name === "method") prepareLogin(); });
 $("#login-form").addEventListener("submit", submitLogin);
 $("#mobile-dept").addEventListener("change", e => { location.hash = "board/" + e.target.value; });
+$("#queue-filter-button").addEventListener("click", e => {
+  const panel = $("#queue-options");
+  panel.hidden = !panel.hidden;
+  e.currentTarget.setAttribute("aria-expanded", String(!panel.hidden));
+});
+compactBoard.addEventListener("change", () => { if (actor && screen === "board") renderBoard(); });
 $("#board-search").addEventListener("input",renderBoard);
 $("#board-sort").addEventListener("change",renderBoard);
 $("#overview-search").addEventListener("input",renderOverview);
 $("#overview-filter").addEventListener("change",renderOverview);
-$("#lane-filter").addEventListener("change", e => { mobileLane = e.target.value; renderBoard(); });
+$("#lane-filter").addEventListener("change", e => { stageFilter = e.target.value; renderBoard(); });
 document.addEventListener("click", event => {
+  if (event.target.closest("#clear-filters")) {
+    $("#board-search").value = ""; stageFilter = "active"; renderBoard(); $("#queue-filter-button").focus(); return;
+  }
   const layout = event.target.closest("[data-layout]");
-  if (layout) { boardLayout = layout.dataset.layout; renderBoard(); }
+  if (layout && boardLayout !== layout.dataset.layout) {
+    boardLayout = layout.dataset.layout;
+    if (boardLayout === "board" && stageFilter === "active") stageFilter = "all";
+    if (boardLayout === "list" && stageFilter === "all") stageFilter = "active";
+    renderBoard();
+  }
   const metric = event.target.closest("[data-filter]");
   if (metric && actor?.manage) { $("#overview-filter").value = metric.dataset.filter; renderOverview(); $("#overview-filter").focus(); }
   const account = event.target.closest("[data-account]");
@@ -398,7 +423,7 @@ document.addEventListener("click", event => {
     return;
   }
   const button = event.target.closest("[data-order]");
-  if (button && actor && !$("#order-dialog").open) openRepair(Number(button.dataset.order), button.dataset.visit, button);
+  if (button && actor && !$("#order-dialog").open) openRepair(Number(button.dataset.order), button.dataset.visit, button, button.dataset.quick);
 });
 $(".tr-skip").addEventListener("click", event => {
   event.preventDefault();

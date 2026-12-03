@@ -6,14 +6,14 @@ Use the [visual style guide](../design/style-guide.html) for rendered examples a
 
 ### Staff workspace prototype
 
-**Proposed interaction design.** Open the [department board](../design/staff-workspace.html#board/paint) to work a sample shift at the Bakersfield shop. Four columns show queued, in-progress, held, and completed visits. The last column keeps this shift’s handoffs visible with their destinations. Each card opens the tasks, stage actions, next destination, and history for that repair order. Initials identify the last employee who updated the visit. Any authorized member of the active department can work it.
+**Proposed interaction design.** The [Paint queue](../design/staff-workspace.html#board/paint) opens with active vehicles in a single list. Each row shows the vehicle, RO, stage and its available action. Work in progress comes first. Choose **Hand off**, check the destination and confirm. Starting or resuming takes one tap. Tap the vehicle name for holds, the checklist and repair details. Any authorized member of the active department can work the visit.
 
 | Screen | Try it |
 | --- | --- |
 | [Staff sign-in](../design/staff-workspace.html#login) | Choose **English** or **Español**, then a department preview or a fictional privileged role. Tony can demonstrate both Frame and Bodywork. Maya demonstrates management, release review and either sign-in method. Alex demonstrates phone-only intake. All identifiers and the displayed code are for the demo. |
 | Account panel | Select your name at the bottom of the rail, or **Account** on a phone. Change your screen language, review signed-in devices, sign out on this phone, or **Sign out of all devices**. |
-| [Vehicle intake](../design/staff-workspace.html#intake) | Use **Fill sample** twice, adding each car to the list. Assign one a workflow and leave the other waiting. Set the customer’s language and open **Read the consent script** to see the script in that language. Edit the list, then check in both vehicles. Each gets a separate order, contact record, language, consent choice, and workflow revision. |
-| [Department board](../design/staff-workspace.html#board/paint) | Open a card to start work, check tasks, document a hold, resume, or confirm a handoff. Desktop drag and drop offers the same permitted transitions. On a phone, use the department and stage selectors or switch to the list. |
+| [Vehicle intake](../design/staff-workspace.html#intake) | Enter VIN, name and phone. Open **Contact, workflow & text permission** to add email, choose the customer’s language, read the consent script or assign a route. Each car in the check-in list gets its own order. |
+| [Department queue](../design/staff-workspace.html#board/paint) | On a phone, tap the department heading to switch queues. **Filters** contains search, stage, sort and the team reference. Choose **Handed off** for completed visits this shift. On desktop, **Filters → Board** opens the stage columns and drag actions. |
 | [Admin overview](../design/staff-workspace.html#overview) | Inspect workload, filter for holds, overdue work or release reviews, and open an order to act. On RO-2137, try **Pass with minor correction**. RO-2136 shows a completed one. A failed review can be routed to a new department visit. Open **Staff access** to sign an employee out of all devices or disable an account. |
 
 **English and Spanish.** Every label, status, action and system history entry switches with the employee’s language, including department names and task checklists. Job descriptions, hold reasons and notes stay as staff wrote them. The Spanish text is an AI draft awaiting Trends approval ([OP-16](open-questions.md)). It lives in `staff/i18n.js` and `staff/shop-catalog.js`.
@@ -41,7 +41,7 @@ For a submitted queue action, announce the pending state and prevent a second su
 
 ## Integration
 
-Import [globals.css](../../src/styles/globals.css) once from the future Next.js root layout and put `trends-ui` on the document body. It imports the [tokens](../../src/styles/tokens.css) and [components](../../src/styles/components.css), registers local fonts, and defines focus, keyboard skip navigation, and reduced-motion behavior. Static pages can link the same stylesheet directly. The visual guide opens from disk.
+The Next.js root layout imports the global stylesheet once and sets `trends-ui` on the document body. The stylesheet imports the shared tokens and components, registers local fonts, and defines focus, keyboard skip navigation and reduced-motion behavior. Static pages can link it directly. The visual guide opens from disk. [Root layout](../../src/app/layout.tsx) · [Global styles](../../src/styles/globals.css)
 
 ```tsx
 // src/app/layout.tsx

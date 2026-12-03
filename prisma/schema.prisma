@@ -1,0 +1,155 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Lifecycle {
+  AWAITING_WORKFLOW
+  IN_PRODUCTION
+  AWAITING_FINAL_RELEASE
+  READY_FOR_PICKUP
+  DELIVERED
+}
+
+enum VisitState {
+  UPCOMING
+  QUEUED
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+}
+
+enum StageAction {
+  START
+  COMPLETE
+}
+
+model Shop {
+  id          String        @id
+  name        String
+  staff       Staff[]
+  departments Department[]
+  orders      RepairOrder[]
+}
+
+model Staff {
+  id          String       @id
+  shopId      String
+  name        String
+  locale      String       @default("en")
+  enabled     Boolean      @default(true)
+  shop        Shop         @relation(fields: [shopId], references: [id])
+  memberships Membership[]
+  sessions    StaffSession[]
+  trialCodes  TrialCode[]
+  events      StageEvent[]
+  notices     AssignmentNotice[]
+  @@unique([shopId, id])
+}
+
+model StaffSession {
+  digest    String    @id
+  staffId   String
+  staff     Staff     @relation(fields: [staffId], references: [id])
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  @@index([staffId])
+}
+
+model TrialCode {
+  digest    String    @id
+  staffId   String
+  staff     Staff     @relation(fields: [staffId], references: [id])
+  expiresAt DateTime  @db.Timestamptz(3)
+  usedAt    DateTime? @db.Timestamptz(3)
+}
+
+model Department {
+  id            String       @id
+  shopId        String
+  nameEn        String
+  nameEs        String
+  requiresPartsCheck Boolean @default(false)
+  shop          Shop         @relation(fields: [shopId], references: [id])
+  memberships   Membership[]
+  visits        StageVisit[]
+  @@unique([shopId, id])
+}
+
+model Membership {
+  shopId       String
+  staffId      String
+  departmentId String
+  staff        Staff      @relation(fields: [shopId, staffId], references: [shopId, id])
+  department   Department @relation(fields: [shopId, departmentId], references: [shopId, id])
+  @@id([staffId, departmentId])
+  @@index([departmentId])
+}
+
+model RepairOrder {
+  id        String       @id @default(uuid())
+  shopId    String
+  number    Int
+  vehicle   String
+  lifecycle Lifecycle    @default(AWAITING_WORKFLOW)
+  version   Int          @default(0)
+  shop      Shop         @relation(fields: [shopId], references: [id])
+  visits    StageVisit[]
+  @@unique([shopId, number])
+  @@unique([shopId, id])
+}
+
+model StageVisit {
+  id           String    @id @default(uuid())
+  shopId       String
+  orderId      String
+  departmentId String
+  position     Int
+  state        VisitState @default(UPCOMING)
+  enteredAt    DateTime?  @db.Timestamptz(3)
+  startedAt    DateTime?  @db.Timestamptz(3)
+  completedAt  DateTime?  @db.Timestamptz(3)
+  order        RepairOrder @relation(fields: [shopId, orderId], references: [shopId, id])
+  department   Department  @relation(fields: [shopId, departmentId], references: [shopId, id])
+  events       StageEvent[] @relation("SourceVisit")
+  results      StageEvent[] @relation("ResultVisit")
+  @@unique([orderId, position])
+  @@unique([orderId, id])
+  @@index([departmentId, state])
+}
+
+// One successful command receipt is also the immutable stage audit event.
+model StageEvent {
+  id              String       @id @default(uuid())
+  orderId         String
+  visitId         String
+  actorId         String
+  commandKey      String       @db.Uuid
+  action          StageAction
+  expectedVersion Int
+  officeClear     Boolean
+  resultVersion   Int
+  resultVisitId   String?
+  resultLifecycle Lifecycle
+  createdAt       DateTime     @default(now()) @db.Timestamptz(3)
+  actor           Staff        @relation(fields: [actorId], references: [id])
+  visit           StageVisit   @relation("SourceVisit", fields: [orderId, visitId], references: [orderId, id])
+  resultVisit     StageVisit?  @relation("ResultVisit", fields: [orderId, resultVisitId], references: [orderId, id])
+  notices         AssignmentNotice[]
+  @@unique([actorId, commandKey])
+  @@unique([visitId, action])
+}
+
+model AssignmentNotice {
+  eventId     String
+  staffId     String
+  event       StageEvent @relation(fields: [eventId], references: [id])
+  staff       Staff      @relation(fields: [staffId], references: [id])
+  publishedAt DateTime?  @db.Timestamptz(3)
+  suppressedAt DateTime? @db.Timestamptz(3)
+  @@id([eventId, staffId])
+}
