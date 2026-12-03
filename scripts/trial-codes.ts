@@ -4,8 +4,11 @@ import { issueTrialCode } from '../src/server/session';
 import { demoShop } from './trial-fixture';
 
 try {
-  for (const id of ['ava', 'sam', 'luz']) {
-    const person = await database().staff.findUniqueOrThrow({ where: { id: demoShop + '-' + id } });
+  const ids = process.argv.slice(2);
+  const people = await database().staff.findMany({ where: {
+    shopId: demoShop, enabled: true, ...(ids.length ? { id: { in: ids } } : {}),
+  }, orderBy: { name: 'asc' } });
+  for (const person of people) {
     console.log(person.name + ': ' + await issueTrialCode(person.id));
   }
   console.log('Each code signs in once and expires in 30 minutes.');

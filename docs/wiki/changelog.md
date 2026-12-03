@@ -2,6 +2,10 @@
 
 This log records decisions about the specification. Release of the software and completion of the shop trial are tracked separately.
 
+## 2026-12-02 · Manager enrollment and mobile intake
+
+- Added individually attributed staff enrollment, explicit desk access and three-field intake in English and Spanish. A matching open VIN requires a separate manager permission and a recorded reason. The bilingual staging run passed 19 unit tests, 12 database tests and four browser tests. Phone and email verification and consent evidence remain open. [Phase 2 status](build-plan.md#testing-practices-adopted-from-onyx) · [Try the flow](local-development.md#try-manager-enrollment-and-intake)
+
 ## 2026-12-02 · Phase 2 populated database upgrade
 
 - Added optional VIN storage for legacy repair orders and separated web, worker and migration database permissions. Rehearsed the migration against a copy of local staging augmented with five repair states. Six orders, eight visits and six events survived the upgrade. A restricted web session handed off a repair and the restricted worker published its notice. [Test and operating instructions](local-development.md#rehearse-a-populated-database-upgrade)

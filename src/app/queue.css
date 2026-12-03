@@ -7,6 +7,12 @@
 .shop-shell h1 { margin: 1.5rem 0 .25rem; }
 .shop-shell h2 { font-size: 1.65rem; margin: 1.4rem 0 .4rem; }
 .shop-login { display: grid; gap: 1rem; max-width: 25rem; margin-top: 1.25rem; }
+.desk-shell { max-width: 30rem; padding-top: 1rem; }
+.desk-nav { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }
+.desk-form fieldset { min-width: 0; border: 1px solid var(--tr-rule); padding: .75rem; }
+.desk-choice, .desk-form summary, .desk-shell > a { display: flex; align-items: center; gap: .75rem; min-height: 3rem; }
+.desk-form summary { cursor: pointer; text-decoration: underline; }
+.desk-form details .tr-field { margin: .5rem 0; }
 .vehicle-row { align-items: flex-start; padding: 1rem; background: var(--tr-surface); border: 1px solid var(--tr-rule); border-radius: var(--tr-radius-panel); margin: .5rem 0; }
 .vehicle-row h3 { margin: 0; font: 700 1.1rem var(--tr-font-ui); }
 .vehicle-row p, .staff-name { color: var(--tr-secondary); }

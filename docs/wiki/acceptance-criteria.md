@@ -10,6 +10,8 @@ Follow order A from three-field intake through *Bodywork → Paint*, a hold, a f
 
 ### AT-01
 
+On a 320px screen in English and Spanish, enter an invalid VIN and correct it. Expect a localized error, focus on VIN, retained customer details and a numbered confirmation. Submit the same open VIN concurrently and verify one new repair. Retrying the successful submission returns its original number. A delivered vehicle may return on a fresh order.
+
 **Three-field intake and open-VIN review.** Save a valid VIN, name, and phone with no workflow, photo, or consent. Expect a unique repair order in Awaiting Workflow, an empty order-owned route, and no department assignment or invitation. Repeat with recorded verbal consent and verify that the permitted invitation can be queued immediately. Try a VIN already on an open order. The desk sees a review prompt, and only an authorized manager can approve a separate open order with a reason. Enter a known car already in production using the launch procedure. Verify its observed current stage, explicit invitation choice, and unknown earlier times. [FR-01](foundational-requirements.md#fr-01)
 
 Omit email, then repeat with a valid optional email. Both intakes succeed with a valid required phone. Missing phone fails even with a valid email. An invalid nonblank email gets a field error. An older order with no email still opens, routes, and supports the existing eligible SMS flow. Adding an email to the repair does not create a verified sign-in identifier.
@@ -27,6 +29,8 @@ Exercise a short path and a path through separate R&I Disassembly and Reassembly
 **Two distinct state machines.** Follow A through Awaiting Workflow, In Production, Awaiting Final Release, Ready for Pickup, and Delivered. Verify one active occurrence while in production and none in the other lifecycle states. Hold an in-progress visit and try to complete it. It stays held, the order stays In Production, and the next queue stays empty. Resume restores its prior state. Actual pickup requires a ready order and its own recorded action. [FR-03](foundational-requirements.md#fr-03)
 
 ### AT-04
+
+Using independent manager and employee sessions, approve one employee with a department and desk access. Verify the manager’s identity on the enrollment and the employee’s identity on the intake. Department membership alone grants neither enrollment nor desk access. Repeat in Spanish. A revoked manager session must fail a repeated approval.
 
 **Department access and individual attribution.** Have one Bodywork worker start the stage and another authorized Bodywork worker finish it. Verify both individual actors on the corresponding events. Have a Paint worker try to update Bodywork before handoff and a Bodywork-only worker try to update Paint after handoff, including via a direct request. Both attempts must leave the order unchanged. Remove a user's membership during a live session and verify the next write enforces the removal. [FR-04](foundational-requirements.md#fr-04)
 

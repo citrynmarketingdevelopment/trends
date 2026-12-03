@@ -48,6 +48,10 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
       <button className="tr-button tr-button--primary">{t('enter')}</button>
     </form> : <p>{t('closed')}</p>)}
     {staff && <p className="staff-name">{staff.name}</p>}
+    {staff && (staff.canIntake || staff.canEnroll) && <nav className="desk-nav">
+      {staff.canIntake && <a className="tr-button" href="/desk/intake">{t('intake')}</a>}
+      {staff.canEnroll && <a className="tr-button" href="/desk/enroll">{t('enroll')}</a>}
+    </nav>}
     {memberships.map(({ department }) => <section key={department.id} aria-label={deptName(department)}>
       <h2>{deptName(department)}</h2>
       {!department.visits.length && <p>{t('empty')}</p>}

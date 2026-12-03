@@ -23,6 +23,8 @@ export async function removeFixture(shopId: string) {
     await tx.assignmentNotice.deleteMany({ where: { staff: { shopId } } });
     await tx.stageEvent.deleteMany({ where: { actor: { shopId } } });
     await tx.stageVisit.deleteMany({ where: { shopId } });
+    await tx.intakeRecord.deleteMany({ where: { shopId } });
+    await tx.staffEnrollment.deleteMany({ where: { shopId } });
     await tx.repairOrder.deleteMany({ where: { shopId } });
     await tx.membership.deleteMany({ where: { shopId } });
     await tx.trialCode.deleteMany({ where: { staff: { shopId } } });

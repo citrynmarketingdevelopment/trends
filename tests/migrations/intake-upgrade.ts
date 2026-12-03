@@ -10,6 +10,7 @@ import pg from 'pg';
 import { database } from '../../src/server/db';
 import { digest, redeemTrialCode } from '../../src/server/session';
 import { transitionStage } from '../../src/server/commands/transition-stage';
+import { submitOffice } from '../../src/server/commands/office';
 
 const source = new URL(process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL || '');
 assert.ok(['local', 'staging'].includes(process.env.APP_ENV || '') && ['localhost','127.0.0.1','[::1]'].includes(source.hostname),
@@ -92,6 +93,19 @@ try {
   assert.ok(issued.staff.enabled && issued.usedAt === null && issued.expiresAt.getTime() > Date.now(), 'Invalid trial fixture: ' + issued.expiresAt.toISOString());
   const session = await redeemTrialCode(code);
   assert.ok(session);
+  await owner.query('UPDATE "Staff" SET "canEnroll"=true,"canIntake"=true WHERE id=$1', ['upgrade-ava']);
+  const form = new FormData();
+  for (const [key,value] of Object.entries({ commandKey: randomUUID(), name: 'Synthetic employee',
+    phone: '6615550100', department: 'upgrade-detail' })) form.set(key, value);
+  assert.deepEqual(await submitOffice(digest(session), 'enroll', form), { enrolled: 'Synthetic employee' });
+  const approved = await owner.query('SELECT "staffId" FROM "StaffEnrollment" WHERE "actorId"=$1', ['upgrade-ava']);
+  assert.equal(approved.rowCount, 1);
+  form.set('commandKey', randomUUID());
+  form.set('vin', '1HGCM82633A004352');
+  assert.deepEqual(await submitOffice(digest(session), 'intake', form), { number: 16 });
+  await assert.rejects(worker.client.query('SELECT phone FROM "IntakeRecord"'), { code: '42501' });
+  await assert.rejects(worker.client.query('SELECT phone FROM "StaffEnrollment"'), { code: '42501' });
+  await assert.rejects(web.client.query('UPDATE "Staff" SET "canEnroll"=true WHERE false'), { code: '42501' });
   const applied = await transitionStage(digest(session), { orderId:'upgrade-active', visitId:'active-p',
     action:'COMPLETE', commandKey:randomUUID(), expectedVersion:1, officeClear:false });
   assert.equal(applied.status, 'applied');
@@ -103,7 +117,10 @@ try {
   try {
     for (let i = 0; i < 100; i++) {
       const result = await owner.query('SELECT "staffId" FROM "AssignmentNotice" WHERE "eventId"=$1 AND "publishedAt" IS NOT NULL', [applied.receipt.id]);
-      if (result.rowCount) { assert.deepEqual(result.rows, [{ staffId:'upgrade-luz' }]); break; }
+      if (result.rowCount) {
+        assert.deepEqual(result.rows.map(row => row.staffId).sort(), ['upgrade-luz', approved.rows[0].staffId].sort());
+        break;
+      }
       assert.ok(i < 99 && runner.exitCode === null, 'Worker did not publish the handoff');
       await delay(100);
     }

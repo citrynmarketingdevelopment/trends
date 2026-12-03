@@ -42,6 +42,12 @@ model Staff {
   name        String
   locale      String       @default("en")
   enabled     Boolean      @default(true)
+  canEnroll   Boolean      @default(false)
+  canIntake   Boolean      @default(false)
+  canApproveDuplicate Boolean @default(false)
+  enrollment  StaffEnrollment? @relation("Enrollee")
+  approvals   StaffEnrollment[] @relation("Approver")
+  intakes     IntakeRecord[]
   shop        Shop         @relation(fields: [shopId], references: [id])
   memberships Membership[]
   sessions    StaffSession[]
@@ -100,6 +106,7 @@ model RepairOrder {
   version   Int          @default(0)
   shop      Shop         @relation(fields: [shopId], references: [id])
   visits    StageVisit[]
+  intake    IntakeRecord?
   @@unique([shopId, number])
   @@unique([shopId, id])
 }
@@ -153,4 +160,39 @@ model AssignmentNotice {
   publishedAt DateTime?  @db.Timestamptz(3)
   suppressedAt DateTime? @db.Timestamptz(3)
   @@id([eventId, staffId])
+}
+
+model StaffEnrollment {
+  staffId     String @id
+  shopId      String
+  actorId     String
+  phone       String
+  email       String?
+  commandKey  String @db.Uuid
+  fingerprint String
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  staff       Staff @relation("Enrollee", fields: [shopId, staffId], references: [shopId, id])
+  actor       Staff @relation("Approver", fields: [shopId, actorId], references: [shopId, id])
+  @@unique([shopId, staffId])
+  @@unique([shopId, phone])
+  @@unique([shopId, email])
+  @@unique([actorId, commandKey])
+}
+
+model IntakeRecord {
+  orderId     String @id
+  shopId      String
+  actorId     String
+  name        String
+  phone       String
+  email       String?
+  language    String?
+  duplicateReason String?
+  commandKey  String @db.Uuid
+  fingerprint String
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  order       RepairOrder @relation(fields: [shopId, orderId], references: [shopId, id])
+  actor       Staff @relation(fields: [shopId, actorId], references: [shopId, id])
+  @@unique([shopId, orderId])
+  @@unique([actorId, commandKey])
 }

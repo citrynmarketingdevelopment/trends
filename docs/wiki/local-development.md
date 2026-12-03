@@ -19,6 +19,12 @@ pnpm trial:codes
 3. Start the application with `pnpm dev` in one terminal and `pnpm worker` in another. Open the origin in your settings. In two independent browser profiles, sign in as Ava and Sam with the terminal-issued codes. Both work Paint. Sam and Luz receive Detail assignments. Luz opens the Spanish queue. Codes expire in 30 minutes and are consumed on first use. `pnpm trial:codes` issues fresh ones. Seeding again preserves completed work.
 4. Open RO-2142 on both Paint screens and expand **Hand off** before confirming on either. One confirmation sends the vehicle to Detail. The other sees the current queue and a conflict. A worker publishes one in-app notice per eligible recipient. Signing out revokes the database session.
 
+## Try manager enrollment and intake
+
+1. Run `pnpm trial:codes` in the staged checkout. Sign in as Mara Diaz, the synthetic manager. Use **Enroll staff** to enter a fictional employee name and phone, select departments and optionally grant **Can check in vehicles**. Under **Optional details**, choose the employee’s language. Select **Approve enrollment** to save the employee and the manager’s approval together.
+2. Run `pnpm trial:codes` again. Use the new employee’s code in a second browser profile. Employees with intake permission see **Check in a vehicle** or **Registrar un vehículo**. Enter a synthetic 17-character VIN, customer name and phone. The confirmation gives the repair order number. The order waits for workflow assignment.
+3. Try the same VIN again. Only a manager with duplicate-review permission can approve another open order by recording a reason. An employee’s phone or email is contact information until verified. This trial uses operator-issued codes. Production phone and email verification, consent capture and invitations are still scheduled.
+
 ## Run tests
 
 ```sh
@@ -62,7 +68,9 @@ pnpm db:generate
 
 Run the build, migration, worker and tests from that snapshot. The original checkout records its location in `.runtime/staging-path.txt`. Use a new snapshot for a new release.
 
-**Restart this milestone after a Windows reboot.** From the original checkout, start the existing staging cluster with the commands below. Then open two terminals in the recorded staging directory and run `pnpm start --hostname 127.0.0.1 --port 3218` and `pnpm worker`. From that directory, `pnpm trial:codes` issues fresh codes for the seeded staff.
+The Phase 2 Windows staging snapshot has separate, operator-local runtime settings. From that snapshot, start the web process with `node --env-file=.runtime/web.env node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3218` and the worker with `node --env-file=.runtime/worker.env --import tsx src/worker/main.ts`. Use the checkout’s administrative settings for seeding, tests and migrations. Keep these settings and database backups outside Git.
+
+**Restart this milestone after a Windows reboot.** From the original checkout, start the existing staging cluster with the commands below. Then open two terminals in the recorded staging directory and use the per-process commands above. From that directory, `pnpm trial:codes` issues fresh codes for enabled staff in the demo shop.
 
 ```powershell
 $pgBin = 'C:/Program Files/PostgreSQL/16/bin'

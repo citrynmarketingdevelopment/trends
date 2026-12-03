@@ -5,6 +5,9 @@ GRANT USAGE ON SCHEMA public TO :"web_role", :"worker_role";
 GRANT SELECT ON "Staff","Membership","StaffSession","TrialCode","Department","RepairOrder",
   "StageVisit","StageEvent","AssignmentNotice" TO :"web_role";
 GRANT INSERT ON "StaffSession","StageEvent","AssignmentNotice" TO :"web_role";
+GRANT INSERT (id,"shopId",name,locale,"canIntake") ON "Staff" TO :"web_role";
+GRANT INSERT ON "Membership","RepairOrder","StaffEnrollment","IntakeRecord" TO :"web_role";
+GRANT SELECT ON "StaffEnrollment","IntakeRecord" TO :"web_role";
 GRANT UPDATE ("usedAt") ON "TrialCode" TO :"web_role";
 GRANT UPDATE ("revokedAt") ON "StaffSession" TO :"web_role";
 GRANT UPDATE (locale) ON "Staff" TO :"web_role";
