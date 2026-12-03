@@ -31,10 +31,9 @@ export async function transitionStage(sessionDigest: string, input: StageInput):
         where: { id: input.visitId, orderId: order.id }, include: { department: true },
       });
       if (!visit) return { status: 'denied' };
-      const members = await tx.$queryRaw<{ staffId: string }[]>`
-        SELECT "staffId" FROM "Membership"
-        WHERE "staffId" = ${staff.id} AND "departmentId" = ${visit.departmentId} FOR SHARE`;
-      if (!members.length) return { status: 'denied' };
+      const [membership] = await tx.$queryRaw<{ allowed: boolean }[]>`
+        SELECT public.lock_stage_membership(${staff.id}, ${visit.departmentId}) AS allowed`;
+      if (!membership.allowed) return { status: 'denied' };
       const prior = await tx.stageEvent.findUnique({
         where: { actorId_commandKey: { actorId: staff.id, commandKey: input.commandKey } },
       });
@@ -70,8 +69,7 @@ export async function transitionStage(sessionDigest: string, input: StageInput):
           where: { departmentId: next.departmentId, staff: { enabled: true } }, select: { staffId: true },
         });
         await tx.assignmentNotice.createMany({ data: recipients.map(({staffId}) => ({ eventId: event.id, staffId })) });
-        await tx.$queryRaw`SELECT id::text FROM graphile_worker.add_job('publish_assignment',
-          json_build_object('eventId', ${event.id}::text), job_key := ${'assignment:' + event.id}::text)`;
+        await tx.$executeRaw`SELECT public.enqueue_assignment(${event.id})`;
       }
       return { status: 'applied', receipt: receipt(event) };
     }, { isolationLevel: 'ReadCommitted' });

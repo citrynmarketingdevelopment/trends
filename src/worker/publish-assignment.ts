@@ -2,10 +2,9 @@ import type { PrismaClient } from '@prisma/client';
 
 export async function publishAssignment(db: PrismaClient, eventId: string) {
   await db.$transaction(async tx => {
-    const orders = await tx.$queryRaw<{ id: string }[]>`
-      SELECT o.id FROM "RepairOrder" o JOIN "StageEvent" e ON e."orderId" = o.id
-      WHERE e.id = ${eventId} FOR SHARE OF o`;
-    if (!orders.length) return;
+    const [order] = await tx.$queryRaw<{ found: boolean }[]>`
+      SELECT public.lock_assignment_order(${eventId}) AS found`;
+    if (!order.found) return;
     const event = await tx.stageEvent.findUniqueOrThrow({ where: { id: eventId }, include: { resultVisit: true } });
     const visit = event.resultVisit;
     const pending = { eventId, publishedAt: null, suppressedAt: null };

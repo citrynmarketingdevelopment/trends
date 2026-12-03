@@ -96,6 +96,8 @@ In a disposable database, give two synthetic shops the same visible RO number an
 
 ### AT-14
 
+Before deploying a schema change, take a populated copy of the preceding release. Compare each repair’s lifecycle, version, ordered visits, departments and complete handoff receipts after migration. Exercise a subsequent handoff and background publication with separate runtime logins. Verify both lack schema creation and audit deletion privileges. [Populated upgrade test](../../tests/migrations/intake-upgrade.ts)
+
 **Recovery, deployment, and background jobs.** Simulate a worker restart after a committed handoff and a provider timeout with an uncertain send outcome. Recover the queued work, verify the order did not advance again, and verify ambiguous sends are reconciled before retry. Repeat a delivery callback and confirm the notification history remains consistent. In an isolated environment, restore a database backup and associated private media, verify a known order, attachment, permission, audit event, and queue entry, and measure the recovery point and recovery time. Rehearse the deployment rollback or forward recovery procedure and verify restored queues cannot resend historical texts during the drill. Record evidence against approved recovery targets or identify the targets still pending approval. [FR-14](foundational-requirements.md#fr-14) · [Production operations](production-operations.md)
 
 ### AT-15

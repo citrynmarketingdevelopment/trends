@@ -2,6 +2,14 @@
 
 This log records decisions about the specification. Release of the software and completion of the shop trial are tracked separately.
 
+## 2026-12-02 · Phase 2 populated database upgrade
+
+- Added optional VIN storage for legacy repair orders and separated web, worker and migration database permissions. Rehearsed the migration against a copy of local staging augmented with five repair states. Six orders, eight visits and six events survived the upgrade. A restricted web session handed off a repair and the restricted worker published its notice. [Test and operating instructions](local-development.md#rehearse-a-populated-database-upgrade)
+
+## 2026-12-02 · Verification practices from Onyx
+
+- Adopted a shared build-and-test command, a dependency advisory check, same-number repair isolation across shops, trial sign-in environment tests and a browser receipt identifying the winning employee and eligible recipients. The plan schedules restricted-role, populated migration, mobile accessibility, provider and restore checks with their features. [Verification plan and results](build-plan.md#testing-practices-adopted-from-onyx)
+
 ## 2026-12-02 · First persistent handoff
 
 - Locked the command layer, job runner, private photo store, sign-in providers, server stack, translations and test tools. Postmark handles email codes. The build plan assigns requirements, tests, finish lines and approvals to seven phases. [Decisions](architecture-decisions.md) · [Build plan](build-plan.md)

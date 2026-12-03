@@ -37,6 +37,16 @@ Run `pnpm audit --audit-level high` with registry access to reproduce the CI dep
 
 ## Rehearse the release locally
 
+### Rehearse a populated database upgrade
+
+Run `pnpm db:generate` and `pnpm test:migration` on a local PostgreSQL 16 cluster using a disposable-cluster administrator who can create databases and roles. CI repeats this exercise. The test installs the first committed schema, records it in Prisma, inserts five old-format repairs, then runs the real Prisma and Graphile migrations and runtime grants. The five fixtures cover unrouted, in progress, queued after handoff, held and awaiting final release. Legacy VINs remain unknown until collected.
+
+For an existing **synthetic Phase 1** staging database, set `APP_ENV=staging` and `DIRECT_DATABASE_URL` to its local URL. Put PostgreSQL 16 client tools on PATH or set `PG_BIN` to their directory. Run `pnpm test:migration --from-staging`. The test dumps and restores staging into a new database, adds the five cases, and inventories every vehicle. It compares full visit and audit rows including IDs, department, timestamps, actor and command receipts. Only after comparison does a web login complete a handoff and a worker login deliver the notice. The rehearsal cleans up its database, logins and dump.
+
+**Server roles.** Provision distinct unprivileged LOGIN roles for web and worker, with no role memberships, object ownership or database/schema creation rights. Set `WEB_DATABASE_ROLE` and `WORKER_DATABASE_ROLE` to those names. Set `DATABASE_URL` to the web login, `WORKER_DATABASE_URL` to the worker’s direct login and `DIRECT_DATABASE_URL` to the migration owner. The migration service applies the runtime grants after Graphile installs its schema. Each server process receives its own connection settings. Recheck the Graphile table grants when changing its version. [Runtime grants](../../scripts/runtime-grants.sql)
+
+### Start local staging
+
 Use a separate `.env` and database for the staging checkout. Set `APP_ENV=staging`, point both database URLs at the isolated database, and use `APP_ORIGIN=http://127.0.0.1:3218`. For Docker, give this checkout a separate Compose project name and an available `POSTGRES_PORT`. The verified Windows staging instance uses native PostgreSQL 16 on port 55432. A developer running Docker alongside it can choose 55433 and adjust both URLs.
 
 Run the setup commands, then `pnpm build`, `pnpm start --hostname 127.0.0.1 --port 3218` and `pnpm worker`. Check `/api/health` and run `pnpm test:e2e` against that origin. Keep trial codes in an operator’s terminal or a user-private local file. They are enabled only in local and staging environments.

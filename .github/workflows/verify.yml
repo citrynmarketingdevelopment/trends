@@ -27,13 +27,15 @@ jobs:
         run: |
           cp .env.example .env
           docker compose up -d --wait db
-          APP_HOST=localhost docker compose -f compose.server.yaml config --quiet
+          APP_HOST=localhost WEB_DATABASE_ROLE=web WORKER_DATABASE_ROLE=worker WORKER_DATABASE_URL=postgresql://worker@localhost/trends docker compose -f compose.server.yaml config --quiet
           docker run --rm -e APP_HOST=localhost -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
           pnpm db:generate
           pnpm db:migrate
           pnpm db:seed
       - name: Run the same build and database checks as local development
         run: pnpm check
+      - name: Rehearse the populated Phase 1 upgrade with runtime logins
+        run: pnpm test:migration
       - name: Exercise the built app with the worker running
         run: |
           pnpm exec playwright install --with-deps chromium

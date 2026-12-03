@@ -18,6 +18,8 @@ The public frontend will link customers to the tracker on this app’s separatel
 
 ## Find a task
 
+**Phase 2 migration verification.** The intake VIN migration passed against an isolated copy of populated staging. Each vehicle kept its version, queue and individually attributed history. Run `pnpm test:migration` to repeat the Phase 1 upgrade with disposable data and the web and worker database roles. [Setup and staging-copy commands](docs/wiki/local-development.md#rehearse-a-populated-database-upgrade)
+
 | If you are… | Start here |
 | --- | --- |
 | Checking in a car, attaching a jacket photo, calling a customer back, or recording pickup | [Shop procedures](docs/wiki/shop-procedures.md) |

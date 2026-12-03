@@ -95,6 +95,7 @@ model RepairOrder {
   shopId    String
   number    Int
   vehicle   String
+  vin       String?
   lifecycle Lifecycle    @default(AWAITING_WORKFLOW)
   version   Int          @default(0)
   shop      Shop         @relation(fields: [shopId], references: [id])

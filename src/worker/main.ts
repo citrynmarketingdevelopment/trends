@@ -3,7 +3,8 @@ import { run } from 'graphile-worker';
 import { connectDatabase } from '../server/db';
 import { publishAssignment } from './publish-assignment';
 
-const connectionString = process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL;
+const connectionString = process.env.WORKER_DATABASE_URL || (['local', 'staging'].includes(process.env.APP_ENV ?? '')
+  ? process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL : undefined);
 const db = connectDatabase(connectionString);
 const runner = await run({
   connectionString,
