@@ -5,6 +5,7 @@ import { digest } from '../session';
 import { checkPhone, sendPhone, type Locale } from '../sign-in-providers';
 import { dummyHash, hashPassword, matchesPassword, validPassword } from '../password';
 import { phoneNumber } from './office-input';
+import { openRecovery, pendingRecovery } from './lost-phone';
 
 const minute = 60_000;
 export type PasswordPurpose = 'setup' | 'reset';
@@ -16,8 +17,17 @@ function challengePurpose(purpose: PasswordPurpose) {
 async function accountForPhone(tx: Prisma.TransactionClient, phone: string) {
   const accounts = await tx.staffEnrollment.findMany({ where: { phone }, take: 2,
     select: { staffId: true, phoneVerifiedAt: true, staff: { select: { enabled: true } },
-      password: { select: { staffId: true } } } });
-  return accounts.length === 1 && accounts[0].staff.enabled ? accounts[0] : null;
+      password: { select: { staffId: true } }, phoneRecoveries: { where: openRecovery, take: 1, select: { id:true } } } });
+  return accounts.length === 1 && accounts[0].staff.enabled && !accounts[0].phoneRecoveries.length ? accounts[0] : null;
+}
+
+async function replacementAccount(tx: Prisma.TransactionClient, phone: string) {
+  const approval = await pendingRecovery(tx, phone);
+  if (!approval) return null;
+  const current = await tx.staffEnrollment.findFirst({where:{staffId:approval.staffId,phone:approval.oldPhone,
+    phoneVerifiedAt:{not:null},staff:{enabled:true},password:{isNot:null}},select:{staffId:true}});
+  if (!current || await tx.staffEnrollment.count({where:{phone}})) return null;
+  return approval;
 }
 
 async function lockAccount(tx: Prisma.TransactionClient, staffId: string) {
@@ -43,17 +53,19 @@ export async function requestPasswordCode(identifier: string, locale: Locale, pu
   const db = database();
   const reserved = await db.$transaction(async tx => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'staff-code:' + phone}, 0))`;
-    const account = await accountForPhone(tx, phone);
-    if (!account || !eligible(account, purpose)) return false;
+    const replacement = purpose === 'reset' ? await replacementAccount(tx, phone) : null;
+    const account = replacement ? null : await accountForPhone(tx, phone);
+    const staffId = replacement?.staffId ?? (eligible(account, purpose) ? account?.staffId : null);
+    if (!staffId) return false;
     const now = Date.now();
-    const scope = { staffId: account.staffId, channel: 'phone' };
+    const scope = { staffId, channel: 'phone' };
     const recent = await tx.staffSignInChallenge.findMany({ where: { ...scope, createdAt: { gt: new Date(now - 10 * minute) } },
       select: { createdAt: true }, orderBy: { createdAt: 'desc' }, take: 5 });
     if (recent.length >= 5 || (recent[0] && recent[0].createdAt.getTime() > now - minute)) return false;
     await tx.staffSignInChallenge.updateMany({ where: { ...scope, OR: [{ usedAt: null }, { setupDigest: { not: null } }] },
       data: { usedAt: new Date(now), setupDigest: null } });
     await tx.staffSignInChallenge.create({ data: { ...scope, id, destination: phone, ...challengePurpose(purpose),
-      expiresAt: new Date(now + 10 * minute) } });
+      recoveryId: replacement?.id, expiresAt: new Date(Math.min(now + 10 * minute, replacement?.expiresAt.getTime() ?? Infinity)) } });
     return true;
   });
   if (reserved) {
@@ -80,14 +92,19 @@ export async function verifyPasswordCode(id: string, code: string, purpose: Pass
   try { if (!await checkPhone(challenge.providerId!, code)) return null; } catch { return null; }
   return db.$transaction(async tx => {
     await lockAccount(tx, challenge.staffId);
-    const account = await accountForPhone(tx, challenge.destination);
-    if (!eligible(account, purpose) || account?.staffId !== challenge.staffId) return null;
+    if (challenge.recoveryId) {
+      const approval = await replacementAccount(tx, challenge.destination);
+      if (approval?.id !== challenge.recoveryId || approval.staffId !== challenge.staffId) return null;
+    } else {
+      const account = await accountForPhone(tx, challenge.destination);
+      if (!eligible(account, purpose) || account?.staffId !== challenge.staffId) return null;
+    }
     const proof = randomBytes(32).toString('base64url');
     const now = new Date();
     const claimed = await tx.staffSignInChallenge.updateMany({ where: { ...available, expiresAt: { gt: now } },
       data: { usedAt: now, setupDigest: digest(proof) } });
     if (!claimed.count) return null;
-    if (purpose === 'setup') await tx.staffEnrollment.update({ where: { staffId: account.staffId }, data: { phoneVerifiedAt: now } });
+    if (purpose === 'setup') await tx.staffEnrollment.update({ where: { staffId: challenge.staffId }, data: { phoneVerifiedAt: now } });
     return proof;
   });
 }
@@ -101,6 +118,20 @@ export async function saveVerifiedPassword(proof: string, password: string, purp
   if (!challenge) return null;
   const hash = await hashPassword(password);
   return db.$transaction(async tx => {
+    if (challenge.recoveryId) {
+      const {staffId,destination,recoveryId} = challenge;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'staff-code:' + destination}, 0))`;
+      await lockAccount(tx, staffId);
+      const [result] = await tx.$queryRaw<{changed:boolean}[]>`
+        SELECT replace_verified_staff_phone(${challenge.id}::uuid,${setupDigest}) AS changed`;
+      if (!result.changed) return null;
+      // The contact-change triggers retired the previous password, sessions and proof.
+      const now = new Date();
+      await tx.staffEnrollment.update({where:{staffId},data:{phoneVerifiedAt:now}});
+      await tx.staffPassword.create({data:{staffId,hash}});
+      await tx.staffPhoneRecovery.update({where:{id:recoveryId},data:{completedAt:now}});
+      return createSession(tx, staffId);
+    }
     await lockAccount(tx, challenge.staffId);
     const account = await accountForPhone(tx, challenge.destination);
     if (!account?.phoneVerifiedAt || account.staffId !== challenge.staffId || !eligible(account, purpose)) return null;

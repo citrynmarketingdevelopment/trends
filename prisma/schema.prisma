@@ -47,6 +47,7 @@ model Staff {
   canApproveDuplicate Boolean @default(false)
   enrollment  StaffEnrollment? @relation("Enrollee")
   approvals   StaffEnrollment[] @relation("Approver")
+  recoveryApprovals StaffPhoneRecovery[]
   intakes     IntakeRecord[]
   shop        Shop         @relation(fields: [shopId], references: [id])
   memberships Membership[]
@@ -163,6 +164,7 @@ model AssignmentNotice {
 }
 
 model StaffEnrollment {
+  phoneRecoveries StaffPhoneRecovery[]
   password StaffPassword?
   challenges StaffSignInChallenge[]
   phoneVerifiedAt DateTime? @db.Timestamptz(3)
@@ -184,6 +186,8 @@ model StaffEnrollment {
 }
 
 model StaffSignInChallenge {
+  recoveryId String? @db.Uuid
+  recovery StaffPhoneRecovery? @relation(fields: [recoveryId], references: [id])
   passwordSetup Boolean @default(false)
   passwordReset Boolean @default(false)
   setupDigest String? @unique
@@ -200,6 +204,23 @@ model StaffSignInChallenge {
   usedAt          DateTime? @db.Timestamptz(3)
   enrollment      StaffEnrollment @relation(fields: [staffId], references: [staffId], onDelete: Cascade)
   @@index([staffId, channel, createdAt])
+}
+
+model StaffPhoneRecovery {
+  id String @id @db.Uuid
+  shopId String
+  staffId String
+  managerId String
+  oldPhone String
+  newPhone String
+  approvedAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  supersededAt DateTime? @db.Timestamptz(3)
+  completedAt DateTime? @db.Timestamptz(3)
+  enrollment StaffEnrollment @relation(fields: [shopId, staffId], references: [shopId, staffId], onDelete: Cascade)
+  manager Staff @relation(fields: [shopId, managerId], references: [shopId, id])
+  challenges StaffSignInChallenge[]
+  @@index([newPhone, expiresAt])
 }
 
 model StaffPassword {

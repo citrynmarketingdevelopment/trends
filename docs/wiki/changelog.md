@@ -2,6 +2,10 @@
 
 This log records decisions about the specification. Release of the software and completion of the shop trial are tracked separately.
 
+## 2026-12-03 · Manager-approved lost-phone recovery
+
+- Added an audited manager approval, immediate sign-out of old devices and a verified replacement-phone and password flow. The employee retains their staff identity, memberships and permissions. [Phase 2 plan](build-plan.md) · [Staging walkthrough](local-development.md#test-staff-codes)
+
 ## 2026-12-03 · Staff password recovery
 
 - Added SMS password resets for staff who can receive texts at their verified number. Saving a new password ends earlier sessions. Bilingual staging coverage includes expired and reused codes. [Phase 2 plan](build-plan.md)

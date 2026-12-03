@@ -30,6 +30,8 @@ Exercise a short path and a path through separate R&I Disassembly and Reassembly
 
 ### AT-04
 
+With three independent sessions, sign in on the original phone, approve a replacement as a same-shop manager, then recover on the new phone. Check immediate sign-out on the old phone, verification at the approved replacement, a new password, the same staff ID and normal sign-in afterward. Repeat in English and Spanish. Reject a different shop’s manager, an occupied number, an expired or superseded approval and reused proof.
+
 In English and Spanish, open **Forgot password?** with an active, verified staff phone. Submit an expired code, then request a fresh code and replace the password. Replay the successful code and verify rejection. The previous device must lose access on its next request, the old password must fail and the new one must open the same queue. A setup code cannot authorize a reset.
 
 In English and Spanish, activate an approved phone by SMS, set a password and open the department queue. Sign out and return with the phone and password. Expect one SMS challenge across both sessions. Expired codes, replayed setup proofs, wrong passwords and disabled accounts must fail. Concurrent password creation can issue only one first session.

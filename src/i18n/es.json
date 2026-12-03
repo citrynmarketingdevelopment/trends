@@ -1,4 +1,13 @@
 {
+  "lostPhone": "Recuperar acceso por teléfono perdido",
+  "replacementPhone": "Número de teléfono nuevo",
+  "chooseEmployee": "Elige a un empleado",
+  "recoveryIdentity": "Verifiqué en persona la identidad del empleado y su número nuevo.",
+  "approveLostPhone": "Aprobar y cerrar las sesiones anteriores",
+  "recoveryApproved": "Solicitud aprobada. En el teléfono nuevo, elige «¿Olvidaste tu contraseña?» e ingresa el número nuevo en los próximos 30 minutos.",
+  "recoveryNumberTaken": "Ese número ya está en uso. Revisa el número nuevo.",
+  "recoveryInvalid": "Revisa el empleado y el número e inténtalo de nuevo.",
+  "noRecoveryStaff": "No hay empleados con cuentas activadas disponibles.",
   "forgotPassword": "¿Olvidaste tu contraseña?",
   "resetPassword": "Restablecer contraseña",
   "resetPrompt": "Si puedes recuperar tu cuenta con este número, recibirás un mensaje.",

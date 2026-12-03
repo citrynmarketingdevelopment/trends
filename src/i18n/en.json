@@ -1,4 +1,13 @@
 {
+  "lostPhone": "Lost phone recovery",
+  "replacementPhone": "New phone number",
+  "chooseEmployee": "Choose an employee",
+  "recoveryIdentity": "I verified this employee’s identity and new number in person.",
+  "approveLostPhone": "Approve and sign out old devices",
+  "recoveryApproved": "Approved. On the new phone, choose “Forgot password?” and enter the new number within 30 minutes.",
+  "recoveryNumberTaken": "That number is already in use. Check the new number.",
+  "recoveryInvalid": "Check the employee and phone number and try again.",
+  "noRecoveryStaff": "No activated employees are available.",
   "forgotPassword": "Forgot password?",
   "resetPassword": "Reset your password",
   "resetPrompt": "If this number is eligible for recovery, you’ll receive a text.",

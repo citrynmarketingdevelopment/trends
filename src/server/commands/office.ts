@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { database } from '../db';
+import { pendingRecovery } from './lost-phone';
 import { officeInput, type OfficeResult } from './office-input';
 
 export async function submitOffice(session: string, kind: 'intake' | 'enroll', form: FormData): Promise<OfficeResult> {
@@ -26,7 +27,7 @@ export async function submitOffice(session: string, kind: 'intake' | 'enroll', f
       const matches = await tx.staffEnrollment.count({ where: { OR: [
         { phone: input.phone }, ...(input.email ? [{ shopId, email: input.email }] : []),
       ] } });
-      if (matches) return { error:'contactExists' };
+      if (matches || await pendingRecovery(tx, input.phone)) return { error:'contactExists' };
       const staffId = randomUUID();
       await tx.$executeRaw`INSERT INTO "Staff"(id,"shopId",name,locale,"canIntake")
         VALUES(${staffId},${shopId},${input.name},${input.language || 'en'},${input.canIntake})`;
