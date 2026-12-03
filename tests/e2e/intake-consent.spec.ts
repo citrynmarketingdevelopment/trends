@@ -62,7 +62,9 @@ for (const locale of ['en','es'] as const) {
       expect(url.origin).toBe(new URL(page.url()).origin);
       expect(url.pathname).toBe('/tracker/invite');
       expect(url.searchParams.get('lang')).toBe(locale);
-      expect(receipt).toEqual({id:grantedId,to:phone,body:inviteText[locale].replace('{link}',url.href)});
+      const sent = await db.trackerInvite.findUniqueOrThrow({where:{orderId:grantedId}});
+      expect(sent.providerId).toMatch(/^[a-f0-9]{24}$/);
+      expect(receipt).toEqual({id:grantedId,to:phone,providerId:sent.providerId,body:inviteText[locale].replace('{link}',url.href)});
       const guest = await customer.newPage();
       await guest.goto(url.href);
       await expect(guest.getByRole('status')).toHaveText(t.inviteRecognized);

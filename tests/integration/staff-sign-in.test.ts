@@ -10,9 +10,12 @@ const db = database();
 const phone = '+16615550188';
 const password = 'long synthetic password';
 let shop: Awaited<ReturnType<typeof fixture>>;
+let deliveredCode: string;
 beforeEach(async () => {
-  vi.spyOn(providers,'sendPhone').mockResolvedValue('fixture-sid');
-  vi.spyOn(providers,'checkPhone').mockImplementation(async (sid,code)=>sid==='fixture-sid' && code==='123456');
+  vi.spyOn(providers,'sendPhone').mockImplementation(async (_phone, code) => {
+    deliveredCode = code;
+    return 'signal-house-fixture';
+  });
   shop = await fixture();
   await db.staffEnrollment.create({ data:{staffId:shop.ava,shopId:shop.shopId,actorId:shop.shopId+'-mara',
     phone,commandKey:randomUUID(),fingerprint:'fixture'} });
@@ -20,7 +23,7 @@ beforeEach(async () => {
 afterEach(async () => { vi.restoreAllMocks(); await removeFixture(shop.shopId); });
 const request = () => requestPasswordCode(phone,'en','setup');
 async function setupProof() {
-  const proof = await verifyPasswordCode(await request(),'123456','setup');
+  const proof = await verifyPasswordCode(await request(),deliveredCode,'setup');
   expect(proof).toBeTruthy();
   return proof!;
 }
@@ -41,17 +44,20 @@ it('limits sends and guesses, and rejects expired or legacy sign-in challenges',
   await Promise.all([request(),request()]);
   expect(providers.sendPhone).toHaveBeenCalledTimes(1);
   const {id}=await db.staffSignInChallenge.findFirstOrThrow({where:{staffId:shop.ava}});
-  for (let i=0;i<5;i++) expect(await verifyPasswordCode(id,'000000','setup')).toBeNull();
-  expect(await verifyPasswordCode(id,'123456','setup')).toBeNull();
+  const saved = await db.staffSignInChallenge.findUniqueOrThrow({where:{id}});
+  expect(saved.codeDigest).toMatch(/^[a-f0-9]{64}$/);
+  expect(saved.providerId).toBe('signal-house-fixture');
+  for (let i=0;i<5;i++) expect(await verifyPasswordCode(id,deliveredCode === '000000' ? '000001' : '000000','setup')).toBeNull();
+  expect(await verifyPasswordCode(id,deliveredCode,'setup')).toBeNull();
   await db.staffSignInChallenge.update({where:{id},data:{attempts:0,expiresAt:new Date(0)}});
-  expect(await verifyPasswordCode(id,'123456','setup')).toBeNull();
+  expect(await verifyPasswordCode(id,deliveredCode,'setup')).toBeNull();
   await db.staffSignInChallenge.update({where:{id},data:{passwordSetup:false,expiresAt:new Date(Date.now()+60000)}});
-  expect(await verifyPasswordCode(id,'123456','setup')).toBeNull();
+  expect(await verifyPasswordCode(id,deliveredCode,'setup')).toBeNull();
 });
 
 it('consumes one verification and one password setup, including concurrent submissions',async () => {
   const id=await request();
-  const proofs=await Promise.all([verifyPasswordCode(id,'123456','setup'),verifyPasswordCode(id,'123456','setup')]);
+  const proofs=await Promise.all([verifyPasswordCode(id,deliveredCode,'setup'),verifyPasswordCode(id,deliveredCode,'setup')]);
   expect(proofs.filter(Boolean)).toHaveLength(1);
   const proof=proofs.find(Boolean)!;
   expect(await saveVerifiedPassword(proof,'short','setup')).toBeNull();
@@ -61,6 +67,17 @@ it('consumes one verification and one password setup, including concurrent submi
   await db.staffSignInChallenge.update({where:{id},data:{createdAt:new Date(0)}});
   await request();
   expect(providers.sendPhone).toHaveBeenCalledTimes(1);
+});
+
+it('requires a new code for legacy pending challenges and retires a failed send', async () => {
+  const old = await request();
+  await db.staffSignInChallenge.update({where:{id:old},data:{codeDigest:null,createdAt:new Date(0)}});
+  expect(await verifyPasswordCode(old,deliveredCode,'setup')).toBeNull();
+  vi.mocked(providers.sendPhone).mockRejectedValueOnce(new Error('Provider unavailable'));
+  const failed = await request();
+  expect(await db.staffSignInChallenge.findUniqueOrThrow({where:{id:failed}})).toMatchObject({
+    usedAt:expect.any(Date),providerId:null});
+  expect(await verifyPasswordCode(failed,deliveredCode,'setup')).toBeNull();
 });
 
 it('limits password guesses, rechecks disability, and invalidates credentials after a phone change',async () => {
@@ -95,8 +112,8 @@ it('reserves recovery for active, verified password accounts and binds each proo
   await saveVerifiedPassword(setup,password,'setup');
   await db.staffSignInChallenge.updateMany({where:{staffId:shop.ava},data:{createdAt:new Date(0)}});
   const id = await requestReset();
-  expect(await verifyPasswordCode(id,'123456','setup')).toBeNull();
-  const proof = await verifyPasswordCode(id,'123456','reset');
+  expect(await verifyPasswordCode(id,deliveredCode,'setup')).toBeNull();
+  const proof = await verifyPasswordCode(id,deliveredCode,'reset');
   expect(proof).toBeTruthy();
   expect(await saveVerifiedPassword(proof!,password,'setup')).toBeNull();
   await db.staff.update({where:{id:shop.ava},data:{enabled:false}});
@@ -113,14 +130,14 @@ it('atomically consumes one recovery proof, clears the lockout and revokes previ
   await db.staffSignInChallenge.updateMany({where:{staffId:shop.ava},data:{createdAt:new Date(0)}});
   await db.staffPassword.update({where:{staffId:shop.ava},data:{failures:5,windowStart:new Date()}});
   const id = await requestPasswordCode(phone,'es','reset');
-  const proof = await verifyPasswordCode(id,'123456','reset');
+  const proof = await verifyPasswordCode(id,deliveredCode,'reset');
   expect(proof).toBeTruthy();
   const replacement = 'replacement staff passphrase';
   const results = await Promise.all([1,2].map(() => saveVerifiedPassword(proof!,replacement,'reset')));
   expect(results.filter(Boolean)).toHaveLength(1);
   expect(await db.staffSession.count({where:{staffId:shop.ava,revokedAt:null}})).toBe(1);
   expect(await db.staffSession.count({where:{staffId:shop.ava,revokedAt:{not:null}}})).toBe(2);
-  expect(await verifyPasswordCode(id,'123456','reset')).toBeNull();
+  expect(await verifyPasswordCode(id,deliveredCode,'reset')).toBeNull();
   expect(await signInWithPassword(phone,password)).toBeNull();
   expect(await signInWithPassword(phone,replacement)).toBeTruthy();
 });

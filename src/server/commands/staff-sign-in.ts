@@ -1,8 +1,8 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import type { Prisma } from '@prisma/client';
 import { database } from '../db';
 import { digest } from '../session';
-import { checkPhone, sendPhone, type Locale } from '../sign-in-providers';
+import { codeDigest, matchesCode, sendPhone, type Locale } from '../sign-in-providers';
 import { dummyHash, hashPassword, matchesPassword, validPassword } from '../password';
 import { phoneNumber } from './office-input';
 import { openRecovery, pendingRecovery } from './lost-phone';
@@ -64,13 +64,14 @@ export async function requestPasswordCode(identifier: string, locale: Locale, pu
     if (recent.length >= 5 || (recent[0] && recent[0].createdAt.getTime() > now - minute)) return false;
     await tx.staffSignInChallenge.updateMany({ where: { ...scope, OR: [{ usedAt: null }, { setupDigest: { not: null } }] },
       data: { usedAt: new Date(now), setupDigest: null } });
-    await tx.staffSignInChallenge.create({ data: { ...scope, id, destination: phone, ...challengePurpose(purpose),
+    const code = randomInt(1_000_000).toString().padStart(6, '0');
+    await tx.staffSignInChallenge.create({ data: { ...scope, id, destination: phone, codeDigest:codeDigest(id, code), ...challengePurpose(purpose),
       recoveryId: replacement?.id, expiresAt: new Date(Math.min(now + 10 * minute, replacement?.expiresAt.getTime() ?? Infinity)) } });
-    return true;
+    return code;
   });
   if (reserved) {
     try {
-      const providerId = await sendPhone(phone, locale);
+      const providerId = await sendPhone(phone, reserved, locale, id);
       await db.staffSignInChallenge.updateMany({ where: { id, usedAt: null }, data: { providerId } });
     } catch {
       await db.staffSignInChallenge.update({ where: { id }, data: { usedAt: new Date() } });
@@ -84,12 +85,13 @@ export async function verifyPasswordCode(id: string, code: string, purpose: Pass
   if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id) || !/^\d{6}$/.test(code)) return null;
   const db = database();
   if (purpose !== 'setup' && purpose !== 'reset') return null;
-  const available = { id, ...challengePurpose(purpose), channel: 'phone', usedAt: null, providerId: { not: null } };
+  const available = { id, ...challengePurpose(purpose), channel: 'phone', usedAt: null,
+    providerId: { not: null }, codeDigest: { not: null } };
   const attempt = await db.staffSignInChallenge.updateMany({ where: { ...available, attempts: { lt: 5 }, expiresAt: { gt: new Date() } },
     data: { attempts: { increment: 1 } } });
   if (!attempt.count) return null;
   const challenge = await db.staffSignInChallenge.findUniqueOrThrow({ where: { id } });
-  try { if (!await checkPhone(challenge.providerId!, code)) return null; } catch { return null; }
+  if (!challenge.codeDigest || !matchesCode(id, code, challenge.codeDigest)) return null;
   return db.$transaction(async tx => {
     await lockAccount(tx, challenge.staffId);
     if (challenge.recoveryId) {

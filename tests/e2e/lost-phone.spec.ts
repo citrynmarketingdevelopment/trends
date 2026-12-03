@@ -56,7 +56,7 @@ for (const locale of ['en','es'] as const) {
       await fresh.getByRole('button',{name:t.textCode}).click();
       await expect(fresh.getByText(t.resetPrompt)).toBeVisible();
       const message = JSON.parse(await readFile(inbox,'utf8'));
-      expect(message.locale).toBe(locale);
+      expect(message).toMatchObject({to:newPhone, providerId:expect.stringMatching(/^[a-f0-9]{24}$/), body:t.codeBody.replace('{code}',message.code)});
       await fresh.getByLabel(t.sixDigitCode).fill(message.code);
       await fresh.getByRole('button',{name:t.confirmCode}).click();
       await fresh.getByLabel(t.newPassword).fill(newPassword);

@@ -10,7 +10,7 @@ GRANT INSERT ON "Membership","RepairOrder","StaffEnrollment","IntakeRecord" TO :
 GRANT SELECT ON "StaffEnrollment","IntakeRecord" TO :"web_role";
 GRANT EXECUTE ON FUNCTION enqueue_tracker_invite(text) TO :"web_role";
 GRANT SELECT ON "TrackerInvite" TO :"web_role", :"worker_role";
-GRANT UPDATE ("sentAt","suppressedAt","tokenDigest") ON "TrackerInvite" TO :"worker_role";
+GRANT UPDATE ("sentAt","suppressedAt","tokenDigest","attemptedAt","refusedAt","providerId") ON "TrackerInvite" TO :"worker_role";
 GRANT EXECUTE ON FUNCTION tracker_invite_recipient(text) TO :"worker_role";
 GRANT UPDATE ("phoneVerifiedAt","emailVerifiedAt") ON "StaffEnrollment" TO :"web_role";
 GRANT SELECT, INSERT ON "StaffSignInChallenge" TO :"web_role";

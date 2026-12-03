@@ -44,7 +44,7 @@ for (const locale of ['en','es'] as const) {
         await expect(page.getByText(t.resetPrompt)).toBeVisible();
         const message = JSON.parse(await readFile(inbox,'utf8'));
         await rm(inbox);
-        expect(message.locale).toBe(locale);
+        expect(message).toMatchObject({to:phone, providerId:expect.stringMatching(/^[a-f0-9]{24}$/), body:t.codeBody.replace('{code}',message.code)});
         return String(message.code);
       };
       const enter = async (code:string) => {

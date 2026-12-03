@@ -18,9 +18,8 @@ services:
       APP_ORIGIN: ${APP_ORIGIN:?Set the app origin}
       DATABASE_URL: ${DATABASE_URL:?Set the web runtime URL}
       SIGN_IN_CODE_KEY: ${SIGN_IN_CODE_KEY:?Set a private random sign-in code key}
-      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
-      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
-      TWILIO_VERIFY_SERVICE_SID: ${TWILIO_VERIFY_SERVICE_SID:-}
+      SIGNAL_HOUSE_API_KEY: ${SIGNAL_HOUSE_API_KEY:-}
+      SIGNAL_HOUSE_FROM: ${SIGNAL_HOUSE_FROM:-}
       POSTMARK_SERVER_TOKEN: ${POSTMARK_SERVER_TOKEN:-}
       POSTMARK_FROM: ${POSTMARK_FROM:-}
     restart: unless-stopped
@@ -36,6 +35,10 @@ services:
     environment:
       APP_ENV: production
       WORKER_DATABASE_URL: ${WORKER_DATABASE_URL:?Set the direct worker runtime URL}
+      APP_ORIGIN: ${APP_ORIGIN:?Set the app origin}
+      TRACKER_INVITE_KEY: ${TRACKER_INVITE_KEY:?Set a private random tracker invitation key}
+      SIGNAL_HOUSE_API_KEY: ${SIGNAL_HOUSE_API_KEY:-}
+      SIGNAL_HOUSE_FROM: ${SIGNAL_HOUSE_FROM:-}
     command: ["pnpm", "worker"]
     restart: unless-stopped
     depends_on:

@@ -14,9 +14,12 @@ const newPhone = '+16615550182';
 const password = 'synthetic password for old phone';
 let shop: Awaited<ReturnType<typeof fixture>>;
 let manager: string;
+let deliveredCode: string;
 beforeEach(async () => {
-  vi.spyOn(sms,'sendPhone').mockResolvedValue('VE-test');
-  vi.spyOn(sms,'checkPhone').mockImplementation(async (_,code) => code === '123456');
+  vi.spyOn(sms,'sendPhone').mockImplementation(async (_phone, code) => {
+    deliveredCode = code;
+    return 'signal-house-fixture';
+  });
   shop = await fixture();
   manager = await staffSession(shop.shopId + '-mara');
   await db.staffEnrollment.create({data:{staffId:shop.ava,shopId:shop.shopId,actorId:shop.shopId+'-mara',
@@ -69,7 +72,7 @@ it('blocks expired and superseded approvals and preserves the old binding until 
   expect(await approveLostPhone(manager,first)).toBe('approved');
   expect(await db.staffPhoneRecovery.count({where:{staffId:shop.ava}})).toBe(1);
   const challenge = await requestPasswordCode(newPhone,'en','reset');
-  const proof = await verifyPasswordCode(challenge,'123456','reset');
+  const proof = await verifyPasswordCode(challenge,deliveredCode,'reset');
   expect(proof).toBeTruthy();
   const second = approval('+16615550183');
   await approveLostPhone(manager,second);
@@ -86,11 +89,11 @@ it('changes the phone and password once and records the approving manager on the
   await approveLostPhone(manager,approval());
   expect(await db.staffSession.count({where:{staffId:shop.ava,revokedAt:null}})).toBe(0);
   const id = await requestPasswordCode(newPhone,'es','reset');
-  const proof = await verifyPasswordCode(id,'123456','reset');
+  const proof = await verifyPasswordCode(id,deliveredCode,'reset');
   const replacement = 'synthetic replacement passphrase';
   const results = await Promise.all([1,2].map(()=>saveVerifiedPassword(proof!,replacement,'reset')));
   expect(results.filter(Boolean)).toHaveLength(1);
-  expect(await verifyPasswordCode(id,'123456','reset')).toBeNull();
+  expect(await verifyPasswordCode(id,deliveredCode,'reset')).toBeNull();
   expect(await signInWithPassword(oldPhone,password)).toBeNull();
   expect(await signInWithPassword(newPhone,password)).toBeNull();
   expect(await signInWithPassword(newPhone,replacement)).toBeTruthy();

@@ -196,7 +196,7 @@ model StaffSignInChallenge {
   channel         String
   destination     String
   bindingSession  String?
-  emailDigest     String?
+  codeDigest      String? @map("emailDigest")
   providerId      String?
   attempts        Int @default(0)
   createdAt       DateTime @default(now()) @db.Timestamptz(3)
@@ -256,6 +256,9 @@ model IntakeRecord {
 }
 
 model TrackerInvite {
+  attemptedAt DateTime? @db.Timestamptz(3)
+  providerId String?
+  refusedAt DateTime? @db.Timestamptz(3)
   orderId String @id
   intake IntakeRecord @relation(fields: [orderId], references: [orderId], onDelete: Cascade)
   expiresAt DateTime @db.Timestamptz(3)

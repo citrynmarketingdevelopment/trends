@@ -18,7 +18,7 @@ export async function setupOnPhone(page: Page, phone: string, locale: 'en' | 'es
   const path = '.runtime/sign-in-inbox/' + createHash('sha256').update(phone).digest('hex') + '.json';
   const message = JSON.parse(await readFile(path,'utf8'));
   await rm(path);
-  expect(message.locale).toBe(locale);
+  expect(message).toMatchObject({to:phone, providerId:expect.stringMatching(/^[a-f0-9]{24}$/), body:t.codeBody.replace('{code}',message.code)});
   await page.getByLabel(t.sixDigitCode).fill(message.code);
   await page.getByRole('button', {name:t.confirmCode}).click();
   await page.getByLabel(t.newPassword).fill(testPassphrase);

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { submitOffice } from '../../src/server/commands/office';
 import { database } from '../../src/server/db';
 import { consentScript, consentVersion } from '../../src/i18n/intake-consent';
@@ -21,6 +21,42 @@ describe('manager enrollment and desk intake', () => {
     manager = await staffSession(shop.shopId + '-mara');
   });
   afterEach(async () => { await removeFixture(shop.shopId); });
+
+  it.each(['timeout','refusal','rate limit'] as const)('handles a Signal House %s without duplicating an invitation', async outcome => {
+    const db = database();
+    const phone = '6615550192';
+    // Build an affirmative fixture with no scheduled worker so the test controls each dispatch.
+    await submitOffice(manager, 'intake', form({phone}));
+    const {orderId} = await db.intakeRecord.findFirstOrThrow({where:{shopId:shop.shopId}});
+    await db.intakeRecord.update({where:{orderId},data:{smsGranted:true,smsRespondent:'Ana Ruiz',
+      smsScriptLanguage:'en',smsScriptVersion:consentVersion,smsScriptText:consentScript.en}});
+    await db.trackerInvite.create({data:{orderId,expiresAt:new Date(Date.now()+60_000)}});
+    const fetchSms = vi.spyOn(globalThis,'fetch');
+    try {
+      if (outcome === 'refusal') {
+        fetchSms.mockResolvedValue(Response.json({enqueuedCount:0,insertedMessages:[{_id:'refused',status:'FAILED'}]}));
+        await sendTrackerInvite(db,orderId);
+        await sendTrackerInvite(db,orderId);
+        expect(await db.trackerInvite.findUniqueOrThrow({where:{orderId}})).toMatchObject({
+          sentAt:null,refusedAt:expect.any(Date),providerId:'refused'});
+      } else if (outcome === 'timeout') {
+        fetchSms.mockRejectedValue(new Error('Timeout'));
+        await expect(sendTrackerInvite(db,orderId)).rejects.toThrow('Timeout');
+        await expect(sendTrackerInvite(db,orderId)).rejects.toThrow('Reconcile');
+        expect(await db.trackerInvite.findUniqueOrThrow({where:{orderId}})).toMatchObject({
+          attemptedAt:expect.any(Date), sentAt:null, providerId:null});
+      } else {
+        fetchSms.mockResolvedValueOnce(new Response(null,{status:429}));
+        await expect(sendTrackerInvite(db,orderId)).rejects.toThrow();
+        fetchSms.mockResolvedValueOnce(Response.json({insertedMessages:[
+          {_id:'accepted',status:'ENQUEUED',recipientPhoneNumber:'16615550192'}]}));
+        await sendTrackerInvite(db,orderId);
+        expect(await db.trackerInvite.findUniqueOrThrow({where:{orderId}})).toMatchObject({
+          sentAt:expect.any(Date),providerId:'accepted'});
+      }
+      expect(fetchSms).toHaveBeenCalledTimes(outcome === 'rate limit' ? 2 : 1);
+    } finally { fetchSms.mockRestore(); }
+  });
 
   it('commits one invite for concurrent affirmative submissions and preserves who answered and who collected it', async () => {
     const request = form({smsDecision:'yes', smsScriptLanguage:'es', smsScriptVersion:consentVersion,
