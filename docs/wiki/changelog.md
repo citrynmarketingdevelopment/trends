@@ -2,6 +2,14 @@
 
 This log records decisions about the specification. Release of the software and completion of the shop trial are tracked separately.
 
+## 2026-12-03 · Returning customer sign-in
+
+- Added bilingual customer sign-in with verified text or email codes, separate customer sessions and device sign-out. The local seed supplies a synthetic account with both verified identifiers. [Staging walkthrough](local-development.md#try-returning-customer-sign-in) · [Phase 2 plan](build-plan.md)
+
+## 2026-12-03 · SMTP.com verification email
+
+- Adopted the SMTP.com API settings and sender used by trends-frontend for verification emails. The staging simulator covers English and Spanish email submissions. [Email setup and tests](local-development.md#test-verification-email)
+
 ## 2026-12-03 · Signal House verification and invitations
 
 - Switched staff activation, password recovery and consented tracker invites to Signal House. Trends verifies its own expiring staff codes. The worker records accepted or refused invitations and holds uncertain submissions for reconciliation. [Staging setup](local-development.md#test-staff-codes) · [Phase 2 plan](build-plan.md)

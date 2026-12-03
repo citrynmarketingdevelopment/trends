@@ -105,6 +105,9 @@ try {
   assert.deepEqual(await submitOffice(digest(session), 'intake', form), { number: 16 });
   await assert.rejects(worker.client.query('SELECT phone FROM "IntakeRecord"'), { code: '42501' });
   await assert.rejects(worker.client.query('SELECT phone FROM "StaffEnrollment"'), { code: '42501' });
+  await assert.rejects(worker.client.query('SELECT "verifiedEmail" FROM "CustomerAccount"'), { code: '42501' });
+  await assert.rejects(web.client.query('UPDATE "CustomerAccount" SET "verifiedEmail"=NULL WHERE false'), { code: '42501' });
+  assert.equal((await web.client.query('SELECT count(*)::int AS n FROM "CustomerAccount"')).rows[0].n, 0);
   await assert.rejects(web.client.query('UPDATE "Staff" SET "canEnroll"=true WHERE false'), { code: '42501' });
   const applied = await transitionStage(digest(session), { orderId:'upgrade-active', visitId:'active-p',
     action:'COMPLETE', commandKey:randomUUID(), expectedVersion:1, officeClear:false });

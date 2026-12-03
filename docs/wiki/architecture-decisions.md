@@ -32,12 +32,12 @@ The [December 1 management update](shop-departments-and-staff.md) establishes th
 
 ## Build decisions locked on 2026-12-02
 
-This build adopts the stack in one pass. AD-12 through AD-15 replace the previous candidate list. Engineering selected Postmark from the two approved email options. The evidence column tracks implementation and rollout.
+This build adopts the stack in one pass. AD-12 through AD-15 replace the previous candidate list. The evidence column tracks implementation and rollout.
 
 | ID | Locked choice | Evidence engineering must deliver |
 | --- | --- | --- |
 | AD-12 | Docker Compose runs the web app, migration job and worker. Caddy terminates HTTPS on the DigitalOcean server. Use isolated local staging for the first handoff milestone. Production uses the private Managed PostgreSQL connection under AD-18. | Health check, reviewed migrations, TLS, rollout and rollback rehearsal. |
-| AD-13 | Signal House delivers application-issued phone codes and consented tracker invitations. Postmark delivers application-issued, expiring email codes over HTTPS. Store revocable sessions in PostgreSQL. | Trends verifies the challenge-bound code digest and enforces expiry, attempt limits and one-time consumption. Controlled handset delivery is a launch check. Both customer identifiers resolve to one customer account. Exercise one-time use, throttling, reassignment, device revocation and desk-assisted recovery. |
+| AD-13 | Signal House delivers application-issued phone codes and consented tracker invitations. The web app submits expiring email codes to the SMTP.com HTTPS API using the same sending channel and authenticated sender as trends-frontend. Store revocable sessions in PostgreSQL. | Trends verifies the challenge-bound code digest and enforces expiry, attempt limits and one-time consumption. Controlled handset delivery is a launch check. Both customer identifiers resolve to one customer account. Exercise one-time use, throttling, reassignment, device revocation and desk-assisted recovery. |
 | AD-14 | Store original eligible photos and derived images in private DigitalOcean Spaces. Authorize each read and record the publication decision on the order. | Demonstrate private upload, compressed MMS import, jacket isolation and restoration of objects with their database records. Determine backup retention with OP-07/08. |
 | AD-15 | Run graphile-worker against a direct PostgreSQL connection. Add a keyed job within the business transaction. Use unique per-event recipient records for delivery. | Competing handoffs, worker restart, replay, suppression and reconciliation of uncertain external sends. |
 | AD-21 | Next.js App Router Server Actions call shared TypeScript commands. The server derives the actor from the session or verified staff conversation. Worker and webhook adapters use the same business rules. | One stage occurrence, receipt, audit event and assignment set across racing callers. |

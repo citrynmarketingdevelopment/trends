@@ -25,23 +25,35 @@ export function matchesCode(id: string, code: string, expected: string) {
     timingSafeEqual(Buffer.from(codeDigest(id, code), 'hex'), Buffer.from(expected, 'hex'));
 }
 
-export async function sendPhone(to: string, code: string, locale: Locale, challengeId: string) {
+export async function sendPhone(to: string, code: string, locale: Locale, challengeId: string, audience: 'staff'|'customer' = 'staff') {
   const strings = locale === 'es' ? es : en;
-  return signalHouseSender()(to, strings.codeBody.replace('{code}', code), 'staff-' + challengeId);
+  return signalHouseSender()(to, strings.codeBody.replace('{code}', code), audience + '-' + challengeId);
 }
 
-export async function sendEmail(to: string, code: string, locale: Locale) {
+export async function sendEmail(to: string, code: string, locale: Locale): Promise<string> {
   const mock = simulatedDelivery();
   const strings = locale === 'es' ? es : en;
-  const response = await fetch((mock ? 'http://127.0.0.1:43317' : 'https://api.postmarkapp.com') + '/email', {
-    method: 'POST', redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(5000),
-    headers: { 'Content-Type':'application/json', Accept:'application/json',
-      'X-Postmark-Server-Token': mock ? 'simulation' : required('POSTMARK_SERVER_TOKEN') },
-    body: JSON.stringify({ From: mock ? 'staff@example.test' : required('POSTMARK_FROM'), To: to,
-      Subject: strings.codeSubject, TextBody: strings.codeBody.replace('{code}', code), MessageStream:'outbound' }),
+  const endpoint = mock ? 'http://127.0.0.1:43317/v4/messages' : 'https://api.smtp.com/v4/messages';
+  const response = await fetch(endpoint, {
+    method: 'POST', redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(15_000),
+    headers: { 'Content-Type':'application/json', Accept:'application/json', 'X-SMTPCOM-API':mock ? 'simulation' : required('SMTP_API') },
+    body: JSON.stringify({
+      channel: mock ? 'simulation' : required('SMTP_CHANNEL'),
+      recipients: { to: [{ address: to }] },
+      originator: { from: { name: 'Trends Collision Center', address: 'contactforms@citryn.com' } },
+      subject: strings.codeSubject,
+      body: { parts: [{ type:'text/plain', charset:'UTF-8', content:strings.codeBody.replace('{code}',code) }] },
+    }),
   });
-  if (!response.ok) throw new Error('Postmark request failed');
-  const result = await response.json();
-  if (result.ErrorCode !== 0 || !result.MessageID) throw new Error('Postmark delivery unavailable');
-  return String(result.MessageID);
+  if (!response.ok) throw new Error('SMTP.com rejected the email request');
+  const result = await response.json().catch(() => null);
+  if (result?.status === 'success') {
+    const data = result.data;
+    if (typeof data?.msg_id === 'string' && data.msg_id.trim()) return data.msg_id.trim();
+    if (typeof data?.message === 'string') {
+      const receipt = /^accepted,\s*msg_id:\s*([a-z0-9][a-z0-9._-]*)\s*$/i.exec(data.message);
+      if (receipt) return receipt[1];
+    }
+  }
+  throw new Error('SMTP.com did not confirm acceptance');
 }

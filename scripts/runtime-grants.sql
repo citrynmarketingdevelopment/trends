@@ -16,6 +16,10 @@ GRANT UPDATE ("phoneVerifiedAt","emailVerifiedAt") ON "StaffEnrollment" TO :"web
 GRANT SELECT, INSERT ON "StaffSignInChallenge" TO :"web_role";
 GRANT UPDATE (attempts,"usedAt","providerId") ON "StaffSignInChallenge" TO :"web_role";
 GRANT UPDATE ("setupDigest") ON "StaffSignInChallenge" TO :"web_role";
+GRANT SELECT ON "CustomerAccount","CustomerChallenge","CustomerSession" TO :"web_role";
+GRANT INSERT ON "CustomerChallenge","CustomerSession" TO :"web_role";
+GRANT UPDATE (attempts,"usedAt","providerId") ON "CustomerChallenge" TO :"web_role";
+GRANT UPDATE ("revokedAt") ON "CustomerSession" TO :"web_role";
 GRANT SELECT, INSERT ON "StaffPhoneRecovery" TO :"web_role";
 GRANT UPDATE ("supersededAt","completedAt") ON "StaffPhoneRecovery" TO :"web_role";
 GRANT EXECUTE ON FUNCTION replace_verified_staff_phone(uuid,text) TO :"web_role";

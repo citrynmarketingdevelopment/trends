@@ -18,6 +18,8 @@ The public frontend will link customers to the tracker on this app’s separatel
 
 ## Find a task
 
+**Try customer sign-in.** Open `/tracker` on local staging and use a verified text or email code to access the same synthetic customer account. [Staging walkthrough](docs/wiki/local-development.md#try-returning-customer-sign-in)
+
 **Try staff sign-in.** After manager approval, verify the enrolled phone by text and create a password. Use that phone and password on subsequent visits. [Staging walkthrough](docs/wiki/local-development.md#test-staff-codes)
 
 **Try SMS consent at intake.** Record who answered, choose the English or Spanish script used, and save the repair. The local SMS simulator receives a tracker invitation only for a consenting repair. Staff codes and invitations use the Signal House adapter. Staging sends both to the loopback simulator. [Staging test](docs/wiki/local-development.md#test-intake-consent) · [Provider rollout](docs/wiki/build-plan.md)

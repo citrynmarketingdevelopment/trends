@@ -20,8 +20,8 @@ services:
       SIGN_IN_CODE_KEY: ${SIGN_IN_CODE_KEY:?Set a private random sign-in code key}
       SIGNAL_HOUSE_API_KEY: ${SIGNAL_HOUSE_API_KEY:-}
       SIGNAL_HOUSE_FROM: ${SIGNAL_HOUSE_FROM:-}
-      POSTMARK_SERVER_TOKEN: ${POSTMARK_SERVER_TOKEN:-}
-      POSTMARK_FROM: ${POSTMARK_FROM:-}
+      SMTP_API: ${SMTP_API:-}
+      SMTP_CHANNEL: ${SMTP_CHANNEL:-}
     restart: unless-stopped
     depends_on:
       migrate: { condition: service_completed_successfully }

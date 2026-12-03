@@ -271,3 +271,42 @@ model SmsSuppression {
   phone String @id
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 }
+
+model CustomerAccount {
+  id String @id @default(uuid()) @db.Uuid
+  verifiedPhone String? @unique
+  phoneVerifiedAt DateTime? @db.Timestamptz(3)
+  verifiedEmail String? @unique
+  emailVerifiedAt DateTime? @db.Timestamptz(3)
+  enabled Boolean @default(true)
+  bindingVersion Int @default(1)
+  challenges CustomerChallenge[]
+  sessions CustomerSession[]
+}
+
+model CustomerChallenge {
+  id String @id @db.Uuid
+  accountId String @db.Uuid
+  account CustomerAccount @relation(fields:[accountId], references:[id], onDelete:Cascade)
+  bindingVersion Int
+  channel String
+  codeDigest String
+  providerId String?
+  attempts Int @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  usedAt DateTime? @db.Timestamptz(3)
+  @@index([accountId, createdAt])
+}
+
+model CustomerSession {
+  digest String @id
+  accountId String @db.Uuid
+  account CustomerAccount @relation(fields:[accountId], references:[id], onDelete:Cascade)
+  bindingVersion Int
+  channel String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  @@index([accountId])
+}

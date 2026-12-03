@@ -16,6 +16,8 @@ export async function staffSession(staffId: string) {
 export async function removeFixture(shopId: string) {
   if (!trialEnabled() || !/^trial-test-[0-9a-f-]{36}$/.test(shopId)) throw new Error('Expected a test-owned shop');
   await database().$transaction(async tx => {
+    // The assignment worker locks the order before updating its notices.
+    await tx.$queryRaw`SELECT id FROM "RepairOrder" WHERE "shopId"=${shopId} ORDER BY id FOR UPDATE`;
     const events = await tx.stageEvent.findMany({where: {actor: {shopId}}, select: {id:true}});
     const invites = await tx.trackerInvite.findMany({where:{intake:{shopId}},select:{orderId:true}});
     for (const invite of invites) {

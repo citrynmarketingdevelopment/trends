@@ -7,5 +7,6 @@ export default async function TrackerInvitation({searchParams}:{searchParams:Pro
   const text = locale === 'es' ? es : en;
   return <main className="shop-shell" lang={locale}><h1>{text.inviteTitle}</h1>
     <InvitationStatus recognized={text.inviteRecognized} unavailable={text.inviteUnavailable} />
+    <a className="shop-link" href={'/tracker?lang='+locale}>{text.customerLogin}</a>
   </main>;
 }

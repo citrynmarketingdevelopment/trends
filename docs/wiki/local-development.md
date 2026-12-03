@@ -45,7 +45,19 @@ Activation expires ten minutes after the text is requested. Each account can req
 
 The web app and worker use the same Signal House `POST /message/sms` request in staging and production. In simulated mode it goes only to the loopback inbox. Run `pnpm test:e2e tests/e2e/staff-sign-in.spec.ts tests/e2e/password-reset.spec.ts tests/e2e/lost-phone.spec.ts tests/e2e/intake-consent.spec.ts` for both languages. Tests compare the message text and recipient. A code issued by the previous provider needs a fresh request after cutover. Existing passwords and verified sessions carry forward.
 
-For controlled live checks, use a registered sender, approved English and Spanish copy and an HTTPS app origin. Set `SIGNAL_HOUSE_API_KEY` (service-user token) and `SIGNAL_HOUSE_FROM` (registered international number) on both the web app and worker. The web app also needs a private `SIGN_IN_CODE_KEY` and the worker a private `TRACKER_INVITE_KEY`. Keep the local simulator enabled throughout ordinary staging tests. The live adapter records the Signal House message ID on acceptance. Confirm handset arrival separately. Email uses Postmark. [Signal House quickstart](https://app2.signalhouse.io/docs/getting-started) · [SMS request and receipt](https://app2.signalhouse.io/docs/messages)
+For controlled live checks, use a registered sender, approved English and Spanish copy and an HTTPS app origin. Set `SIGNAL_HOUSE_API_KEY` (service-user token) and `SIGNAL_HOUSE_FROM` (registered international number) on both the web app and worker. The web app also needs a private `SIGN_IN_CODE_KEY` and the worker a private `TRACKER_INVITE_KEY`. Keep the local simulator enabled throughout ordinary staging tests. The live adapter records the Signal House message ID on acceptance. Confirm handset arrival separately. [Signal House quickstart](https://app2.signalhouse.io/docs/getting-started) · [SMS request and receipt](https://app2.signalhouse.io/docs/messages)
+
+## Try returning customer sign-in
+
+In a simulated local environment, run `pnpm db:seed` and open `/tracker`. The synthetic returning customer has two verified sign-in methods, `+16615550168` and `tracker@example.test`. Choose either, read the six-digit code in `.runtime/sign-in-inbox/` and enter it on the same browser. Both methods open the same account. The staging account starts with no linked repairs.
+
+The staging defaults are a ten-minute code, five guesses per code, one send per minute per channel and five sends per ten minutes across the account. A new code supersedes the previous code for that channel. The customer session expires in 24 hours. Staff sessions follow their existing policy. Run `pnpm test:e2e tests/e2e/customer-sign-in.spec.ts` for both channels and both languages. First-time registration, desk-assisted claim verification and granting access to an individual repair belong to Phase 4.
+
+## Test verification email
+
+The email adapter follows `src/features/contact/mail.ts` in `trends-frontend`. Set `SMTP_API` and `SMTP_CHANNEL` in the web service’s server-side settings for live delivery. The sender is `contactforms@citryn.com`. Each request addresses only the person receiving the code. The adapter returns the message ID that SMTP.com supplies on acceptance. Verify mailbox arrival separately during the controlled live check.
+
+With the local simulator running and `SIGN_IN_SIMULATED=1`, run `pnpm test:e2e tests/e2e/email-delivery.spec.ts`. The English and Spanish checks compare the subject, code and receipt against the private test inbox. These checks exercise the email adapter directly. Staff activation and recovery continue to use text messages.
 
 ## Run tests
 

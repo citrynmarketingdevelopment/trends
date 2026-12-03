@@ -32,13 +32,13 @@ const server = http.createServer(async (req,res) => {
       if (req.headers.authorization !== 'Bearer simulation') return respond(403, {});
       const {senderPhoneNumber, recipientPhoneNumber, messageBody, enableShortlink} = JSON.parse(body);
       const key = String(req.headers['idempotency-key'] || '');
-      const match = /^(staff|tracker)-([a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})$/i.exec(key);
+      const match = /^(staff|customer|tracker)-([a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})$/i.exec(key);
       if (!match || senderPhoneNumber !== '16615550100' || enableShortlink !== false ||
           !Array.isArray(recipientPhoneNumber) || recipientPhoneNumber.length !== 1 ||
           !/^1\d{3}55501\d{2}$/.test(recipientPhoneNumber[0]) || typeof messageBody !== 'string') return respond(422, {});
       const to = '+' + recipientPhoneNumber[0];
       const providerId = createHash('sha256').update(key).digest('hex').slice(0,24);
-      if (match[1] === 'staff') {
+      if (match[1] !== 'tracker') {
         const code = messageBody.match(/\b\d{6}\b/)?.[0];
         if (!code) return respond(422, {});
         await deliver(to, {code, body:messageBody, providerId, to});
@@ -56,13 +56,18 @@ const server = http.createServer(async (req,res) => {
       return respond(201, {enqueuedCount:1, insertedMessages:[{_id:providerId, status:'ENQUEUED',
         recipientPhoneNumber:recipientPhoneNumber[0]}]});
     }
-    if (req.url === '/email' && req.headers['x-postmark-server-token'] === 'simulation') {
+    if (req.url === '/v4/messages' && req.headers['x-smtpcom-api'] === 'simulation') {
       const data = JSON.parse(body);
-      if (!/^[a-z0-9._+-]+@example\.test$/i.test(data.To) || data.From !== 'staff@example.test') return respond(422, {});
-      const code = data.TextBody.match(/\b\d{6}\b/)?.[0];
+      const to = data.recipients?.to?.[0]?.address;
+      const part = data.body?.parts?.[0];
+      if (data.channel !== 'simulation' || data.recipients?.to?.length !== 1 ||
+          !/^[a-z0-9._+-]+@example\.test$/i.test(to) || data.originator?.from?.address !== 'contactforms@citryn.com' ||
+          part?.type !== 'text/plain' || typeof part.content !== 'string') return respond(422, {});
+      const code = part.content.match(/\b\d{6}\b/)?.[0];
       if (!code) return respond(422, {});
-      await deliver(data.To, { code, subject:data.Subject, body:data.TextBody });
-      return respond(200, { MessageID:randomUUID(), ErrorCode:0 });
+      const providerId = randomUUID();
+      await deliver(to, { code, to, subject:data.subject, body:part.content, providerId });
+      return respond(200, {status:'success',data:{message:'accepted, msg_id: ' + providerId}});
     }
     respond(404, {});
   } catch { respond(400, {}); }

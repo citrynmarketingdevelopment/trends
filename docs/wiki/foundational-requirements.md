@@ -65,7 +65,7 @@ Record department entry, exit, and hold intervals. Expose wall-clock elapsed tim
 <a id="fr-09"></a>
 ### FR-09 · Verified access to a particular repair
 
-Customers can sign in with their verified phone or verified email. Either method authenticates the same account. Invite an eligible customer, verify the claim for that repair, and grant access explicitly. An account can hold grants for multiple visits, including approved completed history. Collecting a phone or optional email at intake grants no access, and a contact match cannot merge accounts. Preserve the desk-verified, single-use claim and verified-email path when SMS is unavailable. [Customer access](access-and-messaging.md) · [AT-09](acceptance-criteria.md#at-09)
+Customers can sign in with their verified phone or verified email. Either method authenticates the same account. A returning customer receives a one-time code only at a previously verified login identifier. A changed binding invalidates earlier customer sessions and outstanding codes. Invite an eligible customer, verify the claim for that repair, and grant access explicitly. An account can hold grants for multiple visits, including approved completed history. Collecting a phone or optional email at intake grants no access, and a contact match cannot merge accounts. Preserve the desk-verified, single-use claim and verified-email path when SMS is unavailable. [Customer access](access-and-messaging.md) · [AT-09](acceptance-criteria.md#at-09)
 
 <a id="fr-10"></a>
 ### FR-10 · Customer-facing progress

@@ -91,7 +91,7 @@ Staff use Server Actions for SMS setup, one-time proof consumption, password cre
 | `POST /sign-in/verifications` | Opaque challenge reference and proof for that channel | Consume valid proof once and establish the corresponding account session. Both channels resolve to the same stable principal and existing privileges. Failure leaves access unchanged. |
 | Add or replace a login identifier | Authenticated account or verified assisted recovery, plus proof of control of the new destination | Record verification before enabling the new login. Resolve collisions through support. A contact match grants neither a repair nor staff membership. |
 
-The [shared field components](ui-components.md) post one active sign-in identifier. AD-13 selects Signal House for phone code delivery and Postmark for email codes. A repair-specific invitation or desk claim is still required before a customer can see an additional order.
+The [shared field components](ui-components.md) post one active sign-in identifier. AD-13 selects Signal House for phone code delivery and the SMTP.com HTTPS API for email codes. A repair-specific invitation or desk claim is still required before a customer can see an additional order.
 
 ### Completing one stage exactly once
 

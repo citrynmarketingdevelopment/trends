@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import en from "../i18n/en.json";
 
 type Channel = "phone" | "email";
+type SignInLabels = Pick<typeof en, "signInWith" | "phoneMethod" | "emailMethod" | "phone" | "loginEmail" | "requiredField">;
 
 type ContactInputProps = {
+  labels?: SignInLabels;
   id: string;
   channel: Channel;
   name: "phone" | "email" | "identifier";
@@ -14,15 +17,15 @@ type ContactInputProps = {
   error: string | undefined;
 };
 
-function ContactInput({ id, channel, name, required, disabled, defaultValue, error }: ContactInputProps) {
+function ContactInput({ id, channel, name, required, disabled, defaultValue, error, labels = en }: ContactInputProps) {
   const type = channel === "phone" ? "tel" : "email";
   const errorId = error ? id + "-error" : undefined;
 
   return (
     <div className="tr-field">
       <label className="tr-label" htmlFor={id}>
-        {channel === "phone" ? "Phone number" : "Email address"}{" "}
-        <span className="tr-qualifier">({required ? "required" : "optional"})</span>
+        {channel === "phone" ? labels.phone : labels.loginEmail}{" "}
+        <span className="tr-qualifier">({required ? labels.requiredField : "optional"})</span>
       </label>
       <input
         className="tr-control"
@@ -64,6 +67,7 @@ export function ContactFields({ idPrefix, values, errors }: ContactFieldsProps) 
 }
 
 type SignInFieldsProps = {
+  labels?: SignInLabels;
   idPrefix: string;
   initialChannel?: Channel;
   values?: Partial<Record<Channel, string>>;
@@ -71,27 +75,27 @@ type SignInFieldsProps = {
 };
 
 /** The enclosing form submits only the selected channel and its identifier. */
-export function SignInFields({ idPrefix, initialChannel = "phone", values, errors }: SignInFieldsProps) {
+export function SignInFields({ idPrefix, initialChannel = "phone", values, errors, labels = en }: SignInFieldsProps) {
   const [channel, setChannel] = useState<Channel>(initialChannel);
   const channels: Channel[] = ["phone", "email"];
 
   return (
     <div className="tr-stack">
       <fieldset className="tr-methods">
-        <legend className="tr-label">Sign in with</legend>
+        <legend className="tr-label">{labels.signInWith}</legend>
         <div className="tr-cluster">
           {channels.map((method) => (
             <label key={method}>
               <input type="radio" name="channel" value={method} checked={channel === method}
                 onChange={() => setChannel(method)} />
-              {method === "phone" ? "Phone" : "Email"}
+              {method === "phone" ? labels.phoneMethod : labels.emailMethod}
             </label>
           ))}
         </div>
       </fieldset>
       {channels.map((method) => (
         <div key={method} hidden={channel !== method}>
-          <ContactInput id={idPrefix + "-" + method} name="identifier" channel={method}
+          <ContactInput id={idPrefix + "-" + method} name="identifier" channel={method} labels={labels}
             required={channel === method} disabled={channel !== method}
             defaultValue={values?.[method]} error={errors?.[method]} />
         </div>

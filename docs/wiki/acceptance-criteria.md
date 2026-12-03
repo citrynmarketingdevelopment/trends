@@ -80,6 +80,8 @@ Let the stage cross its threshold and run the overdue check twice. Expect one lo
 
 ### AT-09
 
+**Phase 2 returning customer.** On a phone in each language, request an SMS code and an email code using an account’s verified identifiers. Confirm both sign in to the same account, sign-out revokes that device, and an intake-only address sees the same prompt without getting a code. With no grant, even a matching intake phone reveals no repair. Changing a verified binding invalidates previous sessions and codes.
+
 **Verified repair-specific access.** Redeem an eligible invitation and verify the account sees A. Sign in to the same account by verified phone, then by verified email. Both sessions see precisely the same grants. An unverified address entered at intake, a matched VIN, or an email sign-in with somebody else's forwarded invitation grants no access. Test expired, revoked, and reused invitations, shared or reassigned phone/email identifiers, and a signed-in account without a grant. Verify the desk-verified claim path for a customer unable to receive SMS. [FR-09](foundational-requirements.md#fr-09)
 
 ### AT-10

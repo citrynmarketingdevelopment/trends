@@ -7,8 +7,8 @@ beforeEach(() => {
   vi.stubEnv('SIGN_IN_SIMULATED','0');
   vi.stubEnv('SIGNAL_HOUSE_API_KEY','synthetic');
   vi.stubEnv('SIGNAL_HOUSE_FROM','+16615550100');
-  vi.stubEnv('POSTMARK_SERVER_TOKEN','synthetic');
-  vi.stubEnv('POSTMARK_FROM','staff@example.test');
+  vi.stubEnv('SMTP_API','synthetic');
+  vi.stubEnv('SMTP_CHANNEL','test-channel');
 });
 afterEach(() => { transport.mockReset(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
@@ -33,16 +33,33 @@ it.each([
   await expect(sendPhone('+16615550111','000123','en','challenge')).rejects.toThrow();
 });
 
-it('sends one transactional Postmark email and checks the provider result',async () => {
-  transport.mockResolvedValueOnce(Response.json({ErrorCode:0,MessageID:'sent'}));
+it.each([{msg_id:'sent'},{message:'accepted, msg_id: sent'}])('sends the code only to its recipient and reads the SMTP.com receipt',async data => {
+  transport.mockResolvedValueOnce(Response.json({status:'success',data}));
   expect(await sendEmail('person@example.test','000123','es')).toBe('sent');
   const [url, init] = transport.mock.calls[0];
-  expect(url).toBe('https://api.postmarkapp.com/email');
-  expect(init!.headers).toMatchObject({'X-Postmark-Server-Token':'synthetic'});
-  expect(JSON.parse(String(init!.body))).toMatchObject({From:'staff@example.test',To:'person@example.test',
-    TextBody:'Tu código de Trends es 000123. Caduca en 10 minutos.',MessageStream:'outbound'});
-  transport.mockResolvedValueOnce(Response.json({ErrorCode:300}));
+  expect(url).toBe('https://api.smtp.com/v4/messages');
+  expect(init!.headers).toMatchObject({'X-SMTPCOM-API':'synthetic'});
+  expect(JSON.parse(String(init!.body))).toMatchObject({channel:'test-channel',
+    originator:{from:{address:'contactforms@citryn.com'}},
+    body:{parts:[{type:'text/plain',content:'Tu código de Trends es 000123. Caduca en 10 minutos.'}]}});
+  expect(JSON.parse(String(init!.body)).recipients).toEqual({to:[{address:'person@example.test'}]});
+  expect(transport).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+  Response.json({status:'error',data:{msg_id:'sent'}}),
+  Response.json({status:'success',data:{msg_id:' ',message:'accepted'}}),
+  new Response('unreadable private response'),
+  new Response(null,{status:403}),
+])('requires a successful response with an acceptance ID',async response => {
+  transport.mockResolvedValueOnce(response);
+  await expect(sendEmail('person@example.test','000123','en')).rejects.toThrow(/SMTP\.com/);
+});
+
+it.each(['SMTP_API','SMTP_CHANNEL'])('requires %s before a live email submission', async name => {
+  vi.stubEnv(name,'');
   await expect(sendEmail('person@example.test','000123','en')).rejects.toThrow();
+  expect(transport).not.toHaveBeenCalled();
 });
 
 it('keeps unreadable provider response bodies out of delivery errors',async () => {
