@@ -11,6 +11,7 @@ import { database } from '../../src/server/db';
 import { digest, redeemTrialCode } from '../../src/server/session';
 import { transitionStage } from '../../src/server/commands/transition-stage';
 import { submitOffice } from '../../src/server/commands/office';
+import { assignPreset, publishPreset } from '../../src/server/commands/routes';
 
 const source = new URL(process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL || '');
 assert.ok(['local', 'staging'].includes(process.env.APP_ENV || '') && ['localhost','127.0.0.1','[::1]'].includes(source.hostname),
@@ -103,6 +104,19 @@ try {
   form.set('commandKey', randomUUID());
   form.set('vin', '1HGCM82633A004352');
   assert.deepEqual(await submitOffice(digest(session), 'intake', form), { number: 16 });
+  await assert.rejects(web.client.query('UPDATE "Staff" SET "canManageRoutes"=true WHERE false'), {code:'42501'});
+  await assert.rejects(web.client.query('UPDATE "RoutePresetVersion" SET name=name WHERE false'), {code:'42501'});
+  await assert.rejects(worker.client.query('SELECT * FROM "OrderRoute"'), {code:'42501'});
+  const routeForm = new FormData();
+  routeForm.set('name', 'Upgrade route'); routeForm.set('presetId', randomUUID());
+  routeForm.set('presetVersion', '0'); routeForm.set('commandKey', randomUUID()); routeForm.set('department','upgrade-paint');
+  assert.equal(await publishPreset(digest(session), routeForm), 'denied');
+  await owner.query('UPDATE "Staff" SET "canManageRoutes"=true WHERE id=$1', ['upgrade-ava']);
+  assert.equal(await publishPreset(digest(session), routeForm), 'saved');
+  const routed = await database().intakeRecord.findUniqueOrThrow({where:{actorId_commandKey:{actorId:'upgrade-ava',commandKey:String(form.get('commandKey'))}}});
+  routeForm.set('orderId', routed.orderId); routeForm.set('expectedVersion', '0');
+  routeForm.set('presetVersion', '1'); routeForm.set('commandKey', randomUUID());
+  assert.equal(await assignPreset(digest(session), routeForm), 'assigned');
   await assert.rejects(worker.client.query('SELECT phone FROM "IntakeRecord"'), { code: '42501' });
   await assert.rejects(worker.client.query('SELECT phone FROM "StaffEnrollment"'), { code: '42501' });
   await assert.rejects(worker.client.query('SELECT "verifiedEmail" FROM "CustomerAccount"'), { code: '42501' });

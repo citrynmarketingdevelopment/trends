@@ -27,6 +27,8 @@ export async function removeFixture(shopId: string) {
       await tx.$queryRaw`SELECT 1 AS removed FROM graphile_worker.remove_job(${'assignment:' + event.id}::text)`;
     }
     await tx.assignmentNotice.deleteMany({ where: { staff: { shopId } } });
+    await tx.orderRoute.deleteMany({where: {shopId}});
+    await tx.routePresetVersion.deleteMany({where: {shopId}});
     await tx.stageEvent.deleteMany({ where: { actor: { shopId } } });
     await tx.stageVisit.deleteMany({ where: { shopId } });
     await tx.intakeRecord.deleteMany({ where: { shopId } });

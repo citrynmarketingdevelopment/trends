@@ -29,6 +29,8 @@ GRANT UPDATE ("usedAt") ON "TrialCode" TO :"web_role";
 GRANT UPDATE ("revokedAt") ON "StaffSession" TO :"web_role";
 GRANT UPDATE (locale) ON "Staff" TO :"web_role";
 GRANT UPDATE (version,lifecycle) ON "RepairOrder" TO :"web_role";
+GRANT SELECT, INSERT ON "RoutePresetVersion","OrderRoute" TO :"web_role";
+GRANT INSERT ON "StageVisit" TO :"web_role";
 GRANT UPDATE (state,"enteredAt","startedAt","completedAt") ON "StageVisit" TO :"web_role";
 GRANT EXECUTE ON FUNCTION lock_stage_membership(text,text), enqueue_assignment(text) TO :"web_role";
 

@@ -29,7 +29,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
       where: { state: { in: [...activeStates] } }, orderBy: { enteredAt: 'asc' },
       include: {
         order: { include: { visits: { orderBy: { position: 'asc' }, select: { position: true, department: true } } } },
-        results: { where: { action: 'COMPLETE', notices: { some: { staffId: staff.id, publishedAt: { not: null } } } }, select: { id: true }, take: 1 },
+        results: { where: { action: {in: ['ASSIGN', 'COMPLETE']}, notices: { some: { staffId: staff.id, publishedAt: { not: null } } } }, select: { id: true }, take: 1 },
       },
     } } } },
   }) : [];
@@ -57,8 +57,9 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
       <button className="tr-button tr-button--primary">{t('enter')}</button>
     </form></details>}
     {staff && <p className="staff-name">{staff.name}</p>}
-    {staff && (staff.canIntake || staff.canEnroll) && <nav className="desk-nav">
+    {staff && (staff.canIntake || staff.canEnroll || staff.canManageRoutes) && <nav className="desk-nav">
       {staff.canIntake && <a className="tr-button" href="/desk/intake">{t('intake')}</a>}
+      {(staff.canManageRoutes || staff.canIntake) && <a className="tr-button" href="/desk/routes">{t('vehicleRoutes')}</a>}
       {staff.canEnroll && <a className="tr-button" href="/desk/enroll">{t('enroll')}</a>}
       {staff.canEnroll && <a className="tr-button" href="/desk/lost-phone">{t('lostPhone')}</a>}
     </nav>}

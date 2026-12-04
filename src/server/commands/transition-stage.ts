@@ -1,5 +1,6 @@
 import { Prisma, type StageEvent } from '@prisma/client';
 import { database } from '../db';
+import { queueAssignment } from './queue-assignment';
 import type { StageInput } from './stage-input';
 
 type Receipt = Pick<StageEvent, 'id' | 'resultVersion' | 'resultLifecycle' | 'resultVisitId'>;
@@ -64,13 +65,7 @@ export async function transitionStage(sessionDigest: string, input: StageInput):
         resultVersion: updated.version, resultLifecycle: updated.lifecycle,
         resultVisitId: completing ? next?.id ?? null : visit.id,
       } });
-      if (next) {
-        const recipients = await tx.membership.findMany({
-          where: { departmentId: next.departmentId, staff: { enabled: true } }, select: { staffId: true },
-        });
-        await tx.assignmentNotice.createMany({ data: recipients.map(({staffId}) => ({ eventId: event.id, staffId })) });
-        await tx.$executeRaw`SELECT public.enqueue_assignment(${event.id})`;
-      }
+      if (next) await queueAssignment(tx, event.id, next.departmentId);
       return { status: 'applied', receipt: receipt(event) };
     }, { isolationLevel: 'ReadCommitted' });
   } catch (error) {

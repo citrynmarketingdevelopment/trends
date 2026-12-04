@@ -25,6 +25,14 @@ pnpm trial:codes
 2. Open a second browser profile and complete the new employee’s phone and password setup below. Employees with intake permission see **Check in a vehicle** or **Registrar un vehículo**. Enter a synthetic 17-character VIN, customer name and phone. The confirmation gives the repair order number. The order waits for workflow assignment.
 3. Try the same VIN again. Only a manager with duplicate-review permission can approve another open order by recording a reason.
 
+## Try route presets and assignment
+
+After migrating and running `pnpm db:seed`, sign in as Mara Diaz. Check in a synthetic vehicle, then open **Vehicle routes / Rutas de vehículos** from the queue. Choose **Create preset / Crear plantilla**, enter a name, select the departments in order and publish. A department can appear more than once. Open the waiting RO, select the preset, review the ordered preview and assign it. Find the saved version under **Assigned routes / Rutas asignadas**.
+
+Once a preset exists, **Assign route / Asignar ruta** on the check-in receipt opens that vehicle directly. On staging with separate runtime logins, set `WEB_DATABASE_ROLE` and `WORKER_DATABASE_ROLE` in the migration owner's settings before running `pnpm db:migrate`. These are the login names used by the running web app and worker.
+
+Select the preset by name to edit and publish its next version. A second waiting RO now previews that version. Check the first RO's saved route and the floor employee's queue in a separate session. Run `pnpm test:e2e tests/e2e/route-presets.spec.ts` for the bilingual walkthrough. The staging seed grants Mara the separate `canManageRoutes` capability. Production grants await the shop roster under OP-02.
+
 ## Test intake consent
 
 Start the web app, worker and `node tests/support/sign-in-simulator.mjs` from the same local staging checkout. Set `SIGN_IN_SIMULATED=1`, a loopback `APP_ORIGIN` and a private `TRACKER_INVITE_KEY` of at least 32 random bytes on the worker. Use the example key only for disposable fixtures.

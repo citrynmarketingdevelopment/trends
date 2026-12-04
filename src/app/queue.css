@@ -8,7 +8,9 @@ a.shop-link { display: inline-flex; align-items: center; }
 .shop-shell h1 { margin: 1.5rem 0 .25rem; }
 .shop-shell h2 { font-size: 1.65rem; margin: 1.4rem 0 .4rem; }
 .shop-login { display: grid; gap: 1rem; max-width: 25rem; margin-top: 1.25rem; }
-.desk-shell { max-width: 30rem; padding-top: 1rem; }
+.desk-shell { max-width: 30rem; padding-top: 1rem; overflow-wrap: anywhere; }
+.desk-shell .shop-login { grid-template-columns: minmax(0, 1fr); }
+.desk-shell a.shop-link { max-inline-size: 100%; }
 .desk-nav { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }
 .desk-form fieldset { min-width: 0; border: 1px solid var(--tr-rule); padding: .75rem; }
 .desk-choice, .desk-form summary, .desk-shell > a { display: flex; align-items: center; gap: .75rem; min-height: 3rem; }

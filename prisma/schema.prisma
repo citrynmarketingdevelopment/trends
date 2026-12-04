@@ -26,6 +26,7 @@ enum VisitState {
 enum StageAction {
   START
   COMPLETE
+  ASSIGN
 }
 
 model Shop {
@@ -44,6 +45,8 @@ model Staff {
   enabled     Boolean      @default(true)
   canEnroll   Boolean      @default(false)
   canIntake   Boolean      @default(false)
+  canManageRoutes Boolean  @default(false)
+  presetVersions RoutePresetVersion[]
   canApproveDuplicate Boolean @default(false)
   enrollment  StaffEnrollment? @relation("Enrollee")
   approvals   StaffEnrollment[] @relation("Approver")
@@ -108,6 +111,7 @@ model RepairOrder {
   shop      Shop         @relation(fields: [shopId], references: [id])
   visits    StageVisit[]
   intake    IntakeRecord?
+  routes    OrderRoute[]
   @@unique([shopId, number])
   @@unique([shopId, id])
 }
@@ -149,8 +153,38 @@ model StageEvent {
   visit           StageVisit   @relation("SourceVisit", fields: [orderId, visitId], references: [orderId, id])
   resultVisit     StageVisit?  @relation("ResultVisit", fields: [orderId, resultVisitId], references: [orderId, id])
   notices         AssignmentNotice[]
+  assignedRoute   OrderRoute?
   @@unique([actorId, commandKey])
   @@unique([visitId, action])
+}
+
+model RoutePresetVersion {
+  shopId String
+  presetId String @db.Uuid
+  version Int
+  name String
+  departmentIds String[]
+  actorId String
+  commandKey String @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  actor Staff @relation(fields: [shopId, actorId], references: [shopId, id])
+  routes OrderRoute[]
+  @@id([shopId, presetId, version])
+  @@unique([actorId, commandKey])
+}
+
+model OrderRoute {
+  shopId String
+  orderId String
+  revision Int
+  presetId String @db.Uuid
+  presetVersion Int
+  visitIds String[]
+  eventId String @unique
+  order RepairOrder @relation(fields: [shopId, orderId], references: [shopId, id])
+  source RoutePresetVersion @relation(fields: [shopId, presetId, presetVersion], references: [shopId, presetId, version])
+  event StageEvent @relation(fields: [eventId], references: [id])
+  @@id([orderId, revision])
 }
 
 model AssignmentNotice {

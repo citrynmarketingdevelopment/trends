@@ -20,6 +20,8 @@ Repeat with each of the three job types and with job type blank. Classify an ope
 
 ### AT-02
 
+On 320px English and Spanish screens, check in two vehicles. Publish Paint → Detail → Paint, assign it to the first, and start its first visit as a Paint employee. Publish a Detail-only revision and assign it to the second. Verify the first vehicle retains all three occurrence IDs, its active queue, source version and history. The second queues directly in Detail. A repeated assignment queues once and a stale preview requests a fresh review. [Mobile tests](../../tests/e2e/route-presets.spec.ts) · [Database tests](../../tests/integration/routes.test.ts)
+
 **Independent workflow versions.** Publish *Bodywork → Paint* and attach it to A. Edit the preset and attach the new version to another repair. A retains its original sequence and occurrence IDs. Have a manager change A's remaining path with a reason. Expect a new order revision, its original version still readable, and a fresh visit on any return to an earlier department. A worker without preset or override permission cannot publish or change the live route. [FR-02](foundational-requirements.md#fr-02)
 
 Exercise a short path and a path through separate R&I Disassembly and Reassembly occurrences. In the Office approvals visit, confirm required approvals and parts before handoff or document the blocker. Exercise earlier Mechanical work and verify that alignment follows related structural or suspension work.

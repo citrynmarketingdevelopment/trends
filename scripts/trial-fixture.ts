@@ -15,8 +15,8 @@ export async function seedTrialShop(shopId: string) {
   const second = order + '-2';
   await database().$transaction(async tx => {
     const inserted = await tx.shop.createMany({ data: [{ id: shopId, name: 'Bakersfield trial' }], skipDuplicates: true });
-    await tx.staff.upsert({ where: { id: shopId + '-mara' }, update: {}, create: {
-      id: shopId + '-mara', shopId, name: 'Mara Diaz', canEnroll: true, canIntake: true, canApproveDuplicate: true,
+    await tx.staff.upsert({ where: { id: shopId + '-mara' }, update: {canManageRoutes:true}, create: {
+      id: shopId + '-mara', shopId, name: 'Mara Diaz', canEnroll: true, canIntake: true, canApproveDuplicate: true, canManageRoutes: true,
     } });
     if (!inserted.count) return;
     await tx.department.createMany({ data: [

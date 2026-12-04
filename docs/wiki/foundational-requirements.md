@@ -20,6 +20,8 @@ Office identifies insurance, dealership or out-of-pocket work as information bec
 
 Managers configure the department catalog at setup and may grant workers permission to create, name, edit, publish, and reuse ordered presets. Each repair order owns an independently versioned route, initially unrouted. Attaching a preset captures its department sequence and source version. Later preset edits apply to future attachments. An authorized manager can revise an active order’s route with a reason. Preserve the previous route and stage history, including repeat visits to a department. [Workflow rules](workflow-and-release.md) · [AT-02](acceptance-criteria.md#at-02)
 
+Publishing a preset and assigning a published version are separate permissions. An authorized intake worker or route manager can preview and assign a waiting repair. Assignment places only the first occurrence in the queue and records the employee and the exact published version. If the preset changes after preview, the employee must review it again before assigning it.
+
 <a id="fr-03"></a>
 ### FR-03 · Order lifecycle and stage ownership
 

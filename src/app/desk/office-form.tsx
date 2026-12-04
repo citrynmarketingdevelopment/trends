@@ -33,6 +33,7 @@ export function OfficeForm({ kind, commandKey, canOverride, departments }: {
   }, [result]);
   if (result && !('error' in result)) return <section className="shop-login">
     <p role="status" className="result" tabIndex={-1} ref={receipt}>{'number' in result ? t('checkedIn',{number:String(result.number)}) : t('enrolled',{name:result.enrolled})}</p>
+    {'number' in result && <a className="tr-button" href={'/desk/routes?assign='+result.number}>{t('assignRoute')}</a>}
     <button className="tr-button" onClick={() => window.location.reload()}>{t(intake ? 'anotherVehicle' : 'anotherStaff')}</button>
     <a className="shop-link" href="/">{t('queue')}</a>
   </section>;
