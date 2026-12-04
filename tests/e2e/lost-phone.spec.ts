@@ -1,3 +1,4 @@
+import { checkMobileScreen } from '../support/mobile-accessibility';
 import { randomUUID } from 'node:crypto';
 import { readFile, rm } from 'node:fs/promises';
 import { devices, expect, test } from '@playwright/test';
@@ -43,6 +44,7 @@ for (const locale of ['en','es'] as const) {
       await page.getByLabel(t.staffName).selectOption(shop.ava);
       await page.getByLabel(t.replacementPhone).fill(newPhone);
       await page.getByLabel(t.recoveryIdentity).check();
+      await checkMobileScreen(page, locale, 'manager lost-phone approval');
       await page.getByRole('button',{name:t.approveLostPhone}).click();
       await expect(page.getByRole('status')).toHaveText(t.recoveryApproved);
       await old.reload();

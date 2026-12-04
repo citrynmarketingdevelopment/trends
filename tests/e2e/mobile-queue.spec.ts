@@ -1,3 +1,4 @@
+import { checkMobileScreen } from '../support/mobile-accessibility';
 import { devices, expect, test } from '@playwright/test';
 import { database } from '../../src/server/db';
 import { issueTrialCode } from '../../src/server/session';
@@ -22,6 +23,7 @@ test('a Paint employee can read and confirm the destination at 320px in either l
       await expect(page.getByText(destination, { exact: true })).toBeVisible();
       const button = page.getByRole('button', { name: confirmation });
       await expect(button).toBeInViewport();
+      await checkMobileScreen(page, confirmation === 'Confirm handoff' ? 'en' : 'es', 'expanded handoff');
       const area = await button.boundingBox();
       expect(area?.height).toBeGreaterThanOrEqual(44);
       expect(area?.width).toBeGreaterThanOrEqual(44);

@@ -101,6 +101,8 @@ A failed notification must leave committed shop work intact. Persist delivery in
 
 The approved `trends-frontend` marketing project is the design source for both private workspaces. Serve this project's copy of the Trends mark, typefaces, tokens, and shared CSS from its own deployment. Use the finished website’s dark palette, uppercase display headings and shared action styles for forms, shop screens and customer tracking. The private application runs at `app.trendsautocollision.com`. Keep its session and repair authorization scoped to that host. [Brand and style guide](brand-and-style.md) · [Component rules](ui-components.md) · [AT-15](acceptance-criteria.md#at-15)
 
+Staff and customer forms must work by touch and keyboard in both languages. Validation identifies the field to correct, and saving intake gives the user a reachable confirmation. The tracker document uses the language selected for the customer even on a shared staff device. [Mobile acceptance](acceptance-criteria.md#at-16)
+
 <a id="fr-16"></a>
 ### FR-16 · English and Spanish
 

@@ -1,3 +1,4 @@
+import { checkMobileScreen } from '../support/mobile-accessibility';
 import { randomUUID } from 'node:crypto';
 import { readFile, rm } from 'node:fs/promises';
 import { devices, expect, test } from '@playwright/test';
@@ -49,6 +50,7 @@ for (const locale of ['en','es'] as const) {
         await page.getByRole('button',{name:t.confirmCode}).click();
         await expect(page.getByRole('heading',{name:t.yourRepairs})).toBeVisible();
         await expect(page.getByText(t.noLinkedRepairs)).toBeVisible();
+        if (isPhone) await checkMobileScreen(page, locale, 'signed-in customer');
         await expect(page.getByText(/Private intake name|1HGCM82633A004352|RO-2143/)).toHaveCount(0);
         expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
         const cookie = (await context.cookies()).find(c=>c.name==='trends_customer')!;

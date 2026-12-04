@@ -1,3 +1,4 @@
+import { checkMobileScreen } from '../support/mobile-accessibility';
 import { devices, expect, test, type Page } from '@playwright/test';
 import en from '../../src/i18n/en.json' with { type: 'json' };
 import es from '../../src/i18n/es.json' with { type: 'json' };
@@ -25,14 +26,20 @@ for (const locale of ['en', 'es'] as const) {
       const managerId = shop.shopId + '-mara';
       await database().staff.update({ where: { id: managerId }, data: { locale } });
       await signIn(page, managerId);
+      await expect(page.getByRole('heading', {name: t.queue})).toBeVisible();
+      await checkMobileScreen(page, locale, 'manager queue');
       await page.getByRole('link', { name: t.enroll }).tap();
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
       await page.getByLabel(t.staffName).fill('Ana Cruz');
       await page.getByLabel(t.phone).fill('6615550101');
+      await page.getByRole('button', {name: t.approveStaff}).tap();
+      await expect(page.getByRole('group', {name: t.departments})).toHaveAccessibleDescription(t.departmentError);
+      await expect(page.locator('[name=department]').first()).toBeFocused();
       await page.getByLabel(locale === 'es' ? 'Pintura' : 'Paint', { exact: true }).check();
       await page.getByLabel(t.allowIntake).check();
       await page.getByText(t.optionalDetails, { exact: true }).tap();
       await page.getByLabel(t.preferredLanguage).selectOption(locale);
+      await checkMobileScreen(page, locale, 'enrollment with optional fields');
       await page.getByRole('button', { name: t.approveStaff }).tap();
       await expect(page.getByRole('status')).toHaveText(t.enrolled.replace('{name}', 'Ana Cruz'));
       const approval = await database().staffEnrollment.findFirstOrThrow({ where: { shopId: shop.shopId } });
@@ -52,10 +59,13 @@ for (const locale of ['en', 'es'] as const) {
       await submit.tap();
       await expect(employee.locator('form').getByRole('alert')).toHaveText(t.vinError);
       await expect(employee.getByLabel(t.vin, { exact: true })).toBeFocused();
+      await checkMobileScreen(employee, locale, 'intake VIN error');
       await expect(employee.getByLabel(t.customerName)).toHaveValue('José Ruiz');
       await employee.getByLabel(t.vin, { exact: true }).fill('1hgcm82633a004352');
       await submit.tap();
       await expect(employee.getByRole('status')).toHaveText(t.checkedIn.replace('{number}', '2143'));
+      await expect(employee.getByRole('status')).toBeFocused();
+      await checkMobileScreen(employee, locale, 'intake receipt');
       const intake = await database().intakeRecord.findFirstOrThrow({ where: { shopId: shop.shopId }, include: { order: true } });
       expect(intake).toMatchObject({ name: 'José Ruiz', phone: '+16615550102', email: null, actorId: approval.staffId,
         order: { number: 2143, lifecycle: 'AWAITING_WORKFLOW', vin: '1HGCM82633A004352', version: 0 } });

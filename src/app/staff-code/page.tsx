@@ -10,14 +10,15 @@ export default async function StaffSetup({ searchParams }: { searchParams: Promi
     <a className="shop-link" href="/">{t('signIn')}</a>
     <h1>{t(reset ? 'resetPassword' : 'activateAccount')}</h1>
     {query.step === 'password' ? <form className="shop-login" action={setPassword.bind(null, purpose)}>
-      <label className="tr-field">{t('newPassword')}<input className="tr-control" type="password" name="password" autoComplete="new-password" required aria-describedby="length" /></label>
-      <p id="length">{t('passwordLength')}</p>
-      {query.error && <p role="alert">{t('passwordLength')}</p>}
+      <label className="tr-field">{t('newPassword')}<input className="tr-control" type="password" name="password" autoComplete="new-password"
+        required aria-invalid={Boolean(query.error)} aria-describedby="length" /></label>
+      <p id="length" role={query.error ? 'alert' : undefined}>{t('passwordLength')}</p>
       <button className="tr-button tr-button--primary">{t('savePassword')}</button>
     </form> : query.step === 'check' ? <form className="shop-login" action={confirmCode.bind(null, purpose)}>
       <p>{t(reset ? 'resetPrompt' : 'setupPrompt')}</p>
-      <label className="tr-field">{t('sixDigitCode')}<input className="tr-control" name="code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required /></label>
-      {query.error && <p role="alert">{t('badCode')}</p>}
+      <label className="tr-field">{t('sixDigitCode')}<input className="tr-control" name="code" autoComplete="one-time-code" inputMode="numeric"
+        pattern="[0-9]{6}" maxLength={6} required aria-invalid={Boolean(query.error)} aria-describedby={query.error ? 'code-error' : undefined} /></label>
+      {query.error && <p role="alert" id="code-error">{t('badCode')}</p>}
       <button className="tr-button tr-button--primary">{t('confirmCode')}</button>
       <a className="shop-link" href={reset ? '/staff-code?purpose=reset' : '/staff-code'}>{t('requestAgain')}</a>
     </form> : <form className="shop-login" action={requestCode.bind(null, purpose)}>

@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { consentScript, consentVersion } from '../../i18n/intake-consent';
 import { saveDeskForm } from './actions';
@@ -16,9 +16,23 @@ export function OfficeForm({ kind, commandKey, canOverride, departments }: {
   const [review, setReview] = useState(false);
   const [pending, startTransition] = useTransition();
   const form = useRef<HTMLFormElement>(null);
+  const receipt = useRef<HTMLParagraphElement>(null);
   const intake = kind === 'intake';
+  useEffect(() => {
+    if (!result) return;
+    if (!('error' in result)) {
+      receipt.current?.focus();
+      return;
+    }
+    // Focus after the description and any duplicate-review field have rendered.
+    const target = form.current?.querySelector<HTMLElement>('[aria-invalid="true"] input, input[aria-invalid="true"], select[aria-invalid="true"]')
+      ?? form.current?.querySelector<HTMLElement>('#desk-error');
+    const disclosure = target?.closest('details');
+    if (disclosure) disclosure.open = true;
+    target?.focus();
+  }, [result]);
   if (result && !('error' in result)) return <section className="shop-login">
-    <p role="status" className="result">{'number' in result ? t('checkedIn',{number:String(result.number)}) : t('enrolled',{name:result.enrolled})}</p>
+    <p role="status" className="result" tabIndex={-1} ref={receipt}>{'number' in result ? t('checkedIn',{number:String(result.number)}) : t('enrolled',{name:result.enrolled})}</p>
     <button className="tr-button" onClick={() => window.location.reload()}>{t(intake ? 'anotherVehicle' : 'anotherStaff')}</button>
     <a className="shop-link" href="/">{t('queue')}</a>
   </section>;
@@ -38,15 +52,11 @@ export function OfficeForm({ kind, commandKey, canOverride, departments }: {
     startTransition(async () => {
       const response = await saveDeskForm(kind, data);
       setResult(response);
-      if ('error' in response) {
-        if (response.error === 'duplicateVin') setReview(true);
-        const fields:Record<string,string> = {nameError:'name',phoneError:'phone',emailError:'email',vinError:'vin',departmentError:'department',consentError:'smsRespondent'};
-        form.current?.querySelector<HTMLElement>('[name="' + fields[response.error] + '"]')?.focus();
-      }
+      if ('error' in response && response.error === 'duplicateVin') setReview(true);
     });
   }}>
     <input type="hidden" name="commandKey" value={commandKey} />
-    {intake && input('vin','vin','text',true,17,'vinError')}
+    {intake && input('vin','vin','text',true,17,error === 'duplicateVin' && !canOverride ? 'duplicateVin' : 'vinError')}
     {input('name',intake ? 'customerName' : 'staffName','text',true,120,'nameError')}
     {input('phone','phone','tel',true,32,'phoneError')}
     {intake && <details><summary>{t('smsPermission')}</summary>
@@ -63,7 +73,8 @@ export function OfficeForm({ kind, commandKey, canOverride, departments }: {
         </select></label>
       {decision && input('smsRespondent','smsRespondent','text',true,120,'consentError')}
     </details>}
-    {!intake && <fieldset><legend>{t('departments')}</legend>{departments.map(d =>
+    {!intake && <fieldset aria-invalid={error === 'departmentError'} aria-describedby={error === 'departmentError' ? 'desk-error' : undefined}>
+      <legend>{t('departments')}</legend>{departments.map(d =>
       <label className="desk-choice" key={d.id}><input type="checkbox" name="department" value={d.id} />{d.name}</label>)}
     </fieldset>}
     {!intake && <label className="desk-choice"><input type="checkbox" name="canIntake" />{t('allowIntake')}</label>}
@@ -73,8 +84,8 @@ export function OfficeForm({ kind, commandKey, canOverride, departments }: {
         {intake && <option value="">{t('unspecified')}</option>}<option value="en">English</option><option value="es">Español</option>
       </select></label>
     </details>
-    {error && <p className="result" id="desk-error" role="alert">{t(error)}</p>}
-    {review && canOverride && input('reason','duplicateReason','text',true,500)}
+    {error && <p className="result" id="desk-error" role="alert" tabIndex={-1}>{t(error)}</p>}
+    {review && canOverride && input('reason','duplicateReason','text',true,500,'duplicateVin')}
     <button className="tr-button tr-button--primary" disabled={pending}>{t(intake ? 'saveIntake' : 'approveStaff')}</button>
   </form>;
 }

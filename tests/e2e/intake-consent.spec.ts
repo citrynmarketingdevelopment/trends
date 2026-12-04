@@ -1,3 +1,4 @@
+import { checkMobileScreen } from '../support/mobile-accessibility';
 import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { devices, expect, test } from '@playwright/test';
@@ -20,7 +21,7 @@ for (const locale of ['en','es'] as const) {
     const scriptLanguage = locale === 'es' ? 'en' : 'es';
     const t = locale === 'es' ? es : en;
     const orderIds:string[] = [];
-    const customer = await browser.newContext();
+    const customer = await browser.newContext({...devices['Pixel 7'], viewport: {width: 320, height: 700}});
     try {
       await db.staff.update({where:{id:managerId},data:{locale}});
       await page.goto('/');
@@ -40,6 +41,7 @@ for (const locale of ['en','es'] as const) {
           await expect(page.getByText(consentScript[scriptLanguage],{exact:true})).toBeVisible();
           await page.getByLabel(t.customerResponse).selectOption(answer);
           await page.getByLabel(t.smsRespondent).fill('Ana Ruiz');
+          if (answer === 'yes') await checkMobileScreen(page, locale, 'intake with SMS consent');
         }
         // Leave English unspecified to exercise the default. The script and recipient locale are independent.
         if (answer === 'yes' && locale === 'es') {
@@ -68,9 +70,11 @@ for (const locale of ['en','es'] as const) {
       const guest = await customer.newPage();
       await guest.goto(url.href);
       await expect(guest.getByRole('status')).toHaveText(t.inviteRecognized);
+      await checkMobileScreen(guest, locale, 'recognized tracker invitation');
       await db.trackerInvite.update({where:{orderId:grantedId},data:{expiresAt:new Date(Date.now()-1000)}});
       await guest.reload();
       await expect(guest.getByRole('status')).toHaveText(t.inviteUnavailable);
+      await checkMobileScreen(guest, locale, 'expired tracker invitation');
       const ineligible = orderIds.slice(0,2);
       expect(await db.trackerInvite.count({where:{orderId:{in:ineligible}}})).toBe(0);
       for (const orderId of ineligible) await expect(readFile(inbox(orderId))).rejects.toMatchObject({code:'ENOENT'});
