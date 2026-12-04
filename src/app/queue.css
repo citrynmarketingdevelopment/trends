@@ -3,7 +3,7 @@
 .shop-header { min-height: 4rem; border-bottom: 1px solid var(--tr-rule); }
 .shop-header img { width: 1.35rem; height: auto; }
 .shop-brand { display: flex; align-items: center; gap: .65rem; font: 700 1.1rem var(--tr-font-display); }
-.shop-link { min-height: 3rem; background: transparent; border: 0; color: var(--trends-champagne); padding: .4rem; font: inherit; cursor: pointer; }
+.shop-link { min-height: var(--tr-control-min); min-inline-size: var(--tr-control-min); background: transparent; border: 0; color: var(--trends-champagne); padding: .4rem; font: inherit; cursor: pointer; }
 a.shop-link { display: inline-flex; align-items: center; }
 .shop-shell h1 { margin: 1.5rem 0 .25rem; }
 .shop-shell h2 { font-size: 1.65rem; margin: 1.4rem 0 .4rem; }

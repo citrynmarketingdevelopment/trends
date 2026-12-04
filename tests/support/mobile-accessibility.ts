@@ -15,7 +15,9 @@ export async function checkMobileScreen(page: Page, locale: 'en' | 'es', screen:
         // Tapping the enclosing label also activates its checkbox or radio.
         const target = el.matches('[type="checkbox"], [type="radio"]') ? el.closest('label') ?? el : el;
         const {width, height} = target.getBoundingClientRect();
-        return width >= 44 && height >= 44 ? [] : [(el.getAttribute('name') || el.textContent?.trim()) + ' (' + Math.round(width) + '×' + Math.round(height) + ')'];
+        if (width >= 44 && height >= 44) return [];
+        const label = el.getAttribute('name') || el.textContent?.trim();
+        return [label + ' (' + width.toFixed(2) + '×' + height.toFixed(2) + ')'];
       }));
     expect.soft(smallTargets, screen + ' touch targets').toEqual([]);
     const width = page.viewportSize()!.width;
